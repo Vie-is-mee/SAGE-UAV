@@ -65,13 +65,13 @@ lines = [
 if a.max_iters > 0:
     T = a.max_iters
     vi = a.val_interval or T
-    warm = max(1, min(500, T // 10))
+    warm = max(1, min(500, T // 10))  # same shape as the 1x schedule: warmup, x0.1 at 8/12 and 11/12
     lines += [
         "train_dataloader.update(sampler=dict(type='InfiniteSampler', shuffle=True))",
         f"train_cfg = dict(_delete_=True, type='IterBasedTrainLoop', max_iters={T}, val_interval={vi})",
         "param_scheduler = [",
         f"    dict(type='LinearLR', start_factor=0.001, by_epoch=False, begin=0, end={warm}),",
-        f"    dict(type='MultiStepLR', by_epoch=False, begin=0, end={T}, milestones=[{int(T * 0.75)}], gamma=0.1)]",
+        f"    dict(type='MultiStepLR', by_epoch=False, begin=0, end={T}, milestones=[{round(T * 8 / 12)}, {round(T * 11 / 12)}], gamma=0.1)]",
         f"default_hooks = dict(checkpoint=dict(by_epoch=False, interval={vi}, max_keep_ckpts=1),",
         "                     logger=dict(interval=20))",
         "log_processor = dict(by_epoch=False)",
