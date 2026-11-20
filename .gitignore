@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+data/VisDroneCOCO/
+data/train_split/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+kaggle/build/
+kaggle/out/
+*.log

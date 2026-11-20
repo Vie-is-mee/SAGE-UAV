@@ -1,0 +1,39 @@
+{
+  "source": "/mnt/data/SAGE_UAV_TV1_21D/uavgen_research_v1/data/synthetic_unit_case/coco_train_synthetic.json",
+  "evidence_type": "GEOMETRY_ONLY_NOT_AP",
+  "images": 40,
+  "skipped": 0,
+  "budget": 3,
+  "size": 256,
+  "seed": 2026,
+  "methods": {
+    "random": {
+      "coverage": 0.46214,
+      "tiny_coverage": 0.52746,
+      "class_coverage": 0.88,
+      "mean_pairwise_iou": 0.10402,
+      "context_rate": 0.91927
+    },
+    "density": {
+      "coverage": 0.78929,
+      "tiny_coverage": 0.78394,
+      "class_coverage": 1.0,
+      "mean_pairwise_iou": 0.05101,
+      "context_rate": 0.85544
+    },
+    "scale_only": {
+      "coverage": 0.755,
+      "tiny_coverage": 0.86591,
+      "class_coverage": 0.985,
+      "mean_pairwise_iou": 0.06735,
+      "context_rate": 0.87569
+    },
+    "scale_context": {
+      "coverage": 0.75929,
+      "tiny_coverage": 0.86388,
+      "class_coverage": 0.985,
+      "mean_pairwise_iou": 0.05169,
+      "context_rate": 0.89799
+    }
+  }
+}

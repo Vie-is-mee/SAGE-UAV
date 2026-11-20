@@ -1,0 +1,63 @@
+{
+  "experiment": "CPU synthetic layout pilot. NOT detector training and NOT VisDrone.",
+  "data": "Artificial layouts of dense cars and scattered tiny targets",
+  "seed": 2026,
+  "scenes": 30,
+  "patch_budget": 4,
+  "patch_size": 256,
+  "methods": {
+    "random": "Uniform candidate region sampling",
+    "density": "Greedy novel-object count (same patch budget)",
+    "adaptive": "Proposed size/rarity weighted novel-object coverage"
+  },
+  "summary": {
+    "random": {
+      "coverage": {
+        "mean": 0.3791,
+        "sd": 0.0871
+      },
+      "tiny_coverage": {
+        "mean": 0.2854,
+        "sd": 0.0692
+      },
+      "class_coverage": {
+        "mean": 0.8375,
+        "sd": 0.1235
+      }
+    },
+    "density": {
+      "coverage": {
+        "mean": 0.655,
+        "sd": 0.0249
+      },
+      "tiny_coverage": {
+        "mean": 0.4353,
+        "sd": 0.0703
+      },
+      "class_coverage": {
+        "mean": 0.8958,
+        "sd": 0.0933
+      }
+    },
+    "adaptive": {
+      "coverage": {
+        "mean": 0.6542,
+        "sd": 0.0256
+      },
+      "tiny_coverage": {
+        "mean": 0.4676,
+        "sd": 0.0735
+      },
+      "class_coverage": {
+        "mean": 0.8792,
+        "sd": 0.1063
+      }
+    }
+  },
+  "limitations": [
+    "Synthetic target coordinates and classes, not actual camera imagery",
+    "Only geometric coverage measured; AP/mAP not measured",
+    "Adaptive method is not official UAVGen code",
+    "Results cannot demonstrate accuracy improvements on VisDrone"
+  ]
+}

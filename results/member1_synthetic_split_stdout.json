@@ -1,0 +1,10 @@
+{
+  "train_fit_images": 32,
+  "train_monitor_images": 8,
+  "groups": 40,
+  "monitor_fraction_actual": 0.2,
+  "seed": 2026,
+  "group_regex": null,
+  "warning": "Random per-image split does not guarantee video-level isolation.",
+  "critical": "Train detector on train_fit ONLY before predicting monitor. Do not mine official val/test."
+}
