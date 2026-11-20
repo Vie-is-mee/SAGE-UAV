@@ -22,7 +22,12 @@ ap.add_argument('--lr-per-img', type=float, default=0.01 / 16)
 ap.add_argument('--seed', type=int, default=2026)
 ap.add_argument('--gpus', type=int, default=1)
 ap.add_argument('--load-from', default='')
+ap.add_argument('--test-ann', default='')
+ap.add_argument('--test-img', default='')
+ap.add_argument('--outfile-prefix', default='')
 a = ap.parse_args()
+train_anns, train_imgs = a.train_ann.split(','), a.train_img.split(',')
+assert len(train_anns) == len(train_imgs), 'one image dir per train annotation file'
 
 base = os.path.join(os.path.dirname(mmdet.__file__), '.mim', 'configs', 'gfl', 'gfl_r50_fpn_1x_coco.py')
 assert os.path.isfile(base), base
@@ -35,15 +40,24 @@ lines = [
     "classes = ('pedestrian','people','bicycle','car','van','truck','tricycle','awning-tricycle','bus','motor')",
     "metainfo = dict(classes=classes)",
     "model = dict(bbox_head=dict(num_classes=10))",
+    "train_pipeline = [dict(type='LoadImageFromFile'), dict(type='LoadAnnotations', with_bbox=True),",
+    "    dict(type='Resize', scale=(1333, 800), keep_ratio=True), dict(type='RandomFlip', prob=0.5),",
+    "    dict(type='PackDetInputs')]",
+    "_train_sets = [" + ", ".join(
+        f"dict(type='CocoDataset', data_root='', ann_file={x!r}, data_prefix=dict(img={y.rstrip('/') + '/'!r}), "
+        "metainfo=metainfo, filter_cfg=dict(filter_empty_gt=True, min_size=0), pipeline=train_pipeline)"
+        for x, y in zip(train_anns, train_imgs)) + "]",
     f"train_dataloader = dict(batch_size={a.batch}, num_workers={workers}, persistent_workers={workers > 0},",
-    f"    dataset=dict(data_root='', ann_file={a.train_ann!r}, data_prefix=dict(img={a.train_img.rstrip('/') + '/'!r}),",
-    "                 metainfo=metainfo, filter_cfg=dict(filter_empty_gt=True, min_size=0)))",
+    "    dataset=_train_sets[0] if len(_train_sets) == 1 else dict(_delete_=True, type='ConcatDataset', datasets=_train_sets))",
     f"val_dataloader = dict(batch_size=1, num_workers={workers}, persistent_workers={workers > 0},",
     f"    dataset=dict(data_root='', ann_file={a.val_ann!r}, data_prefix=dict(img={a.val_img.rstrip('/') + '/'!r}),",
     "                 metainfo=metainfo))",
-    "test_dataloader = val_dataloader",
+    f"test_dataloader = dict(batch_size=1, num_workers={workers}, persistent_workers={workers > 0},",
+    f"    dataset=dict(data_root='', ann_file={(a.test_ann or a.val_ann)!r},",
+    f"                 data_prefix=dict(img={(a.test_img or a.val_img).rstrip('/') + '/'!r}), metainfo=metainfo))",
     f"val_evaluator = dict(type='CocoMetric', ann_file={a.val_ann!r}, metric='bbox', classwise=True)",
-    "test_evaluator = val_evaluator",
+    f"test_evaluator = dict(type='CocoMetric', ann_file={(a.test_ann or a.val_ann)!r}, metric='bbox', classwise=True"
+    + (f", outfile_prefix={a.outfile_prefix!r})" if a.outfile_prefix else ")"),
     f"optim_wrapper = dict(optimizer=dict(lr={lr!r}))",
     f"randomness = dict(seed={a.seed}, deterministic=False)",
     f"load_from = {a.load_from or None!r}",
