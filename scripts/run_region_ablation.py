@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.region_scfrs import METHODS, Params, class_rarity, geometry_metrics, make_candidates, select_global  # noqa
+from src.region_scfrs import METHODS, Params, class_rarity, fresh_copy, geometry_metrics, make_candidates, select_global  # noqa
 
 
 def load(coco_path):
@@ -55,7 +55,7 @@ def main():
     summary = {'coco': str(a.coco), 'budget': a.budget, 'params': vars(p), 'rarity': rarity,
                'candidate_build_seconds': build_s, 'methods': {}}
     for m in a.methods.split(','):
-        imgs = copy.deepcopy(base)
+        imgs = [fresh_copy(ic) for ic in base]
         t1 = time.time()
         picked = select_global(imgs, a.budget, m, p, rarity, a.seed)
         sel_s = round(time.time() - t1, 1)

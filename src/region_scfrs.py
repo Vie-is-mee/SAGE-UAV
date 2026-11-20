@@ -102,9 +102,15 @@ def make_candidates(image_id, boxes, cats, width, height, p: Params) -> ImageCan
     cut = (inter & ~inside).sum(1)
     margin = np.minimum.reduce([x1 - rx1, y1 - ry1, rx2 - x2, ry2 - y2])
     longest = np.maximum(B[:, 2], B[:, 3])[None]
-    ctx = np.clip(margin / np.maximum(longest, 1.0), 0.0, 1.0)
+    ctx = np.clip(margin / np.maximum(longest, 1.0), 0.0, 1.0).astype(np.float32)
     return ImageCands(image_id, B, np.asarray(cats), R, inside, cut, ctx,
                       covered=np.zeros(len(B), dtype=bool))
+
+
+def fresh_copy(ic: ImageCands) -> ImageCands:
+    """Share the (read-only) candidate matrices, reset the selection state."""
+    return ImageCands(ic.image_id, ic.boxes, ic.cats, ic.regions, ic.inside, ic.cut, ic.ctx,
+                      covered=np.zeros(len(ic.boxes), dtype=bool))
 
 
 def _iou_square(a, b) -> float:
