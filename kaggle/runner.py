@@ -82,7 +82,7 @@ def stage_prep(args):
     save_log()
     ann = DATA / 'annotations'
     sh(f'"{sys.executable}" "{CODE}/scripts/split_train_fit_monitor.py" --coco-train "{ann}/instances_train.json" '
-       f'--out "{ann}" --monitor-fraction 0.15 --group-regex "^(\\d{{7}})_" --seed 2026', 'prep_split')
+       f'--out "{ann}" --monitor-fraction 0.15 --group-regex "^(\\d{{7}})_" --seed 2026 --max-group-size 60', 'prep_split')
     LOG['stages']['prep']['split'] = json.loads((ann / 'manifest.json').read_text())
     pairs = ' '.join(f'"{s}={ann}/instances_{s}.json"' for s in
                      ['train', 'train_fit', 'train_monitor', 'val'] + (['testdev'] if 'test-dev' in found else []))
@@ -252,6 +252,18 @@ def stage_predict(args):
                if f.parent.name != 'vis_data' and f.name[0].isdigit()]
         out[sp] = {'checkpoint': str(ckpt), 'detections': str(pdir / f'{sp}.bbox.json'),
                    'metrics': res[-1] if res else None}
+        if sp == 'train_monitor':  # ③: out-of-sample error table on TRAIN-MONITOR
+            from src import eada
+            mon = json.loads((ann / 'instances_train_monitor.json').read_text())
+            dets = json.loads((pdir / f'{sp}.bbox.json').read_text())
+            tab = eada.error_table(mon, dets)
+            e, e_bar = eada.smoothed_error(tab['cells'])
+            ser = lambda d: {'_'.join(map(str, k)): dict(v) for k, v in sorted(d.items())}
+            (run_dir / 'eada_errors.json').write_text(json.dumps(
+                {'e_bar': e_bar, 'e_smoothed': {f'{k[0]}_{k[1]}': v for k, v in sorted(e.items())},
+                 'cells': ser(tab['cells']), 'cells_density': ser(tab['cells_density']),
+                 'score_thr': 0.3, 'prior_strength_k': 10}, indent=1))
+            out[sp]['eada_e_bar'] = e_bar
     LOG['stages'][f'predict:{args.run_name}'] = out
     (run_dir / 'predict_metrics.json').write_text(json.dumps(out, indent=2))
 
