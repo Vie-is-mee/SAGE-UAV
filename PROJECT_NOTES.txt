@@ -1,0 +1,256 @@
+SAGE-UAV — SO TAY NGHIEN CUU, NHAT KY BANG CHUNG VA Y TUONG SLIDE
+Ngay khoi tao: 21/11/2026 | De cuong chuan: ban 2.0 ngay 18/11/2026
+Kho nhom: https://github.com/trietnguyeminh/SAGE-UAV
+Tap tin nay la quy uoc ghi chep xuyen suot do an, uu tien de dung lai cho bao cao va slide.
+
+======================================================================
+A. LUAT BAT BUOC TU NGAY 21/11/2026
+======================================================================
+01. Sau moi lan doc paper / viet code / chay thi nghiem / thay doi thiet ke,
+    BO SUNG mot muc nhat ky co ngay. KHONG ghi de ket qua cu; neu sua,
+    ghi "DINH CHINH" kem ngay, ly do va gia tri dung.
+02. Moi thong tin phai duoc danh dau nguon:
+    [PAPER]       Du lieu/ket qua/nguyen ly duoc tac gia cong bo.
+    [TEAM_REAL]   Ket qua chay that cua nhom, ghi ro tap du lieu va log.
+    [TOY]         Thu nghiem tren anh/nhan mo phong, khong phai APs/mAP.
+    [PLAN]        Y tuong / ke hoach / gia thuyet CHUA chung minh.
+    [DECISION]    Quy tac, kien truc, phan cong da chot.
+    [ISSUE]       Kho khan, loi, nguy co, gioi han tai nguyen.
+    [REFERENCE]   Nguon link/ma/bo du lieu duoc xac minh.
+    [SLIDE]       Mot cau/so lieu/hinh da du dieu kien dua vao thuyet trinh.
+03. Ket qua dinh luong phai co: ten phuong phap, du lieu/split,
+    phan cung, so anh, seed, config, commit, metric, don vi, ngay,
+    duong dan log/checkpoint/anh va doi chung; neu thieu thi ghi "chua xac minh".
+04. Khong gan mAP 24.5 -> 25.9 (UAVGen) cho SAGE-UAV. Khong dung
+    tinh bao phu vung anh lam APs. Khong noi da co code / weights
+    goc neu repo tac gia chua cong bo chung. Khong chen anh/mo phong
+    thanh hinh minh chung "ket qua mo hinh".
+05. Khong dung val/test de CHON anh sinh hay thu thap tin hieu loi
+    cho ③; val dung de bao cao/so sanh dung giao thuc, test dung
+    de danh gia cuoi (khi co quyen truy cap va giao thuc phu hop).
+06. Hoan thanh mot module khac hoan thanh mot gia thuyet khoa hoc:
+    phai co ablation cung ngan sach, log va bang chung moi ket luan.
+07. README ghi su that hien tai, file TXT nay ghi lich su + nguon +
+    tung moc tien do. Moi thay doi lon phai cap nhat CA HAI.
+
+Mau them nhat ky:
+[YYYY-MM-DD HH:MM +07] [TAG] Tieu de
+- Muc tieu / Gia thuyet:
+- Da lam (chinh xac; hay ghi "chua lam"):
+- Du lieu, split, so anh, phan cung, seed:
+- Config / commit / link log / file anh / checkpoint:
+- So lieu, don vi, doi chung:
+- Ket qua am tinh / gioi han / nguy co:
+- Mot cau dung cho slide:
+- Buoc tiep theo / nguoi chiu trach nhiem:
+
+======================================================================
+B. KIEN THUC COT LOI — DUNG CHO THUYET TRINH
+======================================================================
+[DECISION] De tai:
+"SAGE-UAV — Scale-Aware Generative Enrichment for UAV Detection":
+sinh bo sung co chon loc va hieu chinh nhan de cai thien phat hien
+vat the nho trong anh UAV. La huong CAI TIEN DU LIEU HUAN LUYEN
+(data-centric object detection / generative augmentation), KHONG
+phai tu de xuat mot kien truc detector hoan toan moi.
+
+[REFERENCE] Paper:
+Wenhao Li et al. Visual Prototype Conditioned Focal Region Generation
+for UAV-Based Object Detection. CVPR 2026, pp. 3772-3782.
+Trang: https://openaccess.thecvf.com/content/CVPR2026/html/Li_Visual_Prototype_Conditioned_Focal_Region_Generation_for_UAV-Based_Object_Detection_CVPR_2026_paper.html
+PDF: https://openaccess.thecvf.com/content/CVPR2026/papers/Li_Visual_Prototype_Conditioned_Focal_Region_Generation_for_UAV-Based_Object_Detection_CVPR_2026_paper.pdf
+Repo goc: https://github.com/Sirius-Li/UAVGen
+arXiv: https://arxiv.org/abs/2604.02966
+
+[PAPER] Ly do bai toan:
+- UAV chup tu cao -> nguoi/xe rat nho, dong duc, che khuat, nen phuc tap.
+- Sinh anh co bo cuc thong thuong de tao vat the nho nham nho,
+  thieu/thua/le khung bao; sinh nhieu anh co the lam hai detector.
+- Can cho mau vat the ro, tap trung vung nhieu muc tieu va sua nhan.
+
+[PAPER] UAVGen goc gom:
+(1) VPC-DM: chon visual prototypes tu data that qua do tin cay va
+    khop khung, tiep tuc loc theo dac trung; ma hoa bo cuc,
+    mo ta toan canh/loai/toa do; FLUX + ControlNet tao anh;
+    chu trong vung tien canh khi huan luyen sinh anh.
+(2) FRE-DP: gom tam bbox bang K-means, chon vung giau vat the,
+    sinh vung roi ghep ve anh; label refinement sua missing,
+    extra, misaligned bang du doan detector, IoU + nguong
+    tin cay theo lop.
+(3) Detector danh gia du lieu: GFL–ResNet50 + FPN; RemDet-X
+    thu mo rong. Faster R-CNN phuc vu chon prototype/sua nhan.
+LUU Y: FLUX KHONG can chay tren UAV khi su dung detector sau cung.
+
+[PAPER] Bang so quan trong (tac gia, KHONG phai nhom):
+VisDrone GFL mAP real only = 24.5, UAVGen = 25.9 (+1.4 DIEM).
+VisDrone GFL AP50 = 42.1 -> 44.8 (+2.7 DIEM).
+VisDrone GFL APs  = 15.4 -> 16.7 (+1.3 DIEM).
+UAVDT GFL mAP = 14.5 -> 16.6 (+2.1 DIEM).
+VisDrone RemDet-X mAP = 29.8 -> 30.2 (+0.4 DIEM).
+Bang 3 ablation mAP: real 24.5; sinh don thuan 23.8;
+sinh+VP 24.1; sinh+VP+LE 25.2; +FR 25.5; +FR+LR 25.9.
+Bang 4: focal region 1024 -> 25.3 mAP;
+512 -> 25.6; 256 -> 25.9 (CHI trong cai dat paper).
+Hinh 5: 100 / 300 / 500 / 738 anh tong hop -> mAP
+25.0 / 25.5 / 25.6 / 25.9.
+Tac gia: 18,649 PATCH sinh ghep thanh 738 FULL IMAGES tren VisDrone.
+GFL huan luyen 12 epoch; FLUX branch mo ta 60K buoc / batch 8
+/ 512x512 / 1 NVIDIA A800. Neu khac giao thuc thi KHONG so thang.
+
+[PAPER] Data goc:
+VisDrone2019-DET: 6,471 train, 548 val, 1,610 test-dev
+(theo huong dan VisDrone thong dung); paper UAVGen lai ghi
+1,580 test (theo thiet lap cua ho). CAN kiem tra split truoc
+khi doi chieu ket qua.
+Nguon: https://github.com/VisDrone/VisDrone-Dataset
+Bo 10 lop: pedestrian, people, bicycle, car, van, truck,
+tricycle, awning-tricycle, bus, motor.
+Nhan raw VisDrone: x, y, width, height, score, category,
+truncation, occlusion. Category 0 = ignore, 11 = others;
+du kien giu audit va loai khoi lop detector 1..10.
+UAVDT la tap mo rong, khong so mAP truc tiep voi VisDrone.
+
+[PLAN] 4 huong cai tien theo DE CUONG BAN 2.0:
+(1) TV1 SCALE-CONTEXT REGION SELECTION:
+    score vung = trong so * (tiny + density + novelty + context
+    - overlap - cost). Chon K vung cung ngan sach. Chua chung
+    minh APs tang; can so random, density, scale_only, full.
+(2) TV2 SCALE-STABLE LABEL REFINEMENT:
+    IoU + khoang cach tam da chuan hoa theo do lon + tinh on
+    dinh qua anh lat. Ket qua KEEP / ADJUST / REVIEW. Can
+    test nhan do nguoi xac nhan, so voi LR co so.
+(3) TV1 ERROR-AWARE DIVERSITY SAMPLING:
+    dem FN, FP, sai lop, sai vi tri theo lop/size/context
+    tren TRAIN-monitor, uu tien ca kho nhung co quota da
+    dang; so random, class-balanced, hard_only, hard_balanced.
+(4) TV2 QUALITY-AWARE CURRICULUM MIXING:
+    cho diem nhan/anh sinh, loai anh kem, mix that/sinh
+    theo giai doan dau it -> giua nhieu -> cuoi it;
+    so real_only, fixed, quality_only, curriculum_only, full.
+4 huong la GIA THUYET NHOM, chua phai cai tien duoc chung minh.
+
+[DECISION] Danh gia:
+- Metric phat hien: mAP@[.50:.95], AP50, AP75, APs (COCO),
+  AP tung lop; xu huong recall cua vat the rat nho.
+- Metric tang du lieu: coverage tiny/all, da dang lop,
+  nhan dung/sai, loi sua nham, toc do, tong anh, gio GPU.
+- Tiny theo de cuong: sqrt(box_area) < 16 px ANH GOC
+  (dinh nghia PHU, khong thay APs).
+- Giu cung detector, seed, K anh, so update, val, lich hoc;
+  moi thi nghiem chi thay 1 nhom yeu to.
+- D0 -> R0 -> R1 -> A1/B1/A2/B2 -> COMB-A/COMB-B -> FINAL.
+- R5 RemDet / R6 full UAVGen / R7 nhieu seed: TUY CHON.
+
+======================================================================
+C. TRANG THAI XAC MINH 21/11/2026
+======================================================================
+[REFERENCE] Repo goc tac gia Sirius-Li/UAVGen da kiem tra:
+chi co README thong bao code se cong bo; chua thay ma
+VPC-DM/FRE-DP day du, checkpoint hay 738 anh sinh de tai.
+Bai paper co cau "source code is available", KHONG du de
+xac nhan ma da phat hanh.
+[TEAM_REAL] Repo trietnguyeminh/SAGE-UAV, nhanh main:
+ban dau chi co README tieu de. 21/11 cap nhat README
+va tao PROJECT_NOTES.txt. CHUA dua goi code khoi dong vao GitHub.
+[TOY] Goi code khoi dong duoc tao ngoai GitHub, chay lai
+python -m pytest -q: 12/12 test PASS tren CPU.
+[TOY] 4 anh hinh hoc: 16 boxes, 5 lop, 14 vat the "tiny"
+theo dinh nghia demo. K=5, crop=128:
+  random:     5/14 tiny; 4/5 lop
+  density:    6/14 tiny; 3/5 lop
+  scale_only: 11/14 tiny; 4/5 lop
+  full:      10/14 tiny; 5/5 lop
+Day KHONG phai AP/mAP hay ket qua VisDrone. Khong du de
+khai bao cai tien ① thanh cong tren benchmark.
+[TOY] ②: 2 nhan bo cuc + 3 du doan mo phong ->
+1 KEEP, 1 ADJUST, 1 REVIEW.
+[TOY] ③: chon 3 ca tu 4 dong loi TRAIN-monitor mo phong.
+[TOY] ④: lich 6 epoch x 4 buoc (24 buoc lich);
+3/4 anh tong hop mo phong dat nguong chat luong.
+[ISSUE] ④ chua ket noi vao dataloader MMDetection.
+[ISSUE] GFL tren VisDrone chua duoc train va danh gia;
+khong co checkpoint R0 hay APs/mAP nhom.
+[ISSUE] Chua co bo nhan anh sinh duoc con nguoi xac minh.
+[ISSUE] VisDrone that chua co trong repo, chua xac minh D0.
+[ISSUE] Nhan goc VisDrone ignore co the khac cach COCO
+mac dinh chong qua giao thuc; phai xac minh de tranh sai metric.
+
+======================================================================
+D. BAN DO 12 SLIDE (CHUA PHAI SLIDE KET QUA)
+======================================================================
+01. Boi canh: anh UAV dong nguoi/xe va vat the cuc nho.
+    Anh: 1 anh VisDrone that voi nhan.
+02. Van de: nho, che khuat, nen phuc tap va nhieu
+    anh sinh nhung nhan sai. Co the dung vi du khung 8x8.
+03. Phat bieu bai toan: RGB -> class+bbox+score;
+    tai sao cai tien DATA thay vi chi thay MODEL.
+04. Data: VisDrone train/val/test, 10 lop, phan bo size
+    THUC TE sau D0 (CHUA CO SO LIEU NHOM).
+05. UAVGen goc: Fig.1/Fig.2 paper, giai thich
+    VPC-DM + FRE-DP + LR + GFL.
+06. Bang chung tac gia: Table 1 real 24.5 vs UAVGen 25.9;
+    APs 15.4 vs 16.7. Table 3 sinh qua loa 23.8.
+07. SAGE-UAV: so do 4 cai tien theo de cuong ban 2.0,
+    chi ra nhom cai tien DATA, khong thay detector.
+08. TV1: ① tinh tiny/context/overlap va ③ chon
+    loi TRAIN-monitor + quota da dang.
+09. TV2: ② IoU+center+stability va ④ quality+lich mix.
+10. Thiet ke doi chung: D0/R0/R1/A1/B1/A2/B2/FINAL;
+    APs, mAP, GPU gio, cung so anh va buoc hoc.
+11. Ket qua nhom: CHI dua so lieu that khi co log,
+    kem 3 ca thang va 3 ca thua, nhan ra nguon.
+    Truoc do de [CHUA CO KET QUA VISDRONE].
+12. Ket luan: gia thuyet nao duoc chung minh,
+    cai nao that bai, rui ro, huong mo rong.
+
+Cau noi chot khi bao ve:
+"Chung em khong thay the GFL bang mot detector moi.
+Chung em kiem chung xem co the su dung tung anh
+huan luyen hieu qua hon — chon dung vung, sua dung
+nhan, tao dung tinh huong va tron dung thoi diem."
+
+Cau hoi phan bien:
+- "UAVGen da co focal regions?": Co; ① phai chung minh
+  phan bo ngan sach K theo scale/context/da dang KHAC
+  chi chon vung dong.
+- "UAVGen da sua nhan theo class?": Co; ② them size
+  va stability, khong nhan 'nguong theo class' la moi.
+- "Khi nao duoc noi SAGE-UAV tang APs?": Khi co GFL
+  trained tren VisDrone, ablation dung giao thuc, log.
+- "Neu FLUX khong chay tren T4?": So Copy-Paste/nhanh
+  sinh nhe duoc ghi ro, KHONG doi ten thanh UAVGen full.
+- "Neu mAP tang nhung APs giam?": Khong duoc ket luan
+  muc tieu vat the nho da cai thien; phan tich trade-off.
+
+======================================================================
+E. VIEC TIEP THEO VA PHAN CONG
+======================================================================
+[PLAN] Cong viec muc cao:
+P0. Dua goi starter code vao nhanh rieng, loai .pyc/
+    .pytest_cache/data lon, lap Pull Request.
+P0. Tai VisDrone tu nguon chinh thuc; D0:
+    class counts, size histogram, 20 images, ignored regions.
+P0. Kiem tra MMDetection-GFL tren 64-100 anh de debug,
+    sau do huan luyen R0; luu log/cau hinh/seed/checkpoint.
+P1. Tao R1 tu anh tang cuong gia re co nguon goc.
+P1. Chay doi chung ①②③④ cung ngan sach.
+P2. Hop 4 cai tien, lap table ablation va demo,
+    thu nhieu seed neu co tai nguyen.
+TV1: phu trach ①, ③; VisDrone/D0 va demo vung.
+TV2: phu trach ②, ④; GFL/APs va demo nhan.
+Moc de cuong: 18-24/11, 25/11-01/12, 02-08/12/2026.
+
+======================================================================
+F. NHAT KY THAY DOI (CHI NOI THEM, KHONG XOA)
+======================================================================
+[2026-11-21] [DECISION] Lay ban de cuong 2.0 / 2 nguoi /
+4 cai tien / 21 ngay lam pham vi chuan. Ban 1.0
+8 tuan / 3 nguoi la lich su, KHONG dung de phan cong.
+[2026-11-21] [REFERENCE] Doi chieu paper CVPR 2026,
+repo goc UAVGen va dataset VisDrone. Ghi ro bat
+dong 1,610 test-dev (dataset pho bien) vs 1,580 (paper).
+[2026-11-21] [TOY] Xac nhan 12/12 tests CPU va
+bang coverage 4 anh mo phong; khong co ket qua APs.
+[2026-11-21] [DECISION] README va PROJECT_NOTES.txt
+la 2 tep tai lieu duoc cap nhat tren GitHub main;
+starter source code CHUA push.
