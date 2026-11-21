@@ -94,3 +94,19 @@ def test_eada_classify_and_allocate():
     assert max(allocate(pi, e, 'full', rho=0, cap=.4).values()) <= .4 + 1e-9
     plan = paste_plan(full, 4, 5)
     assert len(plan) == 4 and all(len(x) == 5 for x in plan)
+
+
+def test_err_method_prefers_high_error_objects():
+    import numpy as np
+    from src.region_scfrs import Params, make_candidates, select_global
+    p = Params(size=64, stride=32, max_per_image=1)
+    # two clusters: 3 objects with e=0.1 (left) vs 2 objects with e=0.9 (right)
+    boxes = [[5, 5, 6, 6], [15, 5, 6, 6], [25, 5, 6, 6], [200, 5, 6, 6], [210, 5, 6, 6]]
+    ic = make_candidates(1, boxes, [4, 4, 4, 1, 1], 256, 64, p)
+    ic.errw = np.array([0.1, 0.1, 0.1, 0.9, 0.9])
+    picked = select_global([ic], 1, 'err', p)
+    j = picked[0][1]
+    assert ic.inside[j][3] and ic.inside[j][4] and not ic.inside[j][0]
+    dens = make_candidates(1, boxes, [4, 4, 4, 1, 1], 256, 64, p)
+    j2 = select_global([dens], 1, 'density', p)[0][1]
+    assert dens.inside[j2][:3].all()

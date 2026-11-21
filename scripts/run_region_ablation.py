@@ -10,6 +10,8 @@ import copy
 import json
 import sys
 import time
+
+import numpy as np
 from collections import Counter
 from pathlib import Path
 
@@ -34,6 +36,7 @@ def main():
     ap.add_argument('--budget', type=int, default=750 * 15)
     ap.add_argument('--size', type=int, default=256)
     ap.add_argument('--seed', type=int, default=2026)
+    ap.add_argument('--errors', default='', help='eada_errors.json (TRAIN-MONITOR) for method err')
     a = ap.parse_args()
     if any(k in Path(a.coco).name for k in ('val', 'test', 'monitor')):
         raise SystemExit('region selection may only read TRAIN-FIT labels')
@@ -48,6 +51,14 @@ def main():
         base.append(make_candidates(im['id'], [x['bbox'] for x in anns], [x['category_id'] for x in anns],
                                     im['width'], im['height'], p))
     build_s = round(time.time() - t0, 1)
+    if 'err' in a.methods.split(','):
+        if not a.errors:
+            raise SystemExit('method err needs --errors (TRAIN-MONITOR error table)')
+        from src.eada import cell_of
+        er = json.loads(Path(a.errors).read_text(encoding='utf-8'))
+        e = er['e_smoothed']
+        for ic, im in zip(base, d['images']):
+            ic.errw = np.array([e.get('%d_%d' % cell_of(x), er['e_bar']) for x in per[im['id']]], dtype=np.float64)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     names = {im['id']: im['file_name'] for im in d['images']}

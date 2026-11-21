@@ -23,6 +23,9 @@ Methods (ablation ids in KE_HOACH_THUC_HIEN.md 5.1):
   density (A1-1)  w_i = 1, no penalties  -> approximation of FRE-DP
   tiny    (A1-2)  w_i = 1 + l_tiny*T(a)  only
   scfrs   (A1-3)  full score
+  err     (A3)    w_i = e(c_i, b_i) from the TRAIN-MONITOR error table (③ v2): the region gain is the
+                  expected number of detector errors it covers, so ③ steers the ~165k copied objects
+                  instead of only the ~7.5k pasted ones (v1 lever too weak, see E009)
 Uses TRAIN-FIT labels only. Geometry metrics here are NOT detection AP.
 """
 from __future__ import annotations
@@ -34,7 +37,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-METHODS = ('random', 'density', 'tiny', 'scfrs')
+METHODS = ('random', 'density', 'tiny', 'scfrs', 'err')
 
 
 @dataclass
@@ -75,6 +78,7 @@ class ImageCands:
     chosen: list = field(default_factory=list)
     covered: np.ndarray = None
     classes_seen: set = field(default_factory=set)
+    errw: np.ndarray = None      # (n,) per-object error weight e(c,b), only for method 'err'
 
 
 def make_candidates(image_id, boxes, cats, width, height, p: Params) -> ImageCands:
@@ -110,7 +114,7 @@ def make_candidates(image_id, boxes, cats, width, height, p: Params) -> ImageCan
 def fresh_copy(ic: ImageCands) -> ImageCands:
     """Share the (read-only) candidate matrices, reset the selection state."""
     return ImageCands(ic.image_id, ic.boxes, ic.cats, ic.regions, ic.inside, ic.cut, ic.ctx,
-                      covered=np.zeros(len(ic.boxes), dtype=bool))
+                      covered=np.zeros(len(ic.boxes), dtype=bool), errw=ic.errw)
 
 
 def _iou_square(a, b) -> float:
@@ -124,6 +128,8 @@ def region_gain(ic: ImageCands, j: int, method: str, p: Params, rarity: dict, ti
     fresh = ic.inside[j] & ~ic.covered
     if method == 'density':
         return float(fresh.sum())
+    if method == 'err':
+        return float(ic.errw[fresh].sum())
     w = 1.0 + p.l_tiny * tiny_w[fresh]
     if method == 'tiny':
         return float(w.sum())

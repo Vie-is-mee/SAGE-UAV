@@ -277,8 +277,9 @@ def stage_gen(args):
     fit_path = ann / 'instances_train_fit.json'
     fit = json.loads(fit_path.read_text())
     rdir = WORK / 'regions'
+    err_arg = f'--errors "{find_input_file(args.errors_json)}"' if args.errors_json else ''
     sh(f'"{sys.executable}" "{CODE}/scripts/run_region_ablation.py" --coco "{fit_path}" --out "{rdir}" '
-       f'--methods {args.region_methods} --budget {args.n_mosaics * 15}', 'gen_regions')
+       f'--methods {args.region_methods} --budget {args.n_mosaics * 15} {err_arg}', 'gen_regions')
     LOG['stages']['gen'] = {'regions': json.loads((rdir / 'summary.json').read_text())['methods']}
     save_log()
     if not args.gen_sets:
