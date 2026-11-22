@@ -190,7 +190,8 @@ def stage_train(args):
     sh(f'{VPY} {CODE}/kaggle/make_config.py --out {cfg} --train-ann {",".join(train_anns)} '
        f'--train-img {",".join(train_imgs)} --val-ann {val_ann} --val-img {imgs["val"]} --epochs {args.epochs} '
        f'--max-iters {args.max_iters} --batch {args.batch} --workers {args.workers} --lr-per-img {args.lr_per_img} '
-       f'--seed {args.seed} --gpus {args.gpus} --load-from "{load_from}" --val-interval {args.val_interval}', 'config')
+       f'--seed {args.seed} --gpus {args.gpus} --load-from "{load_from}" --val-interval {args.val_interval} '
+       f'--assigner-iou {args.assigner_iou} --nwd-c {args.nwd_c}', 'config')
     tools = mm_tools()
     amp = '--amp' if args.gpus > 0 else ''
     env = dict(os.environ, PYTHONPATH=str(CODE), OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
@@ -334,6 +335,8 @@ def main():
     ap.add_argument('--n-mosaics', type=int, default=750)
     ap.add_argument('--paste-per-mosaic', type=int, default=10)
     ap.add_argument('--errors-json', default='')
+    ap.add_argument('--assigner-iou', default='iou', choices=['iou', 'nwd'])
+    ap.add_argument('--nwd-c', type=float, default=28.0)
     ap.add_argument('--timeout-hours', type=float, default=11.0)
     args = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)

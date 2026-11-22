@@ -25,6 +25,8 @@ ap.add_argument('--load-from', default='')
 ap.add_argument('--test-ann', default='')
 ap.add_argument('--test-img', default='')
 ap.add_argument('--outfile-prefix', default='')
+ap.add_argument('--assigner-iou', default='iou', choices=['iou', 'nwd'])
+ap.add_argument('--nwd-c', type=float, default=28.0)
 a = ap.parse_args()
 train_anns, train_imgs = a.train_ann.split(','), a.train_img.split(',')
 assert len(train_anns) == len(train_imgs), 'one image dir per train annotation file'
@@ -62,6 +64,10 @@ lines = [
     f"randomness = dict(seed={a.seed}, deterministic=False)",
     f"load_from = {a.load_from or None!r}",
 ]
+if a.assigner_iou == 'nwd':  # NWD only in the ATSS assigner; loss/quality/NMS keep IoU
+    lines += ["custom_imports = dict(imports=['src.nwd_overlaps'], allow_failed_imports=False)",
+              f"model.update(train_cfg=dict(assigner=dict(type='ATSSAssigner', topk=9, "
+              f"iou_calculator=dict(type='NWDOverlaps2D', constant={a.nwd_c}))))"]
 if a.max_iters > 0:
     T = a.max_iters
     vi = a.val_interval or T
