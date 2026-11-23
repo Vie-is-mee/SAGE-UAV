@@ -168,3 +168,31 @@ Tệp bắt buộc: **[PROJECT_NOTES.txt](PROJECT_NOTES.txt)**. Mỗi lần họ
 
 ---
 **Nguồn nội bộ:** Đề cương *SAGE-UAV 2 thành viên, 4 cải tiến, 21 ngày*, v2.0 ngày 18/11/2026 (ưu tiên); bản v1.0 8 tuần (để tham khảo lịch sử). Nội dung được kiểm tra lại với bài UAVGen CVPR 2026 và repo tác giả ngày 21/11/2026.
+
+
+## 12. TV2 — Nhánh triển khai cải tiến ② và ④ (21/11/2026)
+
+Nhánh `feat/tv2-b1-b2-20261121` bổ sung mã thực thi **B1/B2** của thành viên 2; chỉ gộp vào `main` sau khi đã xem xét yêu cầu gộp và kiểm thử tự động.
+
+- [Hướng dẫn TV2, thí nghiệm B1/B2 và điều kiện chạy thật](docs/TV2_TASKS.md).
+- [Báo cáo mô phỏng TV2](reports/TV2_TOY_RESULTS.md).
+- [Nhật ký nghiên cứu](PROJECT_NOTES.txt) ghi kết quả, cảnh báo và công việc còn thiếu.
+- Mã: `src/sage_uav/labels.py`, `src/sage_uav/mixing.py`, `src/sage_uav/tv2_cli.py`.
+- Kiểm thử: `tests/test_tv2_labels.py`, `tests/test_tv2_mixing.py`.
+
+Chạy trên nhánh TV2 (không cần GPU):
+
+```bash
+python -m pip install -e '.[test]'
+python -m pytest -q
+bash scripts/run_tv2_demo.sh
+```
+
+Windows PowerShell:
+
+```powershell
+python -m pip install -e ".[test]"
+.\scripts\run_tv2_demo.ps1
+```
+
+**Giới hạn:** đầu vào `demo/tv2` là dữ liệu mô phỏng. Kết quả mô phỏng không chứng minh tăng APs/mAP; hiện chưa có bộ 100 ảnh sinh do người xác minh, chưa có trọng số GFL và chưa gắn lịch ④ vào MMDetection. `lr_proxy` là đối chứng IoU đơn giản, không phải thuật toán LR gốc tái hiện nguyên vẹn. Vì vậy trạng thái nghiên cứu vẫn là **chưa hoàn thành kiểm chứng trên VisDrone thật**.
