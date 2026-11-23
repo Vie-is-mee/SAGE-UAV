@@ -311,3 +311,20 @@ branch must not be claimed to contain the full SAGE-UAV pipeline.
 [PLAN] Next: validate PR CI, obtain real VisDrone train only,
 prepare synthetic fixed set, annotate 100 images, train GFL R0/R1,
 wire data sampler, run B1/B2 ablation then report negatives honestly.
+
+
+[2026-11-23 13:32 +07] [TEAM_REAL/ISSUE] Actual GitHub delivery:
+- Work on TV2 branch was carried out in current session on 23/11/2026.
+  The 21/11 date in filenames and earlier toy summary denotes the
+  source starter's date, not the GitHub branch submission timestamp.
+- Draft pull request #1 opened for TV2 to main. Branch includes
+  implementation code, unit tests, toy examples, runnable scripts,
+  docs, and local toy results summary. Main remains unchanged.
+- GitHub combined status has no reported statuses and workflow-run
+  lookup returned NO run at time of inspection. Thus local CPU
+  pytest 23/23 cannot be represented as GitHub CI pass.
+- Branch modules were independently authored/transferred through
+  GitHub connector; user should review PR and CI before merge.
+- Next decision gate: install/execute code from PR, run tests,
+  connect R0/R1 weights and actual VisDrone data, obtain human-verified
+  label references before claiming B1/B2 improved detection.
