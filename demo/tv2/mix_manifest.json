@@ -1,0 +1,58 @@
+{
+  "real_image_ids": [
+    "DEMO_real_001",
+    "DEMO_real_002",
+    "DEMO_real_003",
+    "DEMO_real_004"
+  ],
+  "synthetic": [
+    {
+      "image_id": "DEMO_synth_A",
+      "origin": "synthetic",
+      "source_split": "demo_train",
+      "source_image_ids": [
+        "DEMO_real_001"
+      ],
+      "generator_type": "toy",
+      "label_quality": 0.98,
+      "consistency": 0.95,
+      "class_balance": 0.75
+    },
+    {
+      "image_id": "DEMO_synth_B",
+      "origin": "synthetic",
+      "source_split": "demo_train",
+      "source_image_ids": [
+        "DEMO_real_002"
+      ],
+      "generator_type": "toy",
+      "label_quality": 0.75,
+      "consistency": 0.78,
+      "class_balance": 0.85
+    },
+    {
+      "image_id": "DEMO_synth_C",
+      "origin": "synthetic",
+      "source_split": "demo_train",
+      "source_image_ids": [
+        "DEMO_real_003"
+      ],
+      "generator_type": "toy",
+      "label_quality": 0.25,
+      "consistency": 0.3,
+      "class_balance": 0.9
+    },
+    {
+      "image_id": "DEMO_synth_D",
+      "origin": "synthetic",
+      "source_split": "demo_train",
+      "source_image_ids": [
+        "DEMO_real_004"
+      ],
+      "generator_type": "toy",
+      "label_quality": 0.85,
+      "consistency": 0.82,
+      "class_balance": 0.55
+    }
+  ]
+}

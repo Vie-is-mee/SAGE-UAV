@@ -254,3 +254,77 @@ bang coverage 4 anh mo phong; khong co ket qua APs.
 [2026-11-21] [DECISION] README va PROJECT_NOTES.txt
 la 2 tep tai lieu duoc cap nhat tren GitHub main;
 starter source code CHUA push.
+
+
+======================================================================
+[2026-11-21 TV2 MODULE IMPLEMENTATION — COMPLETED ON CPU TOY DATA]
+======================================================================
+[DECISION] TV2 codes ② + ④ committed to feat/tv2-b1-b2-20261121;
+main branch not changed. Pull request must be reviewed before merging.
+
+[TOY] Local standalone TV2 package (ZIP) executed Python pytest:
+23/23 tests passed. Note: GitHub version implements the same experiment
+logic but was uploaded as separately assembled text; the GitHub
+branch must pass its own CI before being declared verified.
+
+[TOY] B1 on 3 toy layout boxes with one unmatched detector candidate:
+  lr_proxy: KEEP=1, ADJUST=1, REVIEW=3, toy F1=0.8000
+  scale_only: KEEP=1, ADJUST=2, REVIEW=1, toy F1=0.666667
+  stability_only: KEEP=1, ADJUST=1, REVIEW=3, toy F1=0.8000
+  full: KEEP=1, ADJUST=1, REVIEW=2, toy F1=0.8000
+Toy F1 scores are computed against manually constructed SIMULATED
+reference boxes, NOT 100 human annotated VisDrone images.
+The "lr_proxy" mode is a simplified IoU LR-style baseline,
+NOT an exact reproduction of original UAVGen Algorithm 1.
+Conclusion for slide: on toy cases, adding stability may prevent one
+wrong automatic adjustment but it can defer more cases to review.
+
+[TOY] B2 sample budget at 6 epochs, 10 steps per epoch, batch 4:
+60 optimizer steps, 240 image slots, of which 72 synthetic sample
+slots in every compared mode fixed/quality_only/curriculum_only/full.
+4 toy synthetic IDs: 3 pass quality >=0.65, 1 fails.
+quality_only/full exclude one low-score ID; fixed/curriculum_only do not.
+Full schedule synthetic percentage by epoch:
+17.5, 30, 42.5, 42.5, 30, 17.5 percent.
+APs/mAP remain NULL: schedule generation is not model training.
+"sample_weight" is proposed metadata, not a loss weight applied to GFL.
+
+[REFERENCE] New source layout on TV2 branch:
+src/sage_uav/labels.py
+src/sage_uav/mixing.py
+src/sage_uav/tv2_cli.py
+tests/test_tv2_labels.py and tests/test_tv2_mixing.py
+demo/tv2/label_cases.json and demo/tv2/mix_manifest.json
+scripts/run_tv2_demo.sh / .ps1
+docs/TV2_TASKS.md; reports/TV2_TOY_RESULTS.md
+CI: .github/workflows/tv2-tests.yml
+
+[ISSUE] To claim B1 scientific benefit, need same 100 real synthetic images
+with independently human-verified ground truth, same detector original
+and horizontal flip predictions, and an exact UAVGen LR recreation
+if claiming direct method comparison.
+[ISSUE] To claim B2 accuracy impact, need MMDetection data adapter
+that actually consumes schedule (currently NO), R0/R1 checkpoints,
+real quality metrics, same GPU updates/seed/model and real val APs.
+[ISSUE] TV1 starter source code not on this branch, so repository
+branch must not be claimed to contain the full SAGE-UAV pipeline.
+[PLAN] Next: validate PR CI, obtain real VisDrone train only,
+prepare synthetic fixed set, annotate 100 images, train GFL R0/R1,
+wire data sampler, run B1/B2 ablation then report negatives honestly.
+
+
+[2026-11-23 13:32 +07] [TEAM_REAL/ISSUE] Actual GitHub delivery:
+- Work on TV2 branch was carried out in current session on 23/11/2026.
+  The 21/11 date in filenames and earlier toy summary denotes the
+  source starter's date, not the GitHub branch submission timestamp.
+- Draft pull request #1 opened for TV2 to main. Branch includes
+  implementation code, unit tests, toy examples, runnable scripts,
+  docs, and local toy results summary. Main remains unchanged.
+- GitHub combined status has no reported statuses and workflow-run
+  lookup returned NO run at time of inspection. Thus local CPU
+  pytest 23/23 cannot be represented as GitHub CI pass.
+- Branch modules were independently authored/transferred through
+  GitHub connector; user should review PR and CI before merge.
+- Next decision gate: install/execute code from PR, run tests,
+  connect R0/R1 weights and actual VisDrone data, obtain human-verified
+  label references before claiming B1/B2 improved detection.
