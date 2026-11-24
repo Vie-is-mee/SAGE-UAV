@@ -307,7 +307,60 @@ def stage_gen(args):
         save_log()
 
 
-STAGES = {'prep': stage_prep, 'env': stage_env, 'train': stage_train, 'predict': stage_predict, 'gen': stage_gen}
+def stage_infer(args):
+    """Inference-only evaluation of finished checkpoints (attached kernel outputs): full image vs sliced (SAHI-style),
+    each scored at 100 and 500 detections per image. Two GPUs = two image shards in parallel."""
+    need = [f'instances_{sp}.json' for sp in args.infer_splits.split(',')]
+    cands = sorted({Path(r) for r, _, fs in os.walk(INPUT) if all(n in fs for n in need)})
+    if not cands:
+        raise FileNotFoundError(f'no annotation dir with {need}')
+    ann = cands[0]
+    imgs = image_dirs()
+    n_gpu = max(1, args.gpus)
+    out_all = LOG['stages'].setdefault('infer', {})
+    for spec in args.models.split(','):
+        name, pattern = spec.split('=', 1)
+        ckpt = find_input_file(pattern)
+        for sp in args.infer_splits.split(','):
+            rdir = WORK / 'infer' / name / sp
+            rdir.mkdir(parents=True, exist_ok=True)
+            cfg = rdir / 'config.py'
+            sh(f'{VPY} {CODE}/kaggle/make_config.py --out {cfg} --train-ann {ann}/instances_train_fit.json '
+               f'--train-img {imgs["train"]} --val-ann {ann}/instances_{sp}.json --val-img {imgs[sp]} '
+               f'--gpus 1 --workers 0', 'config')
+            for mode in args.infer_modes.split(','):
+                t0 = time.time()
+                procs = []
+                for g in range(n_gpu):
+                    env = dict(os.environ, PYTHONPATH=str(CODE), CUDA_VISIBLE_DEVICES=str(g))
+                    cmd = [str(VPY), '-m', 'src.sliced_infer', '--config', str(cfg), '--checkpoint', str(ckpt),
+                           '--ann', f'{ann}/instances_{sp}.json', '--img-dir', imgs[sp],
+                           '--out', str(rdir / f'{mode}.part{g}.json'), '--mode', mode, '--shard', f'{g}/{n_gpu}',
+                           '--grid', str(args.slice_grid), '--overlap', str(args.slice_overlap)]
+                    logf = open(WORK / 'logs' / f'infer_{name}_{sp}_{mode}_{g}.log', 'w')
+                    procs.append((subprocess.Popen(cmd, env=env, cwd=str(CODE), stdout=logf,
+                                                   stderr=subprocess.STDOUT), logf))
+                codes = [p.wait() for p, _ in procs]
+                for _, f in procs:
+                    f.close()
+                if any(codes):
+                    raise RuntimeError(f'sliced_infer failed {name}/{sp}/{mode}: exit codes {codes}')
+                dets = []
+                for g in range(n_gpu):
+                    dets += json.loads((rdir / f'{mode}.part{g}.json').read_text())
+                    (rdir / f'{mode}.part{g}.json').unlink()
+                (rdir / f'{mode}.bbox.json').write_text(json.dumps(dets))
+                sh(f'cd {CODE} && {VPY} -m src.eval_maxdets --ann {ann}/instances_{sp}.json '
+                   f'--dets {rdir}/{mode}.bbox.json --k 100,500 --out {rdir}/{mode}.metrics.json', 'eval',
+                   env=dict(os.environ, PYTHONPATH=str(CODE)))
+                out_all[f'{name}/{sp}/{mode}'] = {
+                    'checkpoint': str(ckpt), 'seconds': round(time.time() - t0, 1),
+                    'metrics': json.loads((rdir / f'{mode}.metrics.json').read_text())}
+                save_log()
+
+
+STAGES = {'prep': stage_prep, 'env': stage_env, 'train': stage_train, 'predict': stage_predict, 'gen': stage_gen,
+          'infer': stage_infer}
 
 
 def main():
@@ -338,6 +391,11 @@ def main():
     ap.add_argument('--assigner-iou', default='iou', choices=['iou', 'nwd'])
     ap.add_argument('--nwd-c', type=float, default=28.0)
     ap.add_argument('--timeout-hours', type=float, default=11.0)
+    ap.add_argument('--models', default='', help='infer stage: name=glob,... e.g. A1_1=runs/A1_1/work/*.pth')
+    ap.add_argument('--infer-splits', default='val')
+    ap.add_argument('--infer-modes', default='full,sliced')
+    ap.add_argument('--slice-grid', type=int, default=2)
+    ap.add_argument('--slice-overlap', type=float, default=0.2)
     args = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     LOG['args'] = vars(args)
@@ -349,7 +407,7 @@ def main():
             continue
         t0 = time.time()
         try:
-            if st in ('train', 'predict') and args.gpus < 0:
+            if st in ('train', 'predict', 'infer') and args.gpus < 0:
                 out = subprocess.run([str(VPY), '-c', 'import torch;print(torch.cuda.device_count())'],
                                      capture_output=True, text=True)
                 args.gpus = int(out.stdout.strip() or 0)
