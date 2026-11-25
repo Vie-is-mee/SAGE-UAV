@@ -10,3 +10,6 @@ checkpoints/
 kaggle/build/
 kaggle/out/
 *.log
+demo/artefacts.json
+demo/demo_preds/
+demo_*.json

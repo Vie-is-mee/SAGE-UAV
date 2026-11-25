@@ -86,8 +86,87 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 ## E. Giao thức thực nghiệm
 
 **E1. Vì sao cần đối chứng C0?**
-- Mọi biến thể đều fine-tune thêm T bước từ R0_fit. Nếu không có C0 (fine-tune cùng T bước nhưng chỉ ảnh thật), không biết AP tăng nhờ dữ liệu sinh hay chỉ nhờ học thêm.
+- Mọi biến thể train từ đầu với cùng số bước T = 9.708. C0 cùng T bước nhưng chỉ ảnh thật. Không có C0 thì không biết AP tăng nhờ dữ liệu sinh hay nhờ điều gì khác (seed, lịch học).
+- Ban đầu kế hoạch là fine-tune từ R0_fit; đã đổi sang train từ đầu (20/11) để giống giao thức UAVGen và loại nghi vấn "tăng do học thêm".
+
+**E3. Vì sao ảnh tổng hợp "thay" lượt xem ảnh thật chứ không cộng thêm bước?**
+- Số bước cố định nên mọi run tốn cùng chi phí tính toán. Nếu cộng thêm bước cho run có dữ liệu sinh thì không tách được hiệu ứng "nhiều dữ liệu hơn" với "học lâu hơn".
+
+**E4. Nhiễu seed lớn cỡ nào và nhóm xử lý ra sao?**
+- A1-1: seed 2026 → 21,8, seed 2027 → 21,6 mAP (APs đều 13,1). A1-3: 21,7 cả hai seed. Chênh giữa hai seed cùng cấu hình ≈ 0,2 mAP.
+- Vì vậy luật đặt trước: chênh < 0,5 AP thì phải chạy seed thứ 2 rồi mới kết luận. A3 (③ v2) +0,2 ở seed 1 nhưng seed 2 không lặp lại → kết luận là nhiễu (E012).
+
+**E5. Tiêu chí "thắng" được đặt khi nào? Vì sao quan trọng?**
+- Ghi vào nhật ký *trước* khi chạy (APs ≥ +0,5 và mAP không giảm quá 0,2 so với R1 và A1-1). Đặt sau khi xem số thì dễ chọn ngưỡng có lợi cho mình (HARKing).
+- Chọn cấu hình chỉ trên VAL; test-dev chỉ chạy một lần ở cuối, báo cáo đủ mọi mô hình.
+
+## F. Kết quả và bài học (kể cả kết quả âm)
+
+**F1. Dữ liệu sinh có giúp không?**
+- Có, nhưng ít: C0 21,4 / APs 12,5 → A1-1 21,8 / APs 13,1 (+0,4 mAP, +0,6 APs, AP-VAL). Chọn vùng ngẫu nhiên (R1) gần như không giúp (21,3 / 12,7). Vậy cách chọn vùng có ý nghĩa, đúng hướng của UAVGen.
+
+**F2. ① SC-FRS có hơn chọn theo mật độ (A1-1 ≈ FRE-DP) không?**
+- Không, trong sai số seed: A1-3 21,7 (cả hai seed) so với A1-1 21,8/21,6; APs 13,0 so với 13,1.
+- Giải thích có cơ sở: ① phủ thêm vật tí hon về hình học (bằng chứng GEOMETRY), nhưng vật < 16 px sau khi dán vẫn chỉ còn vài pixel trên P3 (stride 8). Nút thắt là độ phân giải đặc trưng, không phải *số lượng* vật nhỏ được thấy. Cùng một lượng dữ liệu, cách chọn vùng nào cũng chạm trần này.
+
+**F3. ③ (phân bổ theo lỗi) có giúp không?**
+- v1 (A2-2): 21,2, kém R1. v2 (A3, chọn vùng theo trọng số lỗi): +0,2 ở seed 1 nhưng không lặp lại ở seed 2. Tăng liều lên 1.400 ảnh (D1400) cũng không đạt.
+- Bài học: lỗi đo trên MONITOR tập trung ở ô vật tí hon và lớp hiếm; đổ thêm mẫu vào đúng các ô đó vẫn không vượt được giới hạn độ phân giải ở F2. Đây là kết quả âm có giả thuyết giải thích (kiểm chứng tiếp ở mục H bằng suy luận cắt lát).
+
+**F4. Vì sao báo cáo kết quả âm?**
+- Thầy chấm "biến đổi cái có sẵn và hiểu sâu". Một cải tiến không đạt nhưng có giả thuyết, tiêu chí đặt trước, seed lặp và phân tích nguyên nhân cho thấy hiểu bài toán hơn một con số tăng 0,1 không kiểm chứng.
+
+## G. NWD trong bộ gán nhãn ATSS (E013)
+
+**G1. NWD là gì?**
+- Wang et al. 2021 (arXiv 2110.13389): mô hình hoá khung (cx, cy, w, h) thành Gaussian 2D N([cx, cy], diag(w²/4, h²/4)). Khoảng cách Wasserstein-2 giữa hai Gaussian: W₂² = Δcx² + Δcy² + (Δw² + Δh²)/4. NWD = exp(−√W₂² / C).
+- Khác IoU: thay đổi mượt khi lệch vài pixel và khác 0 kể cả khi hai khung không chồng nhau. Ví dụ khung 8×8 lệch 2 px: IoU 0,39 nhưng NWD 0,90.
+
+**G2. Nhóm thay ở đâu, vì sao chỉ ở đó?**
+- Chỉ thay `iou_calculator` trong ATSS assigner (chọn anchor dương). Loss, nhãn chất lượng của QFL và NMS vẫn dùng IoU, để cô lập tác động của *gán nhãn*.
+- C = 28 = √diện tích trung bình của vật train ở độ phân giải huấn luyện (đo trên CPU, không dò trên VAL).
+
+**G3. Kết quả và vì sao không tăng?**
+- K20: 21,9 mAP / APs 13,0 so với A1-1 21,8 / 13,1 → không đạt tiêu chí (cần APs ≥ +0,5).
+- ATSS vốn đã đặt ngưỡng theo thống kê *từng vật* (mean + std của IoU các anchor ứng viên), nên vật nhỏ không bị loại bởi ngưỡng cố định như ở RetinaNet. Bài báo NWD báo cáo mức tăng lớn chủ yếu trên tập AI-TOD (vật trung bình 12,8 px) với các bộ gán dựa trên ngưỡng IoU; VisDrone ở 1333×800 có vật trung bình 28 px. Rủi ro này đã được ghi trước khi chạy.
 
 **E2. Vì sao không dùng FLUX/ControlNet như UAVGen?**
 - FLUX khoảng 12 tỷ tham số, không chạy được trong ngân sách T4 16 GB và 30 giờ GPU/tuần.
 - Nhóm thay bằng Copy-Paste có kiểm soát và ghi rõ đây là bộ sinh thay thế. Đóng góp của nhóm nằm ở **chọn vùng (①) và phân bổ (③)**, và hai phần này độc lập với loại bộ sinh.
+
+## H. Suy luận cắt lát (SAHI) và giao thức maxDets (E014)
+
+**H1. Vì sao chuyển sang suy luận cắt lát sau khi các thay đổi phía train đều kẹt?**
+- Năm biến thể train (dữ liệu sinh, ① , ③ v1/v2, liều lượng, NWD) đều cho APs ≈ 13 ± 0,2. Khi nhiều can thiệp khác nhau cùng chạm một trần, nhiều khả năng nút thắt nằm ở chỗ chúng *không* đụng tới: độ phân giải.
+- Ảnh VisDrone ~1360–2000 px bị resize về 1333×800. Một vật 12 px còn ~8 px, tức ~1 ô trên P3 (stride 8): gần như không còn đặc trưng để phân loại. D0 cho thấy test-dev có 13,0 % vật < 8 px (VAL 6,0 %).
+- Kiểm tra giả thuyết này rẻ: chỉ cần suy luận lại các checkpoint đã có, không train.
+
+**H2. SAHI làm cụ thể những gì?**
+- Akyon et al. 2022 (arXiv 2202.06934). Nhóm cài lại trong `src/sliced_infer.py`, không dùng thư viện sahi.
+- Mỗi ảnh chạy 5 lượt: 1 lượt toàn ảnh (giữ vật lớn) + lưới 2×2 lát chồng lấn 20 %. Mỗi lát (~800 px) đi qua cùng pipeline test 1333×800 nên được phóng ~1,8× ⇒ vật nhỏ có gấp ~3 lần số pixel.
+- Bỏ box của lát chạm mép lát nằm *bên trong* ảnh (vật bị cắt cụt). Dời toạ độ về ảnh gốc, gộp bằng NMS theo lớp IoU 0,6 (cùng ngưỡng với test_cfg GFL), giữ top-500.
+
+**H3. Kết quả?**
+- VAL, A1-1, @100: mAP 21,79 → 22,51, APs 13,10 → **15,40 (+2,30)**. Seed 2027: +2,36 APs. Gấp > 10 lần nhiễu seed ⇒ đạt tiêu chí đặt trước (APs ≥ +1,0, mAP không giảm quá 0,2).
+- Test-dev (chạy một lần): mAP 17,65 → 19,50, APs 8,81 → 11,76 (+2,95). Tăng mạnh hơn VAL, đúng như dự đoán từ D0 vì test-dev nhiều vật cực nhỏ hơn.
+- Áp dụng cho cả 6 mô hình đều tăng ⇒ đây là hiệu ứng của phương pháp, không phải may của một checkpoint.
+
+**H4. Mặt trái là gì?**
+- APl giảm 2–4 điểm và APm giảm ~1,3. Vật lớn bị lát cắt nên sinh box cụt; box cụt chưa chạm mép lọt qua bộ lọc, và NMS IoU 0,6 không gộp được box cụt với box đầy đủ (IoU giữa chúng thấp) ⇒ thêm false positive.
+- Hướng sửa: chỉ nhận box từ lát cho vật nhỏ (gộp theo kích thước), hoặc dùng NMM (gộp box thay vì xoá) như SAHI gốc. Chưa làm, ghi là hạn chế.
+- Chi phí: thời gian suy luận ≈ 1,9–2,6×.
+
+**H5. maxDets 100 và 500 khác nhau thế nào? Có phải "ăn gian" không?**
+- COCOeval mặc định chỉ chấm 100 box/ảnh. VAL có trung bình 70,7 vật/ảnh và 107/548 ảnh có > 100 vật ⇒ trần 100 chặn recall. Toolkit chính thức của VisDrone chấm 500.
+- Chỉ đổi giao thức (không đổi mô hình) đã +1,8 mAP. Vì thế khi so với bài báo dùng toolkit VisDrone phải nêu rõ giao thức; nhóm giữ @100 làm bảng chính (chuẩn COCO, khớp mọi số trước đó) và báo @500 song song.
+- Chi tiết kỹ thuật: maxDets của COCOeval tính theo *từng ảnh × từng lớp*, còn `max_per_img` của MMDetection tính theo ảnh. Nhóm cắt top-K mỗi ảnh trước rồi mới chấm. `summarize()` của pycocotools cứng 100 ở các dòng AP, nên AP được tính trực tiếp từ mảng `precision`.
+
+**H6. Đóng góp của ① còn ý nghĩa khi SAHI mạnh hơn nhiều không?**
+- Có, nhưng nhỏ và phải nói thật. Trong chế độ cắt lát, A1-1 vẫn hơn C0 +0,28 mAP / +0,55 APs (VAL), +0,37 / +0,51 (test-dev): hai hướng *cộng dồn* chứ không triệt tiêu nhau.
+- Giữa các cách chọn vùng (A1-1, A1-3 ①, COMB-A) chênh ≤ 0,35 APs, nằm trong nhiễu seed ⇒ không tuyên bố cách nào thắng.
+- Cấu hình chốt của TV1 = A1-1 + SAHI 2×2/20 %, chọn chỉ dựa trên VAL.
+
+**H7. Vì sao SAHI không phải là "biến đổi cái có sẵn" hời hợt?**
+- Nhóm không gọi thư viện mà tự cài lại và chỉnh hai điểm: (a) lọc box chạm mép trong, (b) cắt top-K sau khi gộp để chấm đúng giao thức.
+- Việc chọn SAHI được *suy ra* từ phân tích lỗi (D0 + 5 kết quả âm) chứ không chọn ngẫu nhiên; đồng thời phát hiện vấn đề giao thức maxDets.
+- Hạn chế được phân tích bằng cơ chế (box cụt, IoU thấp), có hướng sửa cụ thể.
