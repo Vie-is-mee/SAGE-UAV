@@ -152,8 +152,10 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 - Áp dụng cho cả 6 mô hình đều tăng ⇒ đây là hiệu ứng của phương pháp, không phải may của một checkpoint.
 
 **H4. Mặt trái là gì?**
-- APl giảm 2–4 điểm và APm giảm ~1,3. Vật lớn bị lát cắt nên sinh box cụt; box cụt chưa chạm mép lọt qua bộ lọc, và NMS IoU 0,6 không gộp được box cụt với box đầy đủ (IoU giữa chúng thấp) ⇒ thêm false positive.
+- APl giảm 2–4 điểm và APm giảm ~1,3. *Giả thuyết* (chưa kiểm chứng riêng): vật lớn bị lát cắt nên sinh box cụt; box cụt chưa chạm mép lọt qua bộ lọc, và NMS IoU 0,6 không gộp được box cụt với box đầy đủ (IoU giữa chúng thấp) ⇒ thêm false positive.
 - Hướng sửa: chỉ nhận box từ lát cho vật nhỏ (gộp theo kích thước), hoặc dùng NMM (gộp box thay vì xoá) như SAHI gốc. Chưa làm, ghi là hạn chế.
+- FP tăng mạnh ở vật nhỏ: trên 11 ảnh demo, FP 8–32 px tăng 627 → 1.429 (trùng ở vùng chồng lấn, nền phóng to). Nhầm van/car và people/pedestrian cũng tăng.
+- Vật < 8 px: FN chỉ giảm 14 % (8–16 px giảm 37 %), nên phóng 1,8× chưa đủ với vật vài pixel.
 - Chi phí: thời gian suy luận ≈ 1,9–2,6×.
 
 **H5. maxDets 100 và 500 khác nhau thế nào? Có phải "ăn gian" không?**
