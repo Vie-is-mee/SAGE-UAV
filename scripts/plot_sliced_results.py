@@ -17,10 +17,11 @@ ap.add_argument('--out', required=True)
 ap.add_argument('--metric', default='APs')
 a = ap.parse_args()
 
+# only the E014 jobs (K21-K23): K24+ hold other grids / fine-tuned models under the same names
 ORDER = ['C0', 'R1', 'A1_1', 'A1_1_s2027', 'A1_3', 'COMB_A']
 LABEL = {'C0': 'C0', 'R1': 'R1', 'A1_1': 'A1-1', 'A1_1_s2027': 'A1-1\nseed 2027', 'A1_3': 'A1-3 (①)', 'COMB_A': 'COMB-A'}
 vals = {}
-for f in glob.glob(os.path.join(a.root, 'k2?', 'infer', '*', '*', '*.metrics.json')):
+for f in glob.glob(os.path.join(a.root, 'k2[1-3]', 'infer', '*', '*', '*.metrics.json')):
     p = f.replace(os.sep, '/').split('/')
     vals[(p[-3], p[-2], p[-1].split('.')[0])] = json.load(open(f))['@100'][a.metric]
 
