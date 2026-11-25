@@ -182,3 +182,30 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 **H9. Vì sao không chọn T = 64 dù nó có mAP VAL cao nhất?**
 - T = 32 được ghi là cấu hình chính *trước* khi chạy; T = 64 và 96 chỉ để xem độ nhạy. Chọn T sau khi xem số VAL là dò tham số trên tập đánh giá, khiến số báo cáo bị lạc quan.
 - Test-dev cho thấy mọi ngưỡng cứng đều có vấn đề, nên việc giữ kỷ luật này là đúng.
+
+**H10. Phóng to hơn nữa (lưới 3×3) có tốt hơn không?**
+- Không. E016 trên VAL (A1-1): APs 15,4 (2×2) → 12,3 (3×3), mAP 22,5 → 19,6, cả hai seed. Đã kiểm tra cửa sổ và số lượt chạy để loại trừ lỗi code.
+- Đường cong theo hệ số phóng: 1× cho APs 13,1, ~1,8× cho 15,4, ~2,6× cho 12,3. Có điểm tối ưu.
+- Giả thuyết: detector chỉ học ở thang ~1×. Phóng 2,6× làm vật quá to, mờ và mất ngữ cảnh so với lúc train, nên recall vật nhỏ còn giảm (ARs 24,3 → 21,4). Muốn phóng mạnh phải train trên lát cùng thang đo.
+
+## I. Độ đo và tính chặt chẽ của kết luận
+
+**I1. AP của COCO được tính thế nào?**
+- Với mỗi lớp và mỗi ngưỡng IoU, sắp xếp dự đoán theo điểm rồi ghép tham lam với GT (mỗi GT ghép tối đa một lần). Từ đó dựng đường precision–recall, làm đơn điệu precision, rồi lấy trung bình tại 101 mức recall 0; 0,01; …; 1.
+- mAP là trung bình theo 10 lớp và 10 ngưỡng IoU 0,50:0,05:0,95. AP50 chỉ dùng IoU 0,5.
+- APs, APm, APl chỉ xét GT trong dải diện tích tương ứng: < 32², 32²–96², > 96².
+
+**I2. Vì sao báo cả mAP và AP50?**
+- AP50 đo "có tìm thấy vật không". mAP thưởng thêm cho định vị chính xác.
+- Với vật nhỏ, lệch 2 px đã làm IoU tụt mạnh, nên khoảng cách giữa AP50 và mAP cho biết lỗi chủ yếu là bỏ sót hay định vị.
+- Trong E014, cắt lát tăng AP50 nhiều hơn AP75 (36,5 → 37,5 so với 22,6 → 23,2), tức tăng chủ yếu nhờ tìm thêm vật.
+
+**I3. Kết quả có ý nghĩa thống kê không, khi chỉ có 2 seed?**
+- 2 seed không đủ cho kiểm định chính thức. Nhóm dùng quy tắc thận trọng: chênh lệch phải lớn hơn hẳn nhiễu seed đo được (~0,2) và cùng chiều ở cả hai seed.
+- Cắt lát +2,3 APs (> 10 lần nhiễu) và tăng ở 6/6 mô hình, nên đáng tin.
+- Các chênh ≤ 0,3 giữa các cách chọn vùng (①, ③, A1-1) được ghi là "không phân biệt được", không tuyên bố thắng.
+
+**I4. Vì sao kết quả test-dev thấp hơn VAL nhiều (≈ 4 mAP)?**
+- Test-dev khác phân bố: nhiều vật < 8 px hơn (13,0 % so với 6,0 %), ít vật/ảnh hơn và độ cao bay khác (D0).
+- Đây là lý do nhóm chỉ chọn trên VAL và chạy test-dev một lần: kết quả test-dev phản ánh khả năng tổng quát sang phân bố khác.
+- E015 cho thấy một thay đổi tốt trên VAL có thể hại trên test-dev.

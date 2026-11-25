@@ -153,7 +153,7 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 
 - Bộ sinh Copy-Paste không tạo ngoại hình mới. Vì vậy chưa kiểm chứng được ① và ③ với bộ sinh khuếch tán như UAVGen.
 - Gộp kết quả cắt lát bằng NMS làm giảm APl. Gộp theo ngưỡng kích thước cứng đã thử nhưng không đạt (mục 5b). Hướng còn lại: ngưỡng thích nghi theo phân bố kích thước của từng ảnh, hoặc gộp mềm (NMM/WBF).
-- Chưa thử fine-tune trên lát (training-time slicing), nên detector vẫn học ở một thang đo.
+- Phóng mạnh hơn bằng lưới 3×3 (~2,6×) làm APs *giảm* từ 15,4 xuống 12,3 (E016). Lợi ích của cắt lát có điểm tối ưu khoảng 1,8× khi detector chỉ được train ở một thang đo. Hướng tiếp là fine-tune trên lát để thang đo lúc train và lúc test khớp nhau.
 - Các kết luận dựa trên 2 seed và một detector (GFL-R50).
 
 ## 7. Tái lập

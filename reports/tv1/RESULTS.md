@@ -39,6 +39,10 @@ Box toàn ảnh nếu √(w·h) ≥ 32, box từ lát nếu nhỏ hơn, rồi NM
 - Trên VAL, 5/6 mô hình giảm nhẹ mAP; trên test-dev, cả 6 giảm 0,7–1,0 mAP ⇒ không chấp nhận.
 - Nguyên nhân đo được: trên test-dev, cắt lát *tăng* APm (vật bay cao hơn), nên ngưỡng cứng 32 px vứt bỏ các box vừa có ích.
 
+## Lưới 3×3 (E016, kết quả âm)
+
+A1-1 trên VAL @100: lưới 2×2 cho 22,51 / APs 15,40; lưới 3×3 cho 19,63 / 12,30 (seed 2027: 19,86 / 12,97). Phóng ~2,6× vượt khỏi thang đo lúc train.
+
 ## Kết luận
 
 - Cấu hình chốt (chọn bằng VAL): **A1-1 + cắt lát 2×2, chồng lấn 20 %**.
