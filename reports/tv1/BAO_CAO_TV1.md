@@ -130,10 +130,29 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
   Ở độ phân giải này các cặp lớp đó khác nhau chủ yếu ở tư thế (đứng/ngồi) và kích thước, nên phóng to giúp tìm thấy vật nhưng không giúp phân biệt.
 - **Về APl giảm.** Trên 11 ảnh này có rất ít vật lớn, nên chưa kiểm chứng được giả thuyết "box cụt ở đường lát". Đây vẫn là **giả thuyết**, cần đếm riêng trên các ảnh có vật ≥ 96 px. 11 ảnh demo được chọn vì nhiều vật tí hon nên không đại diện cho toàn VAL.
 
+## 5b. Thử sửa đánh đổi APl: gộp theo kích thước (E015, kết quả âm)
+
+**Ý tưởng.** Toàn ảnh mạnh với vật lớn, còn lát mạnh với vật nhỏ. Vì vậy box có √(w·h) ≥ 32 px lấy từ lượt toàn ảnh, box nhỏ hơn lấy từ lát, rồi gộp bằng NMS. Ngưỡng 32 được ghi trước khi chạy. Bước này chạy trên CPU từ file dự đoán sẵn có.
+
+| A1-1, @100 | mAP | APs | APm | APl |
+|---|---|---|---|---|
+| VAL: cắt lát → gộp theo kích thước | 22,51 → 22,57 | 15,40 → 15,38 | 31,59 → 31,44 | 33,31 → **36,04** |
+| Test-dev: cắt lát → gộp theo kích thước | 19,50 → **18,66** | 11,76 → 11,46 | 28,28 → **26,80** | 29,78 → 30,30 |
+
+**Không chấp nhận.**
+- Trên VAL, APl hồi phục, nhưng 5/6 mô hình giảm nhẹ mAP (tiêu chí yêu cầu mAP không thấp hơn).
+- Test-dev, chỉ dùng để báo cáo, giảm 0,7–1,0 mAP ở cả 6 mô hình.
+
+**Nguyên nhân đo được.** Trên test-dev, cắt lát *tăng* APm (27,6 → 28,3), còn trên VAL thì giảm. Test-dev chụp cao hơn, nên vật "vừa" theo chuẩn COCO vẫn được lợi khi phóng. Một ngưỡng cứng theo pixel vì thế không chuyển được giữa hai tập có phân bố độ cao khác nhau.
+
+**Ý nghĩa.**
+- Giới hạn này cũng giải thích vì sao test-dev được lợi từ cắt lát nhiều hơn VAL.
+- Nó cho thấy giá trị của giao thức "chọn bằng VAL, test-dev một lần": nếu chỉ nhìn một seed trên VAL thì nhóm đã chấp nhận một thay đổi làm test-dev giảm 0,8 mAP.
+
 ## 6. Hạn chế và hướng tiếp
 
 - Bộ sinh Copy-Paste không tạo ngoại hình mới. Vì vậy chưa kiểm chứng được ① và ③ với bộ sinh khuếch tán như UAVGen.
-- Gộp kết quả cắt lát bằng NMS làm giảm APl. Hướng sửa: chỉ nhận box nhỏ từ lát (gộp theo kích thước), hoặc dùng NMM như SAHI gốc. Phải đăng ký tiêu chí trên VAL trước khi thử.
+- Gộp kết quả cắt lát bằng NMS làm giảm APl. Gộp theo ngưỡng kích thước cứng đã thử nhưng không đạt (mục 5b). Hướng còn lại: ngưỡng thích nghi theo phân bố kích thước của từng ảnh, hoặc gộp mềm (NMM/WBF).
 - Chưa thử fine-tune trên lát (training-time slicing), nên detector vẫn học ở một thang đo.
 - Các kết luận dựa trên 2 seed và một detector (GFL-R50).
 

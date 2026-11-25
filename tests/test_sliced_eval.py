@@ -51,3 +51,14 @@ def test_maxdets_cap_changes_recall():
         r100, r500 = evaluate(ann, dets, 100), evaluate(ann, dets, 500)
     assert abs(r100['ARmax'] - 100 * 100 / n) < 0.5  # only 100 of 150 objects can be found
     assert r500['ARmax'] > 99.0 and r500['mAP'] > r100['mAP']
+
+
+def test_size_gated_merge_takes_each_source_in_its_size_range():
+    from src.size_gated_merge import gate
+    full = [{'image_id': 1, 'category_id': 1, 'bbox': [0, 0, 100, 100], 'score': 0.9},   # large: kept
+            {'image_id': 1, 'category_id': 1, 'bbox': [300, 300, 10, 10], 'score': 0.8}]  # small: dropped
+    sliced = [{'image_id': 1, 'category_id': 1, 'bbox': [0, 0, 60, 100], 'score': 0.95},  # large truncated: dropped
+              {'image_id': 1, 'category_id': 1, 'bbox': [301, 301, 10, 10], 'score': 0.7},  # small: kept
+              {'image_id': 1, 'category_id': 1, 'bbox': [302, 301, 10, 10], 'score': 0.6}]  # duplicate: NMS
+    out = gate(full, sliced, 32)
+    assert sorted(d['score'] for d in out) == [0.7, 0.9]

@@ -172,3 +172,13 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 - Nhóm không gọi thư viện mà tự cài lại và chỉnh hai điểm: (a) lọc box chạm mép trong, (b) cắt top-K sau khi gộp để chấm đúng giao thức.
 - Việc chọn SAHI được *suy ra* từ phân tích lỗi (D0 + 5 kết quả âm) chứ không chọn ngẫu nhiên; đồng thời phát hiện vấn đề giao thức maxDets.
 - Hạn chế được phân tích bằng cơ chế (box cụt, IoU thấp), có hướng sửa cụ thể.
+
+**H8. Nhóm có thử sửa việc APl giảm khi cắt lát không?**
+- Có (E015): gộp theo kích thước, nghĩa là box ≥ 32 px lấy từ lượt toàn ảnh, box nhỏ lấy từ lát.
+- Trên VAL (A1-1), APl hồi phục +2,7 mà APs giữ nguyên. Nhưng 5/6 mô hình giảm nhẹ mAP, và trên test-dev cả 6 giảm 0,7–1,0 mAP ⇒ không chấp nhận.
+- Lý do: trên test-dev, cắt lát còn *tăng* APm (27,6 → 28,3) vì ảnh bay cao hơn và vật nhỏ hơn. Ngưỡng cứng theo pixel đã vứt bỏ đúng các box vừa có ích.
+- Bài học: ranh giới nơi cắt lát có lợi phụ thuộc độ cao bay. Hướng đúng là ngưỡng thích nghi theo ảnh, hoặc gộp mềm (NMM/WBF).
+
+**H9. Vì sao không chọn T = 64 dù nó có mAP VAL cao nhất?**
+- T = 32 được ghi là cấu hình chính *trước* khi chạy; T = 64 và 96 chỉ để xem độ nhạy. Chọn T sau khi xem số VAL là dò tham số trên tập đánh giá, khiến số báo cáo bị lạc quan.
+- Test-dev cho thấy mọi ngưỡng cứng đều có vấn đề, nên việc giữ kỷ luật này là đúng.

@@ -27,6 +27,18 @@ Kết quả âm đã ghi (VAL @100): ③ v1 21,2 / 12,6; ③ v2 (A3) và liều 
 | A1-3 | 17,64 / 8,66 | 19,35 / 11,60 | 18,51 / 9,42 | 21,00 / 13,13 |
 | COMB-A | 17,56 / 8,61 | 19,44 / 11,77 | 18,43 / 9,36 | 21,09 / 13,28 |
 
+## Gộp theo kích thước (E015, kết quả âm)
+
+Box toàn ảnh nếu √(w·h) ≥ 32, box từ lát nếu nhỏ hơn, rồi NMS. Chạy trên CPU từ file dự đoán sẵn có (`src/size_gated_merge.py`).
+
+| A1-1, @100 | mAP | APs | APm | APl |
+|---|---|---|---|---|
+| VAL cắt lát → gộp | 22,51 → 22,57 | 15,40 → 15,38 | 31,59 → 31,44 | 33,31 → 36,04 |
+| Test-dev cắt lát → gộp | 19,50 → 18,66 | 11,76 → 11,46 | 28,28 → 26,80 | 29,78 → 30,30 |
+
+- Trên VAL, 5/6 mô hình giảm nhẹ mAP; trên test-dev, cả 6 giảm 0,7–1,0 mAP ⇒ không chấp nhận.
+- Nguyên nhân đo được: trên test-dev, cắt lát *tăng* APm (vật bay cao hơn), nên ngưỡng cứng 32 px vứt bỏ các box vừa có ích.
+
 ## Kết luận
 
 - Cấu hình chốt (chọn bằng VAL): **A1-1 + cắt lát 2×2, chồng lấn 20 %**.
