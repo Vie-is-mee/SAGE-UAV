@@ -144,11 +144,15 @@ def find_ann_dir():
     return cands[0]
 
 
+SCRATCH = Path('/tmp/sage_scratch')  # in-job generated sets (not copied to the kernel output)
+
+
 def find_input_file(pattern: str) -> Path:
-    hits = sorted(Path(INPUT).rglob(pattern))
-    if not hits:
-        raise FileNotFoundError(f'{pattern} not found under {INPUT}')
-    return hits[0]
+    for root in (Path(INPUT), SCRATCH, WORK):
+        hits = sorted(root.rglob(pattern)) if root.exists() else []
+        if hits:
+            return hits[0]
+    raise FileNotFoundError(f'{pattern} not found under {INPUT}, {SCRATCH} or {WORK}')
 
 
 def mm_tools():
@@ -307,6 +311,20 @@ def stage_gen(args):
         save_log()
 
 
+def stage_tiles(args):
+    """Slicing-aided fine-tuning data: one random 2x2/20% slice window per TRAIN image (src.tiles). CPU only."""
+    ann = find_ann_dir()
+    imgs = image_dirs()
+    anns = ','.join(str(ann / f'instances_{sp}.json') for sp in args.train_split.split('+'))
+    out = SCRATCH / 'syn' / 'TILES'
+    sh(f'cd {CODE} && "{sys.executable}" -m src.tiles --ann {anns} --img-dir {imgs["train"]} --out {out} '
+       f'--per-image {args.tiles_per_image} --min-vis {args.tiles_min_vis} --seed {args.seed}', 'tiles',
+       env=dict(os.environ, PYTHONPATH=str(CODE)))
+    d = json.loads((out / 'instances.json').read_text())
+    LOG['stages']['tiles'] = {'images': len(d['images']), 'annotations': len(d['annotations']),
+                              'positives': sum(1 for a in d['annotations'] if not a['iscrowd'])}
+
+
 def stage_infer(args):
     """Inference-only evaluation of finished checkpoints (attached kernel outputs): full image vs sliced (SAHI-style),
     each scored at 100 and 500 detections per image. Two GPUs = two image shards in parallel."""
@@ -360,7 +378,7 @@ def stage_infer(args):
 
 
 STAGES = {'prep': stage_prep, 'env': stage_env, 'train': stage_train, 'predict': stage_predict, 'gen': stage_gen,
-          'infer': stage_infer}
+          'infer': stage_infer, 'tiles': stage_tiles}
 
 
 def main():
@@ -396,8 +414,15 @@ def main():
     ap.add_argument('--infer-modes', default='full,sliced')
     ap.add_argument('--slice-grid', type=int, default=2)
     ap.add_argument('--slice-overlap', type=float, default=0.2)
+    ap.add_argument('--tiles-per-image', type=int, default=1)
+    ap.add_argument('--tiles-min-vis', type=float, default=0.5)
     args = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
+    prev = WORK / 'run_log.json'
+    if prev.exists():  # several runner invocations in one kernel: keep earlier stages
+        old = json.loads(prev.read_text(encoding='utf-8'))
+        LOG['stages'].update(old.get('stages', {}))
+        LOG['previous_args'] = old.get('previous_args', []) + [old.get('args')]
     LOG['args'] = vars(args)
     failed = set()
     for st in args.stages.split(','):

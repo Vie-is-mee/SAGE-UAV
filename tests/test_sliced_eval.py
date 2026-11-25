@@ -62,3 +62,35 @@ def test_size_gated_merge_takes_each_source_in_its_size_range():
               {'image_id': 1, 'category_id': 1, 'bbox': [302, 301, 10, 10], 'score': 0.6}]  # duplicate: NMS
     out = gate(full, sliced, 32)
     assert sorted(d['score'] for d in out) == [0.7, 0.9]
+
+
+def test_tile_labels_clip_and_crowd():
+    from src.tiles import tile_labels
+    anns = [dict(bbox=[10, 10, 20, 20], category_id=4),        # fully inside -> positive
+            dict(bbox=[90, 10, 20, 20], category_id=4),        # half visible (x 90..100) -> 0.5 -> positive, clipped
+            dict(bbox=[95, 10, 20, 20], category_id=1),        # 25 % visible -> crowd
+            dict(bbox=[200, 200, 5, 5], category_id=2),        # outside -> dropped
+            dict(bbox=[0, 0, 50, 50], category_id=1, iscrowd=1)]  # existing crowd stays crowd
+    out = tile_labels(anns, (0, 0, 100, 100))
+    assert out[0] == ([10, 10, 20, 20], 4, 0)
+    assert out[1] == ([90, 10, 10, 20], 4, 0)
+    assert out[2][2] == 1 and out[3][2] == 1 and len(out) == 4
+
+
+def test_tiles_build_matches_test_windows(tmp_path):
+    import json
+    from PIL import Image
+    from src.tiles import build
+    from src.sliced_infer import slice_windows
+    Image.new('RGB', (200, 100)).save(tmp_path / 'a.jpg')
+    json.dump(dict(images=[dict(id=1, file_name='a.jpg', width=200, height=100)],
+                   annotations=[dict(id=1, image_id=1, bbox=[x, y, 4, 4], category_id=1, iscrowd=0)
+                                for x in (5, 150) for y in (5, 80)],
+                   categories=[dict(id=1, name='pedestrian')]), open(tmp_path / 'ann.json', 'w'))
+    st = build([tmp_path / 'ann.json'], tmp_path, tmp_path / 'out', workers=1)
+    d = json.loads((tmp_path / 'out' / 'instances.json').read_text())
+    assert st['tiles'] == 1 and tuple(d['images'][0]['window']) in slice_windows(200, 100)
+    w = d['images'][0]
+    with Image.open(tmp_path / 'out' / 'images' / w['file_name']) as im:
+        assert im.size == (w['width'], w['height'])
+    assert st == build([tmp_path / 'ann.json'], tmp_path, tmp_path / 'out2', workers=1)  # seeded
