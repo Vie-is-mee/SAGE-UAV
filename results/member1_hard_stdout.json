@@ -1,0 +1,38 @@
+{
+  "random": {
+    "method": "random",
+    "budget": 10,
+    "selected_score_sum": 421.425,
+    "selected_error_classes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "hard_only": {
+    "method": "hard_only",
+    "budget": 10,
+    "selected_score_sum": 477.425,
+    "selected_error_classes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "balanced": {
+    "method": "balanced",
+    "budget": 10,
+    "selected_score_sum": 463.575,
+    "selected_error_classes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+}
