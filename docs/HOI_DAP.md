@@ -188,6 +188,11 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 - Đường cong theo hệ số phóng: 1× cho APs 13,1, ~1,8× cho 15,4, ~2,6× cho 12,3. Có điểm tối ưu.
 - Giả thuyết: detector chỉ học ở thang ~1×. Phóng 2,6× làm vật quá to, mờ và mất ngữ cảnh so với lúc train, nên recall vật nhỏ còn giảm (ARs 24,3 → 21,4). Muốn phóng mạnh phải train trên lát cùng thang đo.
 
+**H11. Fine-tune trên ảnh lát (E017) tách tác dụng của lát khỏi "học thêm vòng" thế nào, và vì sao APm/APl cũng tốt lên?**
+- Nhóm chạy hai nhánh cùng khởi điểm `A1-1` (k09), cùng fine-tune 4.854 vòng, cùng lịch học/seed: `SF_T` thêm 6.198 lát 2×2/20 % (`TILES`), còn đối chứng `SF_C` không có lát.
+- Trên VAL `@100`, `SF_C` cắt lát đạt 23,88 mAP / 16,57 APs (cho thấy bản thân học thêm bước có ích); `SF_T` cắt lát đạt **25,82 mAP / 18,21 APs** — phần tăng ròng riêng của `TILES` là **`+1,94 mAP / +1,64 APs`**, vượt > 3 lần ngưỡng đăng ký trước (+0,5 APs).
+- Đồng thời `SF_T` gỡ được đánh đổi tụt `APm`/`APl` của SAHI (`APm` tăng `34,93 → 35,64`, `APl` giữ `41,02` so với `SF_C` cắt lát `34,86`): nhờ học trực tiếp trên lát có quy tắc gán `iscrowd` cho box bị cắt < 50 %, detector vừa quen thang đo phóng ~1,8× vừa ít sinh box cụt ở mép lát. Nhóm đang lặp seed 2027 (`K26`) rồi mới đánh giá test-dev một lần.
+
 ## I. Độ đo và tính chặt chẽ của kết luận
 
 **I1. AP của COCO được tính thế nào?**

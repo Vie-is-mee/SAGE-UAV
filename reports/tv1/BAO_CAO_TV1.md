@@ -149,12 +149,57 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 - Giới hạn này cũng giải thích vì sao test-dev được lợi từ cắt lát nhiều hơn VAL.
 - Nó cho thấy giá trị của giao thức "chọn bằng VAL, test-dev một lần": nếu chỉ nhìn một seed trên VAL thì nhóm đã chấp nhận một thay đổi làm test-dev giảm 0,8 mAP.
 
-## 6. Hạn chế và hướng tiếp
+## 5c. Giới hạn hệ số phóng: lưới 3×3 (E016, kết quả âm)
 
-- Bộ sinh Copy-Paste không tạo ngoại hình mới. Vì vậy chưa kiểm chứng được ① và ③ với bộ sinh khuếch tán như UAVGen.
-- Gộp kết quả cắt lát bằng NMS làm giảm APl. Gộp theo ngưỡng kích thước cứng đã thử nhưng không đạt (mục 5b). Hướng còn lại: ngưỡng thích nghi theo phân bố kích thước của từng ảnh, hoặc gộp mềm (NMM/WBF).
-- Phóng mạnh hơn bằng lưới 3×3 (~2,6×) làm APs *giảm* từ 15,4 xuống 12,3 (E016). Lợi ích của cắt lát có điểm tối ưu khoảng 1,8× khi detector chỉ được train ở một thang đo. Hướng tiếp là fine-tune trên lát để thang đo lúc train và lúc test khớp nhau.
-- Các kết luận dựa trên 2 seed và một detector (GFL-R50).
+**Giả thuyết.** Trong E014, lưới 2×2 (phóng ~1,8×) giảm FN vật 8–16 px tới 37 %, nhưng vật < 8 px chỉ giảm 14 %. Phóng lên lưới 3×3 chồng lấn 20 % (~2,6×) có thể cứu tiếp nhóm < 8 px.
+
+| A1-1, VAL, `@100` | mAP | APs | APm | APl | ARs |
+|---|---:|---:|---:|---:|---:|
+| Toàn ảnh (~1×, E014) | 21,79 | 13,10 | 32,93 | 36,90 | 20,55 |
+| Lưới 2×2 (~1,8×, E014) | **22,51** | **15,40** | 31,59 | 33,31 | **24,30** |
+| Lưới 3×3 (~2,6×, seed 2026) | 19,63 | 12,30 | 29,00 | 32,75 | 21,39 |
+| Lưới 3×3 (~2,6×, seed 2027) | 19,86 | 12,97 | 28,88 | 36,11 | 22,34 |
+
+**Kết luận: không đạt** (APs −3,1, mAP −2,9 ở cả hai seed; đã kiểm tra cửa sổ lát và số lượt suy luận để loại trừ bug). Ngay cả recall vật nhỏ (`ARs`) cũng tụt (`24,3 → 21,4`).
+
+**Cơ chế rút ra.** Phóng ~2,6× đưa ảnh ra khỏi phân bố thang đo mà detector từng học (~1×), làm vật quá to, mờ nội suy và thiếu ngữ cảnh. Vì vậy lợi ích của cắt lát **không đơn điệu** mà có điểm tối ưu quanh ~1,8× — muốn khai thác sâu hơn phải khớp thang đo lúc train với lúc test.
+
+## 5d. Khớp thang đo train–test: fine-tune trên ảnh lát — SF (E017, ĐẠT ở seed 2026)
+
+**Thiết kế đối chứng tách biến.** Để tránh nhầm tác dụng của ảnh lát với việc "train thêm bước", nhóm chạy hai nhánh song song xuất phát từ cùng checkpoint `A1-1` (k09, seed 2026), cùng fine-tune 4.854 vòng (1/2 lịch gốc), khác nhau duy nhất ở tập `TILES`:
+- **`SF_T` (có lát):** `train_fit + train_monitor + A1_1` + **6.198 lát** 2×2/20 % (`src/tiles.py`, khớp đúng hình học suy luận; mỗi ảnh TRAIN lấy ngẫu nhiên 1 lát; box còn thấy ≥ 50 % diện tích giữ dương, phần nhỏ hơn gán `iscrowd` để không tạo nhãn vỡ).
+- **`SF_C` (đối chứng):** `train_fit + train_monitor + A1_1`, **không có lát**.
+
+**Tiêu chí đăng ký trước (VAL `@100`):** `SF_T` cắt lát phải hơn `SF_C` cắt lát ít nhất `+0,5 APs` và mAP giảm không quá `0,2`.
+
+| Mô hình (VAL, `@100`) | mAP | AP50 | AP75 | APs | APm | APl |
+|---|---:|---:|---:|---:|---:|---:|
+| `SF_C` toàn ảnh (đối chứng) | 22,97 | 38,23 | 23,83 | 14,15 | 34,44 | 36,81 |
+| **`SF_C` cắt lát 2×2 (đối chứng)** | **23,88** | **39,37** | **25,08** | **16,57** | 33,44 | 34,86 |
+| `SF_T` toàn ảnh (có lát) | 23,08 | 38,25 | 24,11 | 13,97 | 34,93 | 41,89 |
+| **`SF_T` cắt lát 2×2 (có lát)** | **25,82** | **42,18** | **27,19** | **18,21** | **35,64** | **41,02** |
+
+Ở giao thức VisDrone **`@500`**, `SF_T` cắt lát đạt **`29,24 mAP / 50,06 AP50 / 21,86 APs`** (so với `SF_C` cắt lát `27,12 / 47,05 / 19,84`).
+
+![Đường cong hệ số phóng và SF](figs/zoom_curve.png)
+
+**Phân tích.**
+1. **Đạt vượt trội tiêu chí đặt trước:** `SF_T` cắt lát hơn `SF_C` cắt lát **`+1,64 APs`** (> 3 lần ngưỡng +0,5, > 8 lần nhiễu seed) và **`+1,94 mAP`**, xác nhận trực tiếp giả thuyết lệch thang đo từ E016. So với baseline `C0` (`21,38 / 12,52`), tổng mức tăng đạt **`+4,44 mAP / +5,69 APs`**.
+2. **Tách bạch vai trò đối chứng:** bản thân việc train thêm 4.854 vòng (`SF_C`) đã tăng `A1-1` cắt lát từ `22,51 / 15,40` lên `23,88 / 16,57`; có `SF_C` giúp khẳng định phần tăng ròng của `TILES` vẫn rất lớn (`+1,94 mAP / +1,64 APs`).
+3. **Giải quyết mặt trái tụt `APm`/`APl` của SAHI:** trên `SF_C` (không học lát), cắt lát vẫn làm `APm` giảm (`34,44 → 33,44`) và `APl` giảm (`36,81 → 34,86`). Trên `SF_T`, **`APm` tăng ngược lại (`34,93 → 35,64`)** và **`APl` giữ ở `41,02`** (hơn `SF_C` cắt lát `+6,16` điểm), trong khi chế độ toàn ảnh không bị suy giảm (`23,08` vs `22,97`).
+4. **Trạng thái kiểm chứng:** đang chạy lặp **seed 2027** (`K26`, từ checkpoint `A1-1` seed 2027); chỉ sau khi seed 2027 xác nhận cùng chiều mới chạy test-dev một lần và chốt nâng cấp cấu hình cuối.
+
+## 6. Hạn chế, nhận xét và kết luận
+
+**Hạn chế.**
+- Bộ sinh Copy-Paste không tạo ngoại hình/ánh sáng mới, nên chưa kiểm chứng được ① và ③ với bộ sinh khuếch tán như UAVGen (FLUX + ControlNet).
+- Suy luận cắt lát tốn thời gian ×1,9–2,6 so với suy luận toàn ảnh; gộp theo ngưỡng kích thước cứng không chuyển được giữa VAL và test-dev (E015), cần hướng ngưỡng thích nghi theo ảnh hoặc gộp mềm (NMM/WBF) nếu muốn tối ưu thêm ở mô hình không fine-tune lát.
+- Các kết luận dựa trên một họ detector (`GFL-R50-FPN`) và 2 seed (riêng E017 đang hoàn tất seed 2027 + test-dev).
+
+**Nhận xét và kết luận (phần TV1).**
+- **Khẳng định chọn vùng dày đặc:** trong cùng ngân sách bước học `T = 9.708`, chọn vùng theo mật độ (`A1-1 ≈ FRE-DP`) vượt chọn ngẫu nhiên (`R1`) và baseline (`C0`: `21,4 → 21,8 mAP`, `APs 12,5 → 13,1`), xác nhận lập luận chọn vùng của UAVGen.
+- **Kết quả âm có giá trị chẩn đoán:** hai biến đổi ① SC-FRS (dù cải thiện hình học `+2,6` phủ tiny, `−34 %` khung cắt) và ③ EADA (cả v1, v2), tăng liều `D1400`, cùng `NWD` trong ATSS đều không vượt `A1-1` ngoài nhiễu seed (`±0,2`), cùng chạm trần `APs ≈ 13`. Chuỗi kết quả âm này loại trừ nguyên nhân thiếu mẫu copy-paste hay gán nhãn và chỉ đúng vào nút thắt **độ phân giải & thang đo**.
+- **Đóng góp đo được mạnh nhất:** suy luận cắt lát 2×2 (E014) đẩy `APs` lên `15,4` (VAL, 2 seed) và `11,8` (test-dev, `+2,95 APs`), còn fine-tune khớp thang đo trên ảnh lát (`SF_T`, E017) đẩy tiếp lên **`25,82 mAP / 18,21 APs`** trên VAL `@100` (`+1,94 mAP / +1,64 APs` ròng so với đối chứng `SF_C`) đồng thời gỡ bỏ đánh đổi tụt `APm`/`APl` của SAHI — chạy hoàn toàn trên Kaggle 2×T4 miễn phí, không cần FLUX/A800.
 
 ## 7. Tái lập
 

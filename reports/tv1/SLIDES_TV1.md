@@ -78,16 +78,19 @@
 
 ---
 
-## Slide T5 — Giới hạn của cắt lát: hệ số phóng có điểm tối ưu
+## Slide T5 — Giới hạn của cắt lát & đột phá khớp thang đo (E015–E017)
 
 **Trên slide**
 - Lưới 3×3 (~2,6×): APs **giảm** 15,4 → 12,3, mAP 22,5 → 19,6 (cả 2 seed) — E016
-- Gộp theo kích thước (lớn lấy từ toàn ảnh): hồi APl trên VAL nhưng test-dev −0,8 mAP ⇒ loại — E015
-- Fine-tune trên lát (SF) để khớp thang đo train/test — E017: *[điền khi có kết quả]*
+- Gộp theo kích thước (`T = 32`): hồi APl trên VAL nhưng test-dev −0,8 mAP ⇒ loại — E015
+- **Fine-tune trên lát (`SF_T`, E017 — seed 2026, VAL @100):** cùng +4.854 vòng từ `A1-1`
+  - Đối chứng `SF_C` (không lát) + cắt lát: 23,88 mAP / 16,57 APs (APm 33,4, APl 34,9)
+  - **`SF_T` (có 6.198 lát) + cắt lát:** **25,82 mAP (+1,94)** / **18,21 APs (+1,64)**; **APm 35,6, APl 41,0**
+  - Đạt vượt tiêu chí (`APs ≥ +0,5`), đang chạy lặp seed 2027 trước khi test-dev 1 lần
 
-**Hình:** `figs/zoom_curve.png` (APs và mAP theo hệ số phóng 1× / 1,8× / 2,6×).
+**Hình:** `figs/zoom_curve.png` (APs và mAP theo hệ số phóng 1× / 1,8× / 2,6× kèm `SF_C` và `SF_T`).
 
-**Lời nói.** Phóng to không tốt đơn điệu: 1,8× giúp, 2,6× làm hại, vì vật trong lát bị phóng ra ngoài thang đo detector đã học. Thử sửa đánh đổi APl bằng ngưỡng kích thước cứng thì đạt trên VAL nhưng hỏng trên test-dev — giao thức "chọn bằng VAL, test-dev một lần" đã ngăn nhóm chấp nhận một thay đổi xấu.
+**Lời nói.** Phóng to không tốt đơn điệu: 1,8× giúp, 2,6× làm hại vì lệch thang đo lúc train. Thử gộp cứng theo kích thước thì ổn trên VAL nhưng hỏng trên test-dev — giao thức chọn trên VAL, kiểm tra 1 lần trên test-dev đã chặn thay đổi xấu này. Thay vào đó, nhóm kiểm chứng giả thuyết khớp thang đo bằng fine-tune trên chính ảnh lát 2×2 có nhánh đối chứng cùng số bước: `SF_T` vượt `SF_C` tới +1,94 mAP và +1,64 APs, đồng thời giữ được cả APm và APl.
 
 **Nguồn:** E015, E016, E017.
 
@@ -96,12 +99,13 @@
 ## Slide T6 — Kết luận phần TV1
 
 **Trên slide**
-- Cấu hình chốt (chọn trên VAL): **A1-1 + cắt lát 2×2** — VAL 22,5 / APs 15,4; test-dev 19,5 / APs 11,8
-- Thắng: chọn vùng theo mật độ > ngẫu nhiên; cắt lát +2,3…+3,2 APs ở mọi mô hình
+- Cấu hình đã chốt 2 seed + test-dev: **A1-1 + cắt lát 2×2** — VAL 22,5 / APs 15,4; test-dev 19,5 / APs 11,8
+- **Nâng cấp khớp thang đo (`SF_T` + cắt lát 2×2, E017):** VAL **25,8 / APs 18,2** (+4,4 mAP / +5,7 APs so với C0; chờ xác nhận seed 2027 & test-dev)
+- Thắng: chọn vùng mật độ > ngẫu nhiên; cắt lát +2,3…+3,0 APs; fine-tune trên lát (+1,94 mAP / +1,64 APs ròng so với `SF_C`) và gỡ đánh đổi APl
 - Thua (báo cáo đủ): ①, ③, NWD không vượt A1-1; 3×3 và gộp theo kích thước đều kém
-- Bài học: nút thắt vật nhỏ là độ phân giải; phải đo đối chứng cùng ngân sách và nhiễu seed trước khi tuyên bố thắng
+- Bài học: nút thắt vật nhỏ là độ phân giải & thang đo; luôn cần đối chứng cùng chi phí và lặp seed
 - Hướng tiếp: bộ sinh khuếch tán cho ①③; gộp mềm (WBF/NMM); thang đo lát thích nghi theo ảnh
 
-**Lời nói.** Tóm lại, đóng góp đo được của TV1 là phát hiện nút thắt độ phân giải và kiểm chứng nó bằng cắt lát, với đầy đủ đối chứng và hai seed. Các biến đổi ① ③ không thắng trong điều kiện bộ sinh Copy-Paste, và nhóm giữ nguyên kết quả âm đó trong báo cáo cùng phân tích nguyên nhân.
+**Lời nói.** Tóm lại, chuỗi kết quả âm ở phía chọn vùng Copy-Paste đã giúp TV1 loại trừ đúng nguyên nhân và tìm ra nút thắt độ phân giải – thang đo. Chỉ bằng Kaggle 2×T4 không cần FLUX/A800, suy luận cắt lát kết hợp fine-tune trên lát đã tạo bước nhảy lớn nhất cho vật nhỏ, đi kèm đối chứng công bằng và báo cáo đầy đủ cả ca thắng lẫn ca thua.
 
 **Nguồn:** RESULTS.md, LICH_SU_THUC_NGHIEM.md.

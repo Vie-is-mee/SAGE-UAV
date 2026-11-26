@@ -26,31 +26,66 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--root', required=True)
 ap.add_argument('--out', required=True)
 ap.add_argument('--sf', default='', help='label=job/model, e.g. "SF (train trên lát)=k25/SF_T"; 1x and 2x2 only')
+ap.add_argument('--sf-ctrl', default='', help='optional control model label=job/model, e.g. "SF_C (đối chứng)=k25/SF_C"')
 a = ap.parse_args()
 m = lambda *p: json.load(open(os.path.join(a.root, *p)))['@100']
 series = {}
-for name, lab in (('A1_1', 'A1-1 seed 2026'), ('A1_1_s2027', 'A1-1 seed 2027')):
+styles = {}
+for name, lab, col, fmt in (
+    ('A1_1', 'A1-1 seed 2026', '#2a78d6', '-o'),
+    ('A1_1_s2027', 'A1-1 seed 2027', '#7fb2ea', '-o'),
+):
     series[lab] = [(zoom(1), m('k21', 'infer', name, 'val', 'full.metrics.json')),
                    (zoom(2), m('k21', 'infer', name, 'val', 'sliced.metrics.json')),
                    (zoom(3), m('k24', 'infer', name, 'val', 'sliced.metrics.json'))]
+    styles[lab] = (col, fmt)
+if a.sf_ctrl:
+    lab, path = a.sf_ctrl.split('=')
+    job, name = path.split('/')
+    series[lab] = [(zoom(1), m(job, 'infer', name, 'val', 'full.metrics.json')),
+                   (zoom(2), m(job, 'infer', name, 'val', 'sliced.metrics.json'))]
+    styles[lab] = ('#6b7280', '--s')
 if a.sf:
     lab, path = a.sf.split('=')
     job, name = path.split('/')
     series[lab] = [(zoom(1), m(job, 'infer', name, 'val', 'full.metrics.json')),
                    (zoom(2), m(job, 'infer', name, 'val', 'sliced.metrics.json'))]
+    styles[lab] = ('#eb6834', '-o')
 INK, MUTED, SURF = '#0b0b0b', '#52514e', '#fcfcfb'
-COL = ['#2a78d6', '#7fb2ea', '#eb6834']
-fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), facecolor=SURF)
+fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.1), facecolor=SURF)
 for ax, key, title in zip(axes, ['APs', 'mAP'], ['APs (vật < 32×32 px)', 'mAP@[.5:.95]']):
     ax.set_facecolor(SURF)
-    for j, ((lab, pts), c) in enumerate(zip(series.items(), COL)):
+    by_x = {}
+    for lab, pts in series.items():
+        col, fmt = styles[lab]
         xs, ys = [p[0] for p in pts], [p[1][key] for p in pts]
-        ax.plot(xs, ys, '-o', color=c, lw=2, ms=6, label=lab)
+        ax.plot(xs, ys, fmt, color=col, lw=2, ms=6, label=lab)
         for x, y in zip(xs, ys):
-            others = [q[1][key] for k2, pp in series.items() if k2 != lab for q in pp if abs(q[0] - x) < 1e-6]
-            up = all(y >= o for o in others) if j != 1 else not all(y <= o for o in others)
-            ax.annotate(f'{y:.1f}', (x, y), textcoords='offset points', xytext=(0, 7 if up else -14), ha='center',
-                        fontsize=8, color=INK)
+            by_x.setdefault(round(x, 4), []).append((y, lab, col))
+    for x, items in by_x.items():
+        items.sort(key=lambda t: t[0])
+        # Collapse nearly identical A1-1 seed labels to avoid colliding text
+        shown = []
+        for y, lab, col in items:
+            if shown and abs(y - shown[-1][0]) < 0.12 and lab.startswith('A1-1') and shown[-1][1].startswith('A1-1'):
+                continue
+            shown.append((y, lab, col))
+        n = len(shown)
+        for idx, (y, lab, col) in enumerate(shown):
+            if n == 1:
+                dy = 8
+            elif idx == n - 1:
+                dy = 8
+            elif idx == 0:
+                dy = -14
+            else:
+                # Middle point: place on the side with more vertical room
+                gap_up = shown[idx + 1][0] - y
+                gap_dn = y - shown[idx - 1][0]
+                dy = 7 if gap_up >= gap_dn else -13
+            ax.annotate(f'{y:.1f}', (x, y), textcoords='offset points', xytext=(0, dy), ha='center',
+                        fontsize=8.5, fontweight='bold' if lab.startswith('SF') and not lab.startswith('SF_C') else 'normal',
+                        color=col if lab.startswith('SF') else INK)
     ax.set_xticks([zoom(1), zoom(2), zoom(3)], ['toàn ảnh\n~1×', 'lưới 2×2\n~1,8×', 'lưới 3×3\n~2,6×'])
     ax.set_title(title, color=INK, fontsize=11)
     ax.tick_params(colors=MUTED, labelsize=9)
@@ -58,9 +93,11 @@ for ax, key, title in zip(axes, ['APs', 'mAP'], ['APs (vật < 32×32 px)', 'mAP
         ax.spines[s].set_visible(False)
     ax.grid(axis='y', color='#e6e5e1', lw=0.8)
     lo, hi = ax.get_ylim()
-    ax.set_ylim(lo - (hi - lo) * 0.08, hi + (hi - lo) * 0.12)
+    ax.set_ylim(lo - (hi - lo) * 0.12, hi + (hi - lo) * 0.14)
 axes[0].legend(frameon=False, fontsize=8, loc='lower center')
-fig.suptitle('Hệ số phóng lúc suy luận (VAL, @100): phóng vừa phải giúp, phóng quá thì hại', color=INK, fontsize=11)
+suptitle = ('Hệ số phóng (VAL, @100): phóng quá thì hại; fine-tune trên lát (SF_T) vượt đối chứng SF_C'
+            if a.sf else 'Hệ số phóng lúc suy luận (VAL, @100): phóng vừa phải giúp, phóng quá thì hại')
+fig.suptitle(suptitle, color=INK, fontsize=11)
 fig.tight_layout()
 fig.savefig(a.out, dpi=160, facecolor=SURF)
 print('saved', a.out, {k: [(round(x, 2), round(v['APs'], 2), round(v['mAP'], 2)) for x, v in p] for k, p in series.items()})
