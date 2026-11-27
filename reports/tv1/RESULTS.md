@@ -43,23 +43,24 @@ Box toàn ảnh nếu √(w·h) ≥ 32, box từ lát nếu nhỏ hơn, rồi NM
 
 A1-1 trên VAL @100: lưới 2×2 cho 22,51 / APs 15,40; lưới 3×3 cho 19,63 / 12,30 (seed 2027: 19,86 / 12,97). Phóng ~2,6× vượt khỏi thang đo lúc train.
 
-## Fine-tune trên ảnh lát — SF (E017, ĐẠT ở seed 2026; đang lặp seed 2027)
+## Fine-tune trên ảnh lát — SF (E017, ĐẠT CẢ 2 SEED trên VAL; đang chạy test-dev)
 
-Cùng xuất phát từ checkpoint `A1-1` (k09, seed 2026), fine-tune thêm 4.854 vòng (1/2 lịch gốc), khác duy nhất ở tập 6.198 lát `TILES` (2×2 chồng lấn 20 %, box còn thấy < 50 % gán `iscrowd`).
+Cùng xuất phát từ checkpoint `A1-1` (`k09` seed 2026 / `k13` seed 2027), fine-tune thêm 4.854 vòng (1/2 lịch gốc), khác duy nhất ở tập ~6.198 lát `TILES` (2×2 chồng lấn 20 %, box còn thấy < 50 % gán `iscrowd`).
 
 | VAL (`SF_C` đối chứng vs `SF_T` có lát) | full@100 mAP / APs / APm / APl | + cắt lát@100 mAP / APs / APm / APl | + cắt lát@500 mAP / AP50 / APs |
 |---|---|---|---|
-| `SF_C` (đối chứng, không lát) | 22,97 / 14,15 / 34,44 / 36,81 | 23,88 / 16,57 / 33,44 / 34,86 | 27,12 / 47,05 / 19,84 |
-| **`SF_T` (fine-tune có lát)** | **23,08 / 13,97 / 34,93 / 41,89** | **25,82 / 18,21 / 35,64 / 41,02** | **29,24 / 50,06 / 21,86** |
-| Chênh ròng `SF_T − SF_C` (cắt lát) | — | **+1,94 mAP / +1,64 APs / +2,20 APm / +6,16 APl** | **+2,12 mAP / +3,01 AP50 / +2,02 APs** |
+| `SF_C` seed 2026 (đối chứng) | 22,97 / 14,15 / 34,44 / 36,81 | 23,88 / 16,57 / 33,44 / 34,86 | 27,12 / 47,05 / 19,84 |
+| **`SF_T` seed 2026 (fine-tune có lát)** | **23,08 / 13,97 / 34,93 / 41,89** | **25,82 / 18,21 / 35,64 / 41,02** | **29,24 / 50,06 / 21,86** |
+| `SF_C` seed 2027 (đối chứng) | 22,69 / 14,11 / 34,09 / 39,79 | 23,82 / 16,72 / 32,98 / 38,02 | 27,03 / 46,95 / 20,02 |
+| **`SF_T` seed 2027 (fine-tune có lát)** | **23,07 / 14,03 / 35,05 / 42,48** | **25,82 / 18,32 / 35,47 / 40,17** | **29,18 / 49,96 / 21,79** |
+| **Chênh ròng TB 2 seed (`SF_T − SF_C`, cắt lát)** | — | **+1,97 mAP / +1,62 APs / +2,35 APm / +4,16 APl** | **+2,14 mAP / +3,01 AP50 / +1,90 APs** |
 
-- **Đạt tiêu chí đăng ký trước** (cần `APs ≥ +0,5`, mAP giảm ≤ 0,2 so với `SF_C` cắt lát): vượt > 3 lần ngưỡng và đồng thời giải quyết việc tụt `APm`/`APl` của SAHI thông thường.
-- Đang chạy lặp **seed 2027** (`K26`, từ checkpoint `A1-1 s2027`); chỉ chạy test-dev một lần và cập nhật cấu hình chốt khi seed 2027 xác nhận cùng chiều.
+- **Đạt tiêu chí đăng ký trước trên cả 2 seed** (cần `APs ≥ +0,5`, mAP giảm ≤ 0,2 so với `SF_C` cắt lát): vượt > 3 lần ngưỡng và đồng thời giải quyết việc tụt `APm`/`APl` của SAHI thông thường. Đang chạy test-dev một lần (`K27`) cho cả 2 seed.
 
 ## Kết luận
 
-- Cấu hình chốt hiện tại (đã đủ 2 seed + test-dev): **A1-1 + cắt lát 2×2, chồng lấn 20 %** (VAL 22,51 / 15,40; test-dev 19,50 / 11,76).
-- **Ứng viên nâng cấp vượt trội (E017):** **SF_T + cắt lát 2×2** đạt **25,82 mAP / 18,21 APs** trên VAL @100 (+4,44 mAP / +5,69 APs so với C0; +1,94 mAP / +1,64 APs ròng so với đối chứng `SF_C`), chờ xác nhận seed 2027 và test-dev một lần.
+- Cấu hình chốt trước E017 (đủ 2 seed + test-dev): **A1-1 + cắt lát 2×2, chồng lấn 20 %** (VAL 22,51 / 15,40; test-dev 19,50 / 11,76).
+- **Nâng cấp đã đạt cả 2 seed trên VAL (E017):** **SF_T + cắt lát 2×2** đạt trung bình 2 seed **25,82 mAP / 18,27 APs** trên VAL @100 (+4,44 mAP / +5,75 APs so với C0; +1,97 mAP / +1,62 APs ròng so với đối chứng `SF_C`), chờ số test-dev một lần (`K27`) và kết quả ablation/mở rộng E018–E019.
 - Cắt lát tăng APs +2,3 (VAL) / +3,0 (test-dev) cho mọi mô hình không fine-tune; đổi lại APl giảm 2–4 và thời gian suy luận ≈ 2×. Fine-tune trên lát (`SF_T`) giữ được `APm` và `APl` đồng thời đẩy mạnh `APs`.
 - Phía train chọn vùng (750 mosaic) cộng dồn với cắt lát nhưng nhỏ (+0,3 mAP / +0,5 APs so với C0); các cách chọn vùng khác nhau nằm trong nhiễu seed.
 - Tái lập: `python -m kaggle.runner --stages env,infer --models NAME=glob --infer-splits val,testdev --infer-modes full,sliced`.

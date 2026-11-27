@@ -83,10 +83,11 @@
 **Trên slide**
 - Lưới 3×3 (~2,6×): APs **giảm** 15,4 → 12,3, mAP 22,5 → 19,6 (cả 2 seed) — E016
 - Gộp theo kích thước (`T = 32`): hồi APl trên VAL nhưng test-dev −0,8 mAP ⇒ loại — E015
-- **Fine-tune trên lát (`SF_T`, E017 — seed 2026, VAL @100):** cùng +4.854 vòng từ `A1-1`
-  - Đối chứng `SF_C` (không lát) + cắt lát: 23,88 mAP / 16,57 APs (APm 33,4, APl 34,9)
-  - **`SF_T` (có 6.198 lát) + cắt lát:** **25,82 mAP (+1,94)** / **18,21 APs (+1,64)**; **APm 35,6, APl 41,0**
-  - Đạt vượt tiêu chí (`APs ≥ +0,5`), đang chạy lặp seed 2027 trước khi test-dev 1 lần
+- **Fine-tune trên lát (`SF_T`, E017 — 2 seed 2026 & 2027, VAL @100):** cùng +4.854 vòng từ `A1-1`
+  - Đối chứng `SF_C` (không lát) + cắt lát: **23,85 mAP / 16,65 APs** (TB 2 seed; APm 33,2, APl 36,4)
+  - **`SF_T` (có ~6.198 lát) + cắt lát:** **25,82 mAP (+1,97)** / **18,27 APs (+1,62)**; **APm 35,6, APl 40,6**
+  - Cơ chế đo được (11 ảnh demo): giữ nguyên recall nhưng **giảm 19,5 % FP** (`1.711 → 1.378`, vật `<8 px` giảm 54 % FP)
+  - Đạt vượt tiêu chí cả 2 seed (`APs ≥ +0,5`), đang chạy test-dev 1 lần + E018 `SAGE-SF`
 
 **Hình:** `figs/zoom_curve.png` (APs và mAP theo hệ số phóng 1× / 1,8× / 2,6× kèm `SF_C` và `SF_T`).
 

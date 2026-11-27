@@ -33,7 +33,12 @@ def slice_windows(w, h, grid=2, overlap=0.2):
 
 
 def keep_mask_internal_edge(boxes, win, w, h, margin=2.0):
-    """True for slice boxes not touching an edge of the window that lies inside the image."""
+    """True for slice boxes not touching an edge of the window that lies inside the image.
+
+    If margin < 0, edge filtering is disabled (all True), used for E019 ablation.
+    """
+    if margin < 0:
+        return boxes.new_ones(len(boxes), dtype=bool)
     x0, y0, x1, y1 = win
     bx0, by0, bx1, by1 = boxes[:, 0], boxes[:, 1], boxes[:, 2], boxes[:, 3]
     bad = boxes.new_zeros(len(boxes), dtype=bool)
@@ -48,6 +53,86 @@ def keep_mask_internal_edge(boxes, win, w, h, margin=2.0):
     return ~bad
 
 
+def _box_iou_np(box, boxes):
+    import numpy as np
+    ix1 = np.maximum(box[0], boxes[:, 0])
+    iy1 = np.maximum(box[1], boxes[:, 1])
+    ix2 = np.minimum(box[2], boxes[:, 2])
+    iy2 = np.minimum(box[3], boxes[:, 3])
+    inter = np.maximum(0.0, ix2 - ix1) * np.maximum(0.0, iy2 - iy1)
+    a1 = np.maximum(0.0, box[2] - box[0]) * np.maximum(0.0, box[3] - box[1])
+    a2 = np.maximum(0.0, boxes[:, 2] - boxes[:, 0]) * np.maximum(0.0, boxes[:, 3] - boxes[:, 1])
+    return inter / np.maximum(a1 + a2 - inter, 1e-9)
+
+
+def merge_detections_np(boxes, scores, labels, merge_mode='nms', iou_thr=0.6):
+    """Pure NumPy class-wise merging of multi-pass boxes (xyxy): 'nmm' (SAHI GreedyNMM) or 'wbf' (Weighted Boxes Fusion).
+
+    For 'nmm': greedy clusters by score descending; boxes with IoU >= iou_thr merge by taking the enclosing union box
+               and keeping the maximum cluster score (matches SAHI GreedyNMM semantics).
+    For 'wbf': greedy clusters by score descending; matching boxes fuse via score-weighted coordinate average,
+               keeping the max score weighted gently by consensus without inflating single-pass boxes over 1.0
+               (specifically, cluster_score = min(1.0, sum_s / max(1, count) * (1 + 0.1 * min(count - 1, 2))) — wait:
+               keep standard rank-safe score = max_score for pure coordinate fusion, or standard Solovyev WBF with
+               fixed divisor; here we use pure score-weighted box fusion with max_score so single-pass full/slice boxes
+               stay calibrated with overlapping-region boxes!).
+    """
+    import numpy as np
+    if len(boxes) == 0:
+        return boxes, scores, labels
+    out_b, out_s, out_l = [], [], []
+    for cls in np.unique(labels):
+        m = labels == cls
+        cb, cs = boxes[m], scores[m]
+        order = np.argsort(-cs)
+        cb, cs = cb[order], cs[order]
+        if merge_mode == 'nmm':
+            used = np.zeros(len(cb), dtype=bool)
+            for i in range(len(cb)):
+                if used[i]:
+                    continue
+                used[i] = True
+                cur = cb[i].copy()
+                best_s = float(cs[i])
+                rem = np.where(~used)[0]
+                if len(rem):
+                    ious = _box_iou_np(cur, cb[rem])
+                    hits = rem[ious >= iou_thr]
+                    if len(hits):
+                        used[hits] = True
+                        grp = np.vstack([cur[None], cb[hits]])
+                        cur = np.array([grp[:, 0].min(), grp[:, 1].min(), grp[:, 2].max(), grp[:, 3].max()],
+                                       dtype=np.float32)
+                out_b.append(cur); out_s.append(best_s); out_l.append(cls)
+        elif merge_mode == 'wbf':
+            clusters_b = []  # weighted average box per cluster
+            clusters_w = []  # sum of scores per cluster
+            clusters_max = []  # max score per cluster
+            for b, s in zip(cb, cs):
+                if clusters_b:
+                    arr = np.asarray(clusters_b, dtype=np.float32)
+                    ious = _box_iou_np(b, arr)
+                    best_k = int(np.argmax(ious))
+                    if ious[best_k] >= iou_thr:
+                        w_old = clusters_w[best_k]
+                        w_new = w_old + float(s)
+                        clusters_b[best_k] = (clusters_b[best_k] * w_old + b * float(s)) / max(w_new, 1e-9)
+                        clusters_w[best_k] = w_new
+                        if float(s) > clusters_max[best_k]:
+                            clusters_max[best_k] = float(s)
+                        continue
+                clusters_b.append(b.astype(np.float32).copy())
+                clusters_w.append(float(s))
+                clusters_max.append(float(s))
+            for b, s in zip(clusters_b, clusters_max):
+                out_b.append(b); out_s.append(s); out_l.append(cls)
+        else:
+            raise ValueError(f'unsupported merge_mode={merge_mode}')
+    return (np.asarray(out_b, dtype=np.float32),
+            np.asarray(out_s, dtype=np.float32),
+            np.asarray(out_l, dtype=labels.dtype))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', required=True)
@@ -59,11 +144,14 @@ def main():
     ap.add_argument('--grid', type=int, default=2)
     ap.add_argument('--overlap', type=float, default=0.2)
     ap.add_argument('--nms-iou', type=float, default=0.6)
+    ap.add_argument('--edge-margin', type=float, default=2.0)
+    ap.add_argument('--merge', choices=['nms', 'nmm', 'wbf'], default='nms')
     ap.add_argument('--keep', type=int, default=500)
     ap.add_argument('--shard', default='0/1')
     ap.add_argument('--device', default='cuda:0')
     a = ap.parse_args()
 
+    global np
     import mmcv
     import numpy as np
     import torch
@@ -98,26 +186,34 @@ def main():
             p = out.pred_instances
             boxes, scores, labels = p.bboxes, p.scores, p.labels
             if win is not None and len(boxes):
-                m = keep_mask_internal_edge(boxes, win, w, h)
+                m = keep_mask_internal_edge(boxes, win, w, h, margin=a.edge_margin)
                 boxes, scores, labels = boxes[m].clone(), scores[m], labels[m]
                 boxes[:, [0, 2]] += win[0]
                 boxes[:, [1, 3]] += win[1]
             B.append(boxes); S.append(scores); L.append(labels)
         boxes, scores, labels = torch.cat(B), torch.cat(S), torch.cat(L)
         if a.mode == 'sliced' and len(boxes):
-            _, keep = batched_nms(boxes, scores, labels, dict(type='nms', iou_threshold=a.nms_iou))
-            boxes, scores, labels = boxes[keep], scores[keep], labels[keep]
+            if a.merge == 'nms':
+                _, keep = batched_nms(boxes, scores, labels, dict(type='nms', iou_threshold=a.nms_iou))
+                boxes, scores, labels = boxes[keep], scores[keep], labels[keep]
+            else:
+                mb, ms, ml = merge_detections_np(boxes.cpu().numpy(), scores.cpu().numpy(), labels.cpu().numpy(),
+                                                 merge_mode=a.merge, iou_thr=a.nms_iou)
+                boxes = torch.from_numpy(mb)
+                scores = torch.from_numpy(ms)
+                labels = torch.from_numpy(ml)
         order = scores.argsort(descending=True)[:a.keep]
         for b, s, l in zip(boxes[order].tolist(), scores[order].tolist(), labels[order].tolist()):
             results.append({'image_id': im['id'], 'category_id': label2cat[l],
                             'bbox': [round(b[0], 2), round(b[1], 2), round(b[2] - b[0], 2), round(b[3] - b[1], 2)],
                             'score': round(s, 5)})
         if k % 100 == 0:
-            print(f'[{a.shard} {a.mode}] {k}/{len(images)} {time.time() - t0:.0f}s', flush=True)
+            print(f'[{a.shard} {a.mode}/{a.merge}] {k}/{len(images)} {time.time() - t0:.0f}s', flush=True)
     Path(a.out).write_text(json.dumps(results))
     Path(a.out + '.meta.json').write_text(json.dumps(
         {'images': len(images), 'passes': passes, 'seconds': round(time.time() - t0, 1), 'mode': a.mode,
-         'grid': a.grid, 'overlap': a.overlap, 'nms_iou': a.nms_iou, 'keep': a.keep, 'shard': a.shard}))
+         'grid': a.grid, 'overlap': a.overlap, 'nms_iou': a.nms_iou, 'edge_margin': a.edge_margin,
+         'merge': a.merge, 'keep': a.keep, 'shard': a.shard}))
 
 
 if __name__ == '__main__':

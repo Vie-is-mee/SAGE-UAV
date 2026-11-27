@@ -312,17 +312,45 @@ def stage_gen(args):
 
 
 def stage_tiles(args):
-    """Slicing-aided fine-tuning data: one random 2x2/20% slice window per TRAIN image (src.tiles). CPU only."""
+    """Slicing-aided fine-tuning data: 2x2/20% tiles per TRAIN image (random or SAGE-guided, src.tiles). CPU only."""
     ann = find_ann_dir()
     imgs = image_dirs()
     anns = ','.join(str(ann / f'instances_{sp}.json') for sp in args.train_split.split('+'))
-    out = SCRATCH / 'syn' / 'TILES'
+    out = SCRATCH / 'syn' / args.tiles_name
+    if out.exists():
+        shutil.rmtree(out)
+    err_flag = ''
+    if args.tiles_select == 'sage':
+        ep = Path(args.errors_json) if args.errors_json and Path(args.errors_json).exists() else (
+            CODE / 'experiments' / 'tv1' / 'eada_errors_r0fit.json'
+            if (CODE / 'experiments' / 'tv1' / 'eada_errors_r0fit.json').exists()
+            else find_input_file(args.errors_json or '*eada_errors*.json'))
+        err_flag = f'--errors "{ep}"'
     sh(f'cd {CODE} && "{sys.executable}" -m src.tiles --ann {anns} --img-dir {imgs["train"]} --out {out} '
-       f'--per-image {args.tiles_per_image} --min-vis {args.tiles_min_vis} --seed {args.seed}', 'tiles',
-       env=dict(os.environ, PYTHONPATH=str(CODE)))
+       f'--per-image {args.tiles_per_image} --min-vis {args.tiles_min_vis} --seed {args.seed} '
+       f'--select {args.tiles_select} --cut-policy {args.tiles_cut_policy} --rho {args.tiles_rho} {err_flag}',
+       f'tiles_{args.tiles_name}', env=dict(os.environ, PYTHONPATH=str(CODE)))
     d = json.loads((out / 'instances.json').read_text())
-    LOG['stages']['tiles'] = {'images': len(d['images']), 'annotations': len(d['annotations']),
-                              'positives': sum(1 for a in d['annotations'] if not a['iscrowd'])}
+    LOG['stages'][f'tiles:{args.tiles_name}'] = {
+        'images': len(d['images']), 'annotations': len(d['annotations']),
+        'positives': sum(1 for a in d['annotations'] if not a['iscrowd']),
+        'select': args.tiles_select, 'cut_policy': args.tiles_cut_policy,
+        'min_vis': args.tiles_min_vis, 'rho': args.tiles_rho}
+
+
+def _parse_infer_mode(mode_spec: str):
+    """Map mode aliases like 'sliced_noedge', 'sliced_wbf', 'sliced_nmm' to (mode, edge_margin, merge)."""
+    if mode_spec == 'full':
+        return 'full', 2.0, 'nms'
+    if mode_spec == 'sliced':
+        return 'sliced', 2.0, 'nms'
+    if mode_spec == 'sliced_noedge':
+        return 'sliced', -1.0, 'nms'
+    if mode_spec == 'sliced_nmm':
+        return 'sliced', 2.0, 'nmm'
+    if mode_spec == 'sliced_wbf':
+        return 'sliced', 2.0, 'wbf'
+    raise ValueError(f'unknown infer mode: {mode_spec}')
 
 
 def stage_infer(args):
@@ -346,34 +374,37 @@ def stage_infer(args):
             sh(f'{VPY} {CODE}/kaggle/make_config.py --out {cfg} --train-ann {ann}/instances_train_fit.json '
                f'--train-img {imgs["train"]} --val-ann {ann}/instances_{sp}.json --val-img {imgs[sp]} '
                f'--gpus 1 --workers 0', 'config')
-            for mode in args.infer_modes.split(','):
+            for mode_spec in args.infer_modes.split(','):
+                base_mode, edge_margin, merge_mode = _parse_infer_mode(mode_spec)
                 t0 = time.time()
                 procs = []
                 for g in range(n_gpu):
                     env = dict(os.environ, PYTHONPATH=str(CODE), CUDA_VISIBLE_DEVICES=str(g))
                     cmd = [str(VPY), '-m', 'src.sliced_infer', '--config', str(cfg), '--checkpoint', str(ckpt),
                            '--ann', f'{ann}/instances_{sp}.json', '--img-dir', imgs[sp],
-                           '--out', str(rdir / f'{mode}.part{g}.json'), '--mode', mode, '--shard', f'{g}/{n_gpu}',
-                           '--grid', str(args.slice_grid), '--overlap', str(args.slice_overlap)]
-                    logf = open(WORK / 'logs' / f'infer_{name}_{sp}_{mode}_{g}.log', 'w')
+                           '--out', str(rdir / f'{mode_spec}.part{g}.json'), '--mode', base_mode,
+                           '--shard', f'{g}/{n_gpu}', '--grid', str(args.slice_grid),
+                           '--overlap', str(args.slice_overlap), '--edge-margin', str(edge_margin),
+                           '--merge', merge_mode]
+                    logf = open(WORK / 'logs' / f'infer_{name}_{sp}_{mode_spec}_{g}.log', 'w')
                     procs.append((subprocess.Popen(cmd, env=env, cwd=str(CODE), stdout=logf,
                                                    stderr=subprocess.STDOUT), logf))
                 codes = [p.wait() for p, _ in procs]
                 for _, f in procs:
                     f.close()
                 if any(codes):
-                    raise RuntimeError(f'sliced_infer failed {name}/{sp}/{mode}: exit codes {codes}')
+                    raise RuntimeError(f'sliced_infer failed {name}/{sp}/{mode_spec}: exit codes {codes}')
                 dets = []
                 for g in range(n_gpu):
-                    dets += json.loads((rdir / f'{mode}.part{g}.json').read_text())
-                    (rdir / f'{mode}.part{g}.json').unlink()
-                (rdir / f'{mode}.bbox.json').write_text(json.dumps(dets))
+                    dets += json.loads((rdir / f'{mode_spec}.part{g}.json').read_text())
+                    (rdir / f'{mode_spec}.part{g}.json').unlink()
+                (rdir / f'{mode_spec}.bbox.json').write_text(json.dumps(dets))
                 sh(f'cd {CODE} && {VPY} -m src.eval_maxdets --ann {ann}/instances_{sp}.json '
-                   f'--dets {rdir}/{mode}.bbox.json --k 100,500 --out {rdir}/{mode}.metrics.json', 'eval',
+                   f'--dets {rdir}/{mode_spec}.bbox.json --k 100,500 --out {rdir}/{mode_spec}.metrics.json', 'eval',
                    env=dict(os.environ, PYTHONPATH=str(CODE)))
-                out_all[f'{name}/{sp}/{mode}'] = {
+                out_all[f'{name}/{sp}/{mode_spec}'] = {
                     'checkpoint': str(ckpt), 'seconds': round(time.time() - t0, 1),
-                    'metrics': json.loads((rdir / f'{mode}.metrics.json').read_text())}
+                    'metrics': json.loads((rdir / f'{mode_spec}.metrics.json').read_text())}
                 save_log()
 
 
@@ -416,6 +447,10 @@ def main():
     ap.add_argument('--slice-overlap', type=float, default=0.2)
     ap.add_argument('--tiles-per-image', type=int, default=1)
     ap.add_argument('--tiles-min-vis', type=float, default=0.5)
+    ap.add_argument('--tiles-name', default='TILES')
+    ap.add_argument('--tiles-select', choices=['random', 'sage'], default='random')
+    ap.add_argument('--tiles-cut-policy', choices=['iscrowd', 'naive'], default='iscrowd')
+    ap.add_argument('--tiles-rho', type=float, default=0.25)
     args = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     prev = WORK / 'run_log.json'

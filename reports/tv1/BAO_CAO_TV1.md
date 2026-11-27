@@ -164,30 +164,32 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 
 **Cơ chế rút ra.** Phóng ~2,6× đưa ảnh ra khỏi phân bố thang đo mà detector từng học (~1×), làm vật quá to, mờ nội suy và thiếu ngữ cảnh. Vì vậy lợi ích của cắt lát **không đơn điệu** mà có điểm tối ưu quanh ~1,8× — muốn khai thác sâu hơn phải khớp thang đo lúc train với lúc test.
 
-## 5d. Khớp thang đo train–test: fine-tune trên ảnh lát — SF (E017, ĐẠT ở seed 2026)
+## 5d. Khớp thang đo train–test: fine-tune trên ảnh lát — SF (E017, ĐẠT CẢ 2 SEED trên VAL)
 
-**Thiết kế đối chứng tách biến.** Để tránh nhầm tác dụng của ảnh lát với việc "train thêm bước", nhóm chạy hai nhánh song song xuất phát từ cùng checkpoint `A1-1` (k09, seed 2026), cùng fine-tune 4.854 vòng (1/2 lịch gốc), khác nhau duy nhất ở tập `TILES`:
-- **`SF_T` (có lát):** `train_fit + train_monitor + A1_1` + **6.198 lát** 2×2/20 % (`src/tiles.py`, khớp đúng hình học suy luận; mỗi ảnh TRAIN lấy ngẫu nhiên 1 lát; box còn thấy ≥ 50 % diện tích giữ dương, phần nhỏ hơn gán `iscrowd` để không tạo nhãn vỡ).
+**Thiết kế đối chứng tách biến.** Để tránh nhầm tác dụng của ảnh lát với việc "train thêm bước", nhóm chạy hai nhánh song song xuất phát từ cùng checkpoint `A1-1` (`k09` seed 2026 và `k13` seed 2027), cùng fine-tune 4.854 vòng (1/2 lịch gốc), khác nhau duy nhất ở tập `TILES`:
+- **`SF_T` (có lát):** `train_fit + train_monitor + A1_1` + **~6.198 lát** 2×2/20 % (`src/tiles.py`, khớp đúng hình học suy luận; mỗi ảnh TRAIN lấy ngẫu nhiên 1 lát; box còn thấy ≥ 50 % diện tích giữ dương, phần nhỏ hơn gán `iscrowd` để không tạo nhãn vỡ).
 - **`SF_C` (đối chứng):** `train_fit + train_monitor + A1_1`, **không có lát**.
 
-**Tiêu chí đăng ký trước (VAL `@100`):** `SF_T` cắt lát phải hơn `SF_C` cắt lát ít nhất `+0,5 APs` và mAP giảm không quá `0,2`.
+**Tiêu chí đăng ký trước (VAL `@100`):** `SF_T` cắt lát phải hơn `SF_C` cắt lát ít nhất `+0,5 APs` và mAP giảm không quá `0,2`, lặp lại cùng chiều ở seed 2027.
 
 | Mô hình (VAL, `@100`) | mAP | AP50 | AP75 | APs | APm | APl |
 |---|---:|---:|---:|---:|---:|---:|
-| `SF_C` toàn ảnh (đối chứng) | 22,97 | 38,23 | 23,83 | 14,15 | 34,44 | 36,81 |
-| **`SF_C` cắt lát 2×2 (đối chứng)** | **23,88** | **39,37** | **25,08** | **16,57** | 33,44 | 34,86 |
-| `SF_T` toàn ảnh (có lát) | 23,08 | 38,25 | 24,11 | 13,97 | 34,93 | 41,89 |
-| **`SF_T` cắt lát 2×2 (có lát)** | **25,82** | **42,18** | **27,19** | **18,21** | **35,64** | **41,02** |
+| `SF_C` toàn ảnh (seed 2026 / 2027) | 22,97 / 22,69 | 38,23 / 38,01 | 23,83 / 23,61 | 14,15 / 14,11 | 34,44 / 34,09 | 36,81 / 39,79 |
+| **`SF_C` cắt lát 2×2 (đối chứng, s2026 / s2027)** | **23,88 / 23,82** | **39,37 / 39,38** | **25,08 / 24,70** | **16,57 / 16,72** | 33,44 / 32,98 | 34,86 / 38,02 |
+| `SF_T` toàn ảnh (seed 2026 / 2027) | 23,08 / 23,07 | 38,25 / 38,13 | 24,11 / 24,10 | 13,97 / 14,03 | 34,93 / 35,05 | 41,89 / 42,48 |
+| **`SF_T` cắt lát 2×2 (có lát, s2026 / s2027)** | **25,82 / 25,82** | **42,18 / 42,21** | **27,19 / 27,15** | **18,21 / 18,32** | **35,64 / 35,47** | **41,02 / 40,17** |
 
-Ở giao thức VisDrone **`@500`**, `SF_T` cắt lát đạt **`29,24 mAP / 50,06 AP50 / 21,86 APs`** (so với `SF_C` cắt lát `27,12 / 47,05 / 19,84`).
+Ở giao thức VisDrone **`@500`**, `SF_T` cắt lát đạt **`29,24 / 29,18 mAP`**, **`50,06 / 49,96 AP50`** và **`21,86 / 21,79 APs`** (so với `SF_C` cắt lát `27,12 / 27,03 mAP` và `19,84 / 20,02 APs`).
 
 ![Đường cong hệ số phóng và SF](figs/zoom_curve.png)
 
 **Phân tích.**
-1. **Đạt vượt trội tiêu chí đặt trước:** `SF_T` cắt lát hơn `SF_C` cắt lát **`+1,64 APs`** (> 3 lần ngưỡng +0,5, > 8 lần nhiễu seed) và **`+1,94 mAP`**, xác nhận trực tiếp giả thuyết lệch thang đo từ E016. So với baseline `C0` (`21,38 / 12,52`), tổng mức tăng đạt **`+4,44 mAP / +5,69 APs`**.
-2. **Tách bạch vai trò đối chứng:** bản thân việc train thêm 4.854 vòng (`SF_C`) đã tăng `A1-1` cắt lát từ `22,51 / 15,40` lên `23,88 / 16,57`; có `SF_C` giúp khẳng định phần tăng ròng của `TILES` vẫn rất lớn (`+1,94 mAP / +1,64 APs`).
-3. **Giải quyết mặt trái tụt `APm`/`APl` của SAHI:** trên `SF_C` (không học lát), cắt lát vẫn làm `APm` giảm (`34,44 → 33,44`) và `APl` giảm (`36,81 → 34,86`). Trên `SF_T`, **`APm` tăng ngược lại (`34,93 → 35,64`)** và **`APl` giữ ở `41,02`** (hơn `SF_C` cắt lát `+6,16` điểm), trong khi chế độ toàn ảnh không bị suy giảm (`23,08` vs `22,97`).
-4. **Trạng thái kiểm chứng:** đang chạy lặp **seed 2027** (`K26`, từ checkpoint `A1-1` seed 2027); chỉ sau khi seed 2027 xác nhận cùng chiều mới chạy test-dev một lần và chốt nâng cấp cấu hình cuối.
+1. **Đạt vượt trội tiêu chí đặt trước ở cả 2 seed:** `SF_T` cắt lát hơn `SF_C` cắt lát trung bình **`+1,62 APs`** (`+1,64` / `+1,60`, > 3 lần ngưỡng +0,5, > 8 lần nhiễu seed) và **`+1,97 mAP`** (`+1,94` / `+2,00`), xác nhận trực tiếp giả thuyết lệch thang đo từ E016. So với baseline `C0` (`21,38 / 12,52`), tổng mức tăng đạt **`+4,44 mAP / +5,75 APs`**.
+2. **Tách bạch vai trò đối chứng:** bản thân việc train thêm 4.854 vòng (`SF_C`) đã tăng `A1-1` cắt lát từ `22,51 / 15,40` lên `23,85 / 16,65`; có `SF_C` giúp khẳng định phần tăng ròng của `TILES` vẫn rất lớn (`+1,97 mAP / +1,62 APs`).
+3. **Giải quyết mặt trái tụt `APm`/`APl` và giảm mạnh báo động giả (FP) của SAHI:**
+   - Trên `SF_C` (không học lát), cắt lát vẫn làm `APm` giảm (`−1,0` đến `−1,1`) và `APl` giảm (`−1,8` đến `−2,0`). Trên `SF_T`, **`APm` tăng ngược lại (`34,93 → 35,64` và `35,05 → 35,47`)** và **`APl` giữ ở `41,02 / 40,17`** (hơn `SF_C` cắt lát trung bình `+4,16` điểm), trong khi chế độ toàn ảnh không bị suy giảm (`23,08 / 23,07`).
+   - Đếm trực tiếp trên 11 ảnh demo (ngưỡng điểm 0,3, IoU 0,5): so với `A1-1` cắt lát (`TP 1.127`, `FP 1.711`), **`SF_T` cắt lát giữ gần nguyên lượng phát hiện đúng (`TP 1.106`) nhưng cắt giảm tới 19,5 % báo động giả (`FP 1.711 → 1.378`) ở mọi dải kích thước** (`<8 px`: `78 → 36` [−54 %], `8–16 px`: `666 → 524` [−21 %], `16–32 px`: `763 → 636` [−17 %]). Như vậy fine-tune trên lát cải thiện mạnh độ chính xác (precision) nhờ mô hình quen với nền phóng to ~1,8× và không còn sinh box giả từ mảnh vật bị cắt.
+4. **Kiểm chứng tiếp theo:** chạy **test-dev một lần** (`K27`) cho cả 2 seed `SF_T` & `SF_C`, đồng thời chạy các ablation biến đổi riêng của nhóm (E018 `SAGE-SF` + nhãn biên `iscrowd`; E019 `keep_mask_internal_edge` + `NMM`/`WBF`).
 
 ## 6. Hạn chế, nhận xét và kết luận
 

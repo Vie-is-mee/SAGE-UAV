@@ -94,3 +94,42 @@ def test_tiles_build_matches_test_windows(tmp_path):
     with Image.open(tmp_path / 'out' / 'images' / w['file_name']) as im:
         assert im.size == (w['width'], w['height'])
     assert st == build([tmp_path / 'ann.json'], tmp_path, tmp_path / 'out2', workers=1)  # seeded
+
+
+def test_tile_labels_naive_policy_and_sage_selection(tmp_path):
+    from PIL import Image
+    from src.tiles import build, tile_labels
+    anns = [dict(bbox=[10, 10, 20, 20], category_id=4),   # fully inside -> positive
+            dict(bbox=[95, 10, 20, 20], category_id=1)]   # 25% visible -> positive under naive(0.1), dropped under naive(0.5)
+    assert len(tile_labels(anns, (0, 0, 100, 100), min_vis=0.1, cut_policy='naive')) == 2
+    assert all(c == 0 for _, _, c in tile_labels(anns, (0, 0, 100, 100), min_vis=0.1, cut_policy='naive'))
+    assert len(tile_labels(anns, (0, 0, 100, 100), min_vis=0.5, cut_policy='naive')) == 1
+
+    # SAGE selection should deterministically prefer the bottom-right tile packed with high-error tiny objects
+    Image.new('RGB', (200, 100)).save(tmp_path / 'img.jpg')
+    gt = dict(images=[dict(id=1, file_name='img.jpg', width=200, height=100)],
+              annotations=[dict(id=1, image_id=1, bbox=[10, 10, 20, 20], category_id=4, iscrowd=0),  # easy car top-left
+                           dict(id=2, image_id=1, bbox=[150, 70, 6, 6], category_id=3, iscrowd=0),   # hard tiny bicycle BR
+                           dict(id=3, image_id=1, bbox=[160, 75, 6, 6], category_id=3, iscrowd=0)],
+              categories=[dict(id=i, name=f'c{i}') for i in range(1, 11)])
+    (tmp_path / 'ann.json').write_text(json.dumps(gt))
+    (tmp_path / 'err.json').write_text(json.dumps({'e_bar': 0.5, 'e_smoothed': {'4_2': 0.1, '3_0': 0.98}}))
+    st = build([tmp_path / 'ann.json'], tmp_path, tmp_path / 'sage_out', workers=1,
+               select='sage', errors_path=str(tmp_path / 'err.json'), rho=0.0)
+    d = json.loads((tmp_path / 'sage_out' / 'instances.json').read_text())
+    assert st['tiles'] == 1 and st['sage_guided'] == 1 and d['images'][0]['window'][0] > 0
+
+
+def test_edge_filter_disable_and_nmm_wbf_merge():
+    import numpy as np
+    from src.sliced_infer import merge_detections_np
+    boxes = np.array([[10., 10., 30., 30.], [12., 12., 32., 32.], [100., 100., 120., 120.]], dtype=np.float32)
+    scores = np.array([0.9, 0.6, 0.8], dtype=np.float32)
+    labels = np.array([0, 0, 0], dtype=np.int64)
+    nb, ns, nl = merge_detections_np(boxes, scores, labels, merge_mode='nmm', iou_thr=0.5)
+    assert len(nb) == 2 and nb[0].tolist() == [10., 10., 32., 32.] and abs(ns[0] - 0.9) < 1e-6
+    wb, ws, wl = merge_detections_np(boxes, scores, labels, merge_mode='wbf', iou_thr=0.5)
+    assert len(wb) == 2 and 10.5 < wb[0][0] < 11.5 and abs(ws[0] - 0.9) < 1e-6
+    torch = pytest.importorskip('torch')
+    tbox = torch.tensor([[540., 100., 556., 120.]])
+    assert keep_mask_internal_edge(tbox, (0, 0, 556, 445), 1000, 800, margin=-1.0).tolist() == [True]
