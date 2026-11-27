@@ -188,10 +188,20 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 - Đường cong theo hệ số phóng: 1× cho APs 13,1, ~1,8× cho 15,4, ~2,6× cho 12,3. Có điểm tối ưu.
 - Giả thuyết: detector chỉ học ở thang ~1×. Phóng 2,6× làm vật quá to, mờ và mất ngữ cảnh so với lúc train, nên recall vật nhỏ còn giảm (ARs 24,3 → 21,4). Muốn phóng mạnh phải train trên lát cùng thang đo.
 
-**H11. Fine-tune trên ảnh lát (E017) tách tác dụng của lát khỏi "học thêm vòng" thế nào, và vì sao APm/APl cũng tốt lên?**
-- Nhóm chạy hai nhánh cùng khởi điểm `A1-1` (k09), cùng fine-tune 4.854 vòng, cùng lịch học/seed: `SF_T` thêm 6.198 lát 2×2/20 % (`TILES`), còn đối chứng `SF_C` không có lát.
-- Trên VAL `@100`, `SF_C` cắt lát đạt 23,88 mAP / 16,57 APs (cho thấy bản thân học thêm bước có ích); `SF_T` cắt lát đạt **25,82 mAP / 18,21 APs** — phần tăng ròng riêng của `TILES` là **`+1,94 mAP / +1,64 APs`**, vượt > 3 lần ngưỡng đăng ký trước (+0,5 APs).
-- Đồng thời `SF_T` gỡ được đánh đổi tụt `APm`/`APl` của SAHI (`APm` tăng `34,93 → 35,64`, `APl` giữ `41,02` so với `SF_C` cắt lát `34,86`): nhờ học trực tiếp trên lát có quy tắc gán `iscrowd` cho box bị cắt < 50 %, detector vừa quen thang đo phóng ~1,8× vừa ít sinh box cụt ở mép lát. Nhóm đang lặp seed 2027 (`K26`) rồi mới đánh giá test-dev một lần.
+**H11. Fine-tune trên ảnh lát (E017) tách tác dụng của lát khỏi "học thêm vòng" thế nào, và kết quả test-dev ra sao?**
+- Nhóm chạy hai nhánh cùng khởi điểm `A1-1` (2 seed `k09` & `k13`), cùng fine-tune 4.854 vòng, cùng lịch học: `SF_T` thêm ~6.198 lát 2×2/20 % (`TILES`), còn đối chứng `SF_C` không có lát.
+- Trên VAL `@100` (TB 2 seed), `SF_C` cắt lát đạt `23,85 / 16,65`; `SF_T` cắt lát đạt **`25,82 / 18,27`** — tăng ròng **`+1,97 mAP / +1,62 APs`** (> 3× ngưỡng +0,5), đồng thời gỡ tụt `APm`/`APl` (`APm 35,6`, `APl 40,6`) và giảm `19,5 %` FP trên 11 ảnh demo (`1.711 → 1.378`).
+- Trên `test-dev @100` (chạy 1 lần cho cả 4 checkpoint), TB 2 seed `SF_T` đạt **`21,24 mAP / 12,69 APs`** vs `SF_C` `20,07 / 12,29` (**`+1,17 mAP / +0,40 APs / +1,76 APm / +4,57 APl`**; tổng cộng **`+3,75 mAP / +4,25 APs`** so với `C0` toàn ảnh).
+
+**H12. Vì sao nhóm dùng `NMS 0,6 + lọc mép trong` thay cho `GreedyNMM` mặc định của SAHI hay `WBF`? (E019)**
+- Nhóm đo ablation đủ 2 seed trên `SF_T` (VAL `@100`, `K27`):
+  - **Tắt `keep_mask_internal_edge`** làm tụt đều cả 2 seed **`−0,46 mAP / −0,30 APs`** (`25,82 → 25,36`), chứng minh bộ lọc mép trong tự thiết kế chặn box cụt dọc 4 đường cắt nội bộ có ích rõ rệt (> 2× nhiễu seed).
+  - **SAHI `GreedyNMM` (union box)** tụt nặng **`−3,10 mAP / −1,90 APs`** (`25,82 → 22,72`), riêng `AP75` sụt tới **`−4,95` điểm** (`27,17 → 22,22`), vì phép lấy hộp bao ngoài làm phình box khi hai dự đoán vùng chồng lấn hơi lệch hoặc vật xếp sát nhau trong cảnh UAV dày đặc.
+  - **`WBF`** chỉ nhỉnh `+0,09 mAP` (`25,91`) và `APs` không nhất quán 2 seed (`−0,04` / `+0,18`), không đạt ngưỡng đăng ký trước `+0,3` ⇒ giữ `NMS 0,6 + lọc mép 2 px`.
+
+**H13. Biến đổi riêng của TV1 trên SAHI-SF (`SAGE-SF` và ablation nhãn biên `iscrowd`, E018 & E020) cho thấy điều gì?**
+- **Về chọn lát bằng ① SC-FRS + ③ EADA (`SAGE-SF`, `ρ = 0,25`):** trên seed 2026 (VAL `@100` cắt lát), `SAGE_SF` đạt **`26,26 mAP / 18,63 APs`** (`@500`: `29,69 / 22,32`), vượt `SF_T` ngẫu nhiên **`+0,44 mAP / +0,42 APs`** (đạt tiêu chí đăng ký trước `+0,40 APs`). Nhóm cũng tự phản biện bằng CPU và phát hiện `density` (mật độ thuần) trùng `87,2 %` lát với `sage` trong lưới 2×2 ⇒ đã mở song song `K29` (lặp seed 2027) và `K30` (E020 đối chứng mật độ `DENS_SF` 2 seed) để tách bạch hoàn toàn công của ①+③ khỏi mật độ thuần.
+- **Về nhãn biên `iscrowd` (`SF_T` vs `SF_NAIVE`):** dữ liệu seed 2026 bác bỏ giả thuyết ban đầu — `SF_NAIVE` (`min_vis=0,1`, giữ mảnh cắt làm dương) cao hơn `SF_T` (`26,15 / 18,46`, `APl 43,28` vs `25,82 / 18,21`, `APl 41,02`), nhiều khả năng vì giữ ~6.801 mảnh xe cắt biên hoạt động như tăng cường che khuất/cắt góc, còn box cụt lúc suy luận đã bị `keep_mask_internal_edge` lọc sạch. Đang xác nhận lặp lại trên seed 2027 (`K29`).
 
 ## I. Độ đo và tính chặt chẽ của kết luận
 

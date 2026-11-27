@@ -189,19 +189,46 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 3. **Giải quyết mặt trái tụt `APm`/`APl` và giảm mạnh báo động giả (FP) của SAHI:**
    - Trên `SF_C` (không học lát), cắt lát vẫn làm `APm` giảm (`−1,0` đến `−1,1`) và `APl` giảm (`−1,8` đến `−2,0`). Trên `SF_T`, **`APm` tăng ngược lại (`34,93 → 35,64` và `35,05 → 35,47`)** và **`APl` giữ ở `41,02 / 40,17`** (hơn `SF_C` cắt lát trung bình `+4,16` điểm), trong khi chế độ toàn ảnh không bị suy giảm (`23,08 / 23,07`).
    - Đếm trực tiếp trên 11 ảnh demo (ngưỡng điểm 0,3, IoU 0,5): so với `A1-1` cắt lát (`TP 1.127`, `FP 1.711`), **`SF_T` cắt lát giữ gần nguyên lượng phát hiện đúng (`TP 1.106`) nhưng cắt giảm tới 19,5 % báo động giả (`FP 1.711 → 1.378`) ở mọi dải kích thước** (`<8 px`: `78 → 36` [−54 %], `8–16 px`: `666 → 524` [−21 %], `16–32 px`: `763 → 636` [−17 %]). Như vậy fine-tune trên lát cải thiện mạnh độ chính xác (precision) nhờ mô hình quen với nền phóng to ~1,8× và không còn sinh box giả từ mảnh vật bị cắt.
-4. **Kiểm chứng tiếp theo:** chạy **test-dev một lần** (`K27`) cho cả 2 seed `SF_T` & `SF_C`, đồng thời chạy các ablation biến đổi riêng của nhóm (E018 `SAGE-SF` + nhãn biên `iscrowd`; E019 `keep_mask_internal_edge` + `NMM`/`WBF`).
+4. **Xác nhận trên `test-dev` (chạy 1 lần duy nhất cho cả 4 mô hình, 1.610 ảnh, `K27`):**
+
+| Mô hình (`test-dev`, `@100`) | full mAP / APs / APl | **sliced mAP / AP50 / APs / APm / APl** | **sliced `@500` mAP / AP50 / APs** |
+|---|---|---|---|
+| `C0` toàn ảnh (E014) | 17,49 / 8,44 / 34,17 | 19,13 / 33,10 / 11,25 / — / — | 20,69 / — / 12,73 |
+| `A1-1` s2026 (E014) | 17,65 / 8,81 / 34,46 | 19,50 / 33,61 / 11,76 / 28,28 / 29,78 | 21,13 / — / 13,30 |
+| `SF_C` (đối chứng, s2026 / s2027) | 18,17 / 9,14 / 33,17 · 18,27 / 9,26 / 34,07 | 20,00 / 34,37 / 12,22 / 29,07 / 31,56 · 20,13 / 34,56 / 12,35 / 29,17 / 31,16 | 21,62 / 38,50 / 13,76 · 21,77 / 38,69 / 13,90 |
+| **`SF_T` (có lát, s2026 / s2027)** | **18,60 / 9,19 / 39,46 · 18,57 / 9,07 / 39,10** | **21,21 / 36,39 / 12,69 / 30,82 / 35,17 · 21,26 / 36,46 / 12,68 / 30,94 / 36,69** | **22,84 / 40,47 / 14,27 · 22,89 / 40,64 / 14,31** |
+
+- Trung bình 2 seed trên `test-dev @100`, `SF_T` cắt lát đạt **`21,24 mAP / 12,69 APs`** — vượt đối chứng `SF_C` (`20,07 / 12,29`) ròng **`+1,17 mAP / +1,96 AP50 / +0,40 APs / +1,76 APm / +4,57 APl`**, và vượt baseline `C0` toàn ảnh tới **`+3,75 mAP / +4,25 APs`**. Lưu ý trên `test-dev` tỷ lệ vật `< 8 px` gấp đôi VAL (13 % vs 6 %), nên `ARs` gần như đi ngang (`22,48` vs `22,39`) còn đóng góp chính của `SF_T` là tăng mạnh precision và phục hồi `APm`/`APl`.
+
+## 5e. Ablation biến đổi riêng của TV1: lọc mép & gộp hộp (E019) và chọn lát `SAGE-SF` / nhãn biên (E018, E020)
+
+**1. Ablation phần suy luận (E019, VAL `@100`, 2 seed `SF_T`, `K27`):**
+
+| Chế độ suy luận (`SF_T`, VAL `@100`) | s2026 mAP / AP75 / APs | s2027 mAP / AP75 / APs | TB 2 seed (mAP / APs) | Δ vs mặc định |
+|---|---|---|---|---|
+| **`sliced` (NMS 0,6 + lọc mép 2 px) [mặc định]** | **25,82 / 27,19 / 18,21** | **25,82 / 27,15 / 18,32** | **25,82 / 18,27** | — |
+| `sliced_noedge` (tắt `keep_mask_internal_edge`) | 25,37 / 26,76 / 17,89 | 25,35 / 26,49 / 18,05 | 25,36 / 17,97 | **−0,46 mAP / −0,30 APs** |
+| `sliced_nmm` (SAHI GreedyNMM union box) | 22,67 / 22,15 / 16,15 | 22,76 / 22,28 / 16,59 | 22,72 / 16,37 | **−3,10 mAP / −1,90 APs (−4,95 AP75)** |
+| `sliced_wbf` (Weighted Boxes Fusion) | 25,88 / 27,08 / 18,17 | 25,93 / 27,10 / 18,50 | 25,91 / 18,34 | +0,09 mAP / +0,07 APs (không đạt ngưỡng) |
+
+- **Lọc mép trong (`keep_mask_internal_edge`)** do TV1 thiết kế cứu nhất quán **`+0,46 mAP / +0,30 APs`** (> 2× nhiễu seed) trên cả 2 seed nhờ chặn box cụt dọc 4 đường cắt nội bộ trước khi gộp.
+- **`GreedyNMM` (union box) của SAHI** làm tụt mạnh `−3,10 mAP` và đặc biệt **`−4,95 AP75`** vì phép lấy hộp bao ngoài làm phình box trong cảnh UAV đông vật xếp sát nhau; còn `WBF` chỉ nhỉnh hơn `+0,09 mAP` (dưới ngưỡng đăng ký trước `+0,3` trên cả 2 seed) nên nhóm giữ nguyên `NMS 0,6 + lọc mép 2 px`.
+
+**2. Biến đổi phía huấn luyện trên SF: `SAGE-SF` (①+③ chọn lát) và ablation nhãn biên `SF_NAIVE` (E018 seed 2026 `K28`, đang lặp seed 2027 `K29` & tách biến mật độ `DENS_SF` `K30`):**
+- **Nối ① SC-FRS + ③ EADA vào chọn 1/4 lát (`SAGE_SF`, `ρ = 0,25` khám phá):** dùng bảng lỗi ngoài mẫu `TRAIN-MONITOR` của `R0_fit`, trên 6.471 ảnh TRAIN làm tăng `+93 %` số vật `< 16 px` và `+74 %` tổng lỗi kỳ vọng trong tập lát. Trên VAL seed 2026 (`@100` cắt lát), **`SAGE_SF` đạt `26,26 mAP / 42,73 AP50 / 27,66 AP75 / 18,63 APs / 35,92 APm / 42,63 APl`** (`@500`: **`29,69 / 50,60 / 22,32`**), vượt `SF_T` **`+0,44 mAP / +0,42 APs`** — đạt tiêu chí đăng ký trước (`APs ≥ +0,40`) và đang lặp seed 2027 (`K29`) cùng nhánh tách biến chọn lát theo mật độ thuần `DENS_SF` (`K30`, E020; do phân tích CPU cho thấy `density` và `sage` trùng nhau 87,2 % lát chọn trong lưới 2×2).
+- **Ablation nhãn biên `iscrowd` (`SF_T` vs `SF_NAIVE`):** giả thuyết ban đầu bị dữ liệu phản biện trên seed 2026 — `SF_NAIVE` (`min_vis=0,1`, giữ mảnh cắt biên làm box dương) đạt **`26,15 mAP / 18,46 APs / 43,28 APl`** (cao hơn `SF_T` `+0,33 mAP / +2,26 APl`). Cơ chế giải thích: giữ ~6.801 mảnh xe cắt biên giúp tăng cường dữ liệu che khuất/cắt góc cho `APl`, còn các box cụt sinh ra ở lúc test đã bị bộ lọc `keep_mask_internal_edge` (E019) chặn sạch. Kết quả này đang được kiểm chứng lặp lại trên seed 2027 (`K29`).
 
 ## 6. Hạn chế, nhận xét và kết luận
 
 **Hạn chế.**
 - Bộ sinh Copy-Paste không tạo ngoại hình/ánh sáng mới, nên chưa kiểm chứng được ① và ③ với bộ sinh khuếch tán như UAVGen (FLUX + ControlNet).
-- Suy luận cắt lát tốn thời gian ×1,9–2,6 so với suy luận toàn ảnh; gộp theo ngưỡng kích thước cứng không chuyển được giữa VAL và test-dev (E015), cần hướng ngưỡng thích nghi theo ảnh hoặc gộp mềm (NMM/WBF) nếu muốn tối ưu thêm ở mô hình không fine-tune lát.
-- Các kết luận dựa trên một họ detector (`GFL-R50-FPN`) và 2 seed (riêng E017 đang hoàn tất seed 2027 + test-dev).
+- Suy luận cắt lát tốn thời gian ×1,9–2,6 so với suy luận toàn ảnh; gộp theo ngưỡng kích thước cứng không chuyển được giữa VAL và test-dev (E015).
+- Các kết luận dựa trên một họ detector (`GFL-R50-FPN`) và 2 seed (riêng E018/E020 đang hoàn tất seed 2027 trên `K29`/`K30` trước khi chạy test-dev một lần).
 
 **Nhận xét và kết luận (phần TV1).**
 - **Khẳng định chọn vùng dày đặc:** trong cùng ngân sách bước học `T = 9.708`, chọn vùng theo mật độ (`A1-1 ≈ FRE-DP`) vượt chọn ngẫu nhiên (`R1`) và baseline (`C0`: `21,4 → 21,8 mAP`, `APs 12,5 → 13,1`), xác nhận lập luận chọn vùng của UAVGen.
-- **Kết quả âm có giá trị chẩn đoán:** hai biến đổi ① SC-FRS (dù cải thiện hình học `+2,6` phủ tiny, `−34 %` khung cắt) và ③ EADA (cả v1, v2), tăng liều `D1400`, cùng `NWD` trong ATSS đều không vượt `A1-1` ngoài nhiễu seed (`±0,2`), cùng chạm trần `APs ≈ 13`. Chuỗi kết quả âm này loại trừ nguyên nhân thiếu mẫu copy-paste hay gán nhãn và chỉ đúng vào nút thắt **độ phân giải & thang đo**.
-- **Đóng góp đo được mạnh nhất:** suy luận cắt lát 2×2 (E014) đẩy `APs` lên `15,4` (VAL, 2 seed) và `11,8` (test-dev, `+2,95 APs`), còn fine-tune khớp thang đo trên ảnh lát (`SF_T`, E017) đẩy tiếp lên **`25,82 mAP / 18,21 APs`** trên VAL `@100` (`+1,94 mAP / +1,64 APs` ròng so với đối chứng `SF_C`) đồng thời gỡ bỏ đánh đổi tụt `APm`/`APl` của SAHI — chạy hoàn toàn trên Kaggle 2×T4 miễn phí, không cần FLUX/A800.
+- **Kết quả âm có giá trị chẩn đoán:** hai biến đổi ① SC-FRS (dù cải thiện hình học `+2,6` phủ tiny, `−34 %` khung cắt) và ③ EADA (cả v1, v2), tăng liều `D1400`, `NWD` trong ATSS đều không vượt `A1-1` ngoài nhiễu seed (`±0,2`), cùng chạm trần `APs ≈ 13`; thêm vào đó `E015` (ngưỡng kích thước cứng), `E016` (lưới 3×3) và `E019` (`GreedyNMM` union box −3,10 mAP) đều chỉ rõ cơ chế hỏng và dẫn thẳng sang giải pháp đúng.
+- **Đóng góp đo được mạnh nhất (đủ 2 seed + test-dev):** suy luận cắt lát 2×2 có lọc mép trong (`+0,46 mAP` riêng bộ lọc, E019) kết hợp fine-tune khớp thang đo trên ảnh lát (`SF_T`, E017) đạt TB 2 seed **VAL `25,82 mAP / 18,27 APs`** (`+4,44 / +5,75` so với `C0`; `+1,97 / +1,62` ròng so với `SF_C`) và **test-dev `21,24 mAP / 12,69 APs`** (`+3,75 / +4,25` so với `C0`; `+1,17 / +0,40` ròng so với `SF_C`, `APl +4,57`), đồng thời giảm `19,5 %` FP — chạy hoàn toàn trên Kaggle 2×T4 miễn phí. Hướng mở rộng `SAGE_SF` (E018) đẩy tiếp VAL seed 2026 lên **`26,26 mAP / 18,63 APs`** và đang hoàn tất xác nhận 2 seed + tách biến mật độ (`K29`/`K30`).
 
 ## 7. Tái lập
 

@@ -78,35 +78,35 @@
 
 ---
 
-## Slide T5 — Giới hạn của cắt lát & đột phá khớp thang đo (E015–E017)
+## Slide T5 — Giới hạn của cắt lát & đột phá khớp thang đo (E015–E019)
 
 **Trên slide**
-- Lưới 3×3 (~2,6×): APs **giảm** 15,4 → 12,3, mAP 22,5 → 19,6 (cả 2 seed) — E016
-- Gộp theo kích thước (`T = 32`): hồi APl trên VAL nhưng test-dev −0,8 mAP ⇒ loại — E015
-- **Fine-tune trên lát (`SF_T`, E017 — 2 seed 2026 & 2027, VAL @100):** cùng +4.854 vòng từ `A1-1`
-  - Đối chứng `SF_C` (không lát) + cắt lát: **23,85 mAP / 16,65 APs** (TB 2 seed; APm 33,2, APl 36,4)
-  - **`SF_T` (có ~6.198 lát) + cắt lát:** **25,82 mAP (+1,97)** / **18,27 APs (+1,62)**; **APm 35,6, APl 40,6**
-  - Cơ chế đo được (11 ảnh demo): giữ nguyên recall nhưng **giảm 19,5 % FP** (`1.711 → 1.378`, vật `<8 px` giảm 54 % FP)
-  - Đạt vượt tiêu chí cả 2 seed (`APs ≥ +0,5`), đang chạy test-dev 1 lần + E018 `SAGE-SF`
+- Lưới 3×3 (~2,6×): APs **giảm** 15,4 → 12,3 (cả 2 seed, E016); gộp cứng `T = 32`: test-dev −0,8 mAP ⇒ loại (E015)
+- **Fine-tune trên lát (`SF_T`, E017 — TB 2 seed, cùng +4.854 vòng từ `A1-1`):**
+  - VAL `@100`: đối chứng `SF_C` `23,85 / 16,65` → **`SF_T` `25,82 (+1,97) / 18,27 (+1,62)`**; `APm 35,6`, `APl 40,6`
+  - Test-dev `@100` (chạy 1 lần): `SF_C` `20,07 / 12,29` → **`SF_T` `21,24 (+1,17) / 12,69 (+0,40)`** (`APl +4,57`; vs `C0`: **`+3,75 / +4,25`**)
+  - Cơ chế (11 ảnh demo): giữ nguyên recall nhưng **giảm 19,5 % FP** (`1.711 → 1.378`, `<8 px` giảm 54 % FP)
+- **Ablation biến đổi riêng TV1 (VAL `@100`):**
+  - Lọc mép trong (`keep_mask_internal_edge`, E019): **`+0,46 mAP`** cả 2 seed; `NMS` thắng SAHI `GreedyNMM` **`+3,10 mAP`** (`AP75 +4,95`), ngang `WBF` (`−0,09`)
+  - **`SAGE-SF` (①+③ chọn lát, E018 s2026):** **`26,26 mAP (+0,44) / 18,63 APs (+0,42)`** (đang lặp seed 2027 & tách biến mật độ `DENS_SF`)
 
 **Hình:** `figs/zoom_curve.png` (APs và mAP theo hệ số phóng 1× / 1,8× / 2,6× kèm `SF_C` và `SF_T`).
 
-**Lời nói.** Phóng to không tốt đơn điệu: 1,8× giúp, 2,6× làm hại vì lệch thang đo lúc train. Thử gộp cứng theo kích thước thì ổn trên VAL nhưng hỏng trên test-dev — giao thức chọn trên VAL, kiểm tra 1 lần trên test-dev đã chặn thay đổi xấu này. Thay vào đó, nhóm kiểm chứng giả thuyết khớp thang đo bằng fine-tune trên chính ảnh lát 2×2 có nhánh đối chứng cùng số bước: `SF_T` vượt `SF_C` tới +1,94 mAP và +1,64 APs, đồng thời giữ được cả APm và APl.
+**Lời nói.** Phóng to không tốt đơn điệu: 1,8× giúp, 2,6× làm hại vì lệch thang đo lúc train. Fine-tune khớp thang đo trên ảnh lát (`SF_T`) vượt đối chứng cùng số bước trên cả VAL (+1,97 mAP) lẫn test-dev (+1,17 mAP, APl +4,57) nhờ giảm gần 20 % FP. Các ablation riêng chứng minh bộ lọc mép trong của nhóm cứu +0,46 mAP, NMS thắng NMM của SAHI tới +3,10 mAP, và hướng nối ①+③ vào chọn lát (`SAGE-SF`) tiếp tục đẩy VAL lên 26,26 / 18,63.
 
-**Nguồn:** E015, E016, E017.
+**Nguồn:** E015–E019.
 
 ---
 
 ## Slide T6 — Kết luận phần TV1
 
 **Trên slide**
-- Cấu hình đã chốt 2 seed + test-dev: **A1-1 + cắt lát 2×2** — VAL 22,5 / APs 15,4; test-dev 19,5 / APs 11,8
-- **Nâng cấp khớp thang đo (`SF_T` + cắt lát 2×2, E017):** VAL **25,8 / APs 18,2** (+4,4 mAP / +5,7 APs so với C0; chờ xác nhận seed 2027 & test-dev)
-- Thắng: chọn vùng mật độ > ngẫu nhiên; cắt lát +2,3…+3,0 APs; fine-tune trên lát (+1,94 mAP / +1,64 APs ròng so với `SF_C`) và gỡ đánh đổi APl
-- Thua (báo cáo đủ): ①, ③, NWD không vượt A1-1; 3×3 và gộp theo kích thước đều kém
-- Bài học: nút thắt vật nhỏ là độ phân giải & thang đo; luôn cần đối chứng cùng chi phí và lặp seed
-- Hướng tiếp: bộ sinh khuếch tán cho ①③; gộp mềm (WBF/NMM); thang đo lát thích nghi theo ảnh
+- **Cấu hình chốt đủ 2 seed + test-dev:** **`SF_T` + cắt lát 2×2 (NMS 0,6 + lọc mép 2 px)** — VAL **`25,82 / APs 18,27`** (`@500`: `29,21 / 21,83`); test-dev **`21,24 / APs 12,69`** (`+3,75 mAP / +4,25 APs` so với `C0`)
+- **Ứng viên nâng cấp (E018, s2026):** **`SAGE-SF`** (①+③ chọn lát) đạt VAL **`26,26 / APs 18,63`** (đang lặp seed 2027 & đối chứng mật độ `DENS_SF`)
+- Thắng: chọn vùng mật độ > ngẫu nhiên; cắt lát + lọc mép (`+0,46 mAP`); fine-tune khớp thang đo (`+1,97 VAL / +1,17 test-dev` ròng so với `SF_C`) gỡ đánh đổi APl
+- Thua (báo cáo đủ): ①, ③, NWD ở thang 1× không vượt A1-1; 3×3, gộp theo kích thước, SAHI `GreedyNMM` (`−3,10 mAP`) và giả thuyết `iscrowd` biên lát (s2026) đều kém
+- Bài học: nút thắt vật nhỏ là độ phân giải & thang đo; mọi tuyên bố phải qua đối chứng cùng chi phí, lặp seed và kiểm 1 lần trên test-dev
 
-**Lời nói.** Tóm lại, chuỗi kết quả âm ở phía chọn vùng Copy-Paste đã giúp TV1 loại trừ đúng nguyên nhân và tìm ra nút thắt độ phân giải – thang đo. Chỉ bằng Kaggle 2×T4 không cần FLUX/A800, suy luận cắt lát kết hợp fine-tune trên lát đã tạo bước nhảy lớn nhất cho vật nhỏ, đi kèm đối chứng công bằng và báo cáo đầy đủ cả ca thắng lẫn ca thua.
+**Lời nói.** Tóm lại, chuỗi kết quả âm ở vòng Copy-Paste 1× đã giúp TV1 loại trừ đúng nguyên nhân và tìm ra nút thắt độ phân giải – thang đo. Chỉ bằng Kaggle 2×T4 không cần FLUX/A800, fine-tune khớp thang đo kết hợp cắt lát lọc mép đã nâng tổng cộng +4,4 mAP / +5,8 APs trên VAL và +3,8 / +4,3 trên test-dev so với baseline, kèm hệ thống ablation đầy đủ cả ca thắng lẫn ca thua.
 
 **Nguồn:** RESULTS.md, LICH_SU_THUC_NGHIEM.md.
