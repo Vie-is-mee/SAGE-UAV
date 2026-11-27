@@ -81,27 +81,40 @@ Cùng xuất phát từ checkpoint `A1-1` (`k09` seed 2026 / `k13` seed 2027), f
 - Lọc mép trong (`keep_mask_internal_edge`, biến đổi riêng của nhóm) đóng góp rõ ràng **`+0,46 mAP / +0,30 APs`** nhất quán cả 2 seed.
 - `GreedyNMM` (union box) làm phình hộp khi vật xếp sát nhau nên tụt mạnh `AP75` (`−4,95`); `WBF` không đạt ngưỡng `+0,3` ⇒ giữ mặc định `NMS 0,6 + lọc mép 2 px`.
 
-## Biến đổi trên SF: nhãn biên `SF_NAIVE` (E018a), chọn lát `SAGE_SF` (E018b) & đối chứng mật độ `DENS_SF` (E020) — ĐỦ 2 SEED VAL
+## Biến đổi trên SF: `SF_NAIVE` (E018a), `SAGE_SF` (E018b), `DENS_SF` (E020) & `DENS_NAIVE` (E021) — CHỐT ĐỦ 2 SEED VAL & TEST-DEV
 
 Cùng xuất phát `A1-1` (`k09` s2026 / `k13` s2027), +4.854 vòng, chấm `sliced 2×2` (NMS 0,6 + lọc mép 2 px):
+
+### VAL (548 ảnh, TB 2 seed)
 
 | Mô hình (`VAL`) | Seed 2026 `@100` mAP / AP50 / AP75 / APs / APm / APl | Seed 2027 `@100` mAP / AP50 / AP75 / APs / APm / APl | **TB 2 seed `@100` (mAP / APs)** | **Δ vs `SF_T`** | **TB 2 seed `@500` (mAP / AP50 / APs)** |
 |---|---|---|---|---|---|
 | `SF_C` (đối chứng, không lát) | 23,88 / 39,37 / 25,08 / 16,57 / 33,44 / 34,86 | 23,82 / 39,38 / 24,70 / 16,72 / 32,98 / 38,02 | 23,85 / 16,65 | −1,97 / −1,62 | 27,08 / 47,00 / 19,93 |
 | `SF_T` (random, `iscrowd` 0,5) | 25,82 / 42,18 / 27,19 / 18,21 / 35,64 / 41,02 | 25,82 / 42,21 / 27,15 / 18,32 / 35,47 / 40,17 | 25,82 / 18,27 | — | 29,21 / 50,01 / 21,83 |
-| **`SF_NAIVE`** (random, `naive` 0,1) | 26,15 / 42,62 / 27,37 / 18,46 / 35,69 / 43,28 | 26,21 / 42,75 / 27,50 / 18,80 / 35,57 / 40,42 | **26,18 / 18,63** | **+0,36 / +0,37** | 29,50 / 50,42 / 22,07 |
-| **`DENS_SF`** (`density`, `iscrowd` 0,5, `ρ=0,25`) | **26,38 / 42,83 / 27,89 / 18,78 / 36,00 / 42,06** | **26,20 / 42,84 / 27,60 / 19,01 / 35,50 / 41,20** | **26,29 / 18,90** | **+0,47 / +0,63** | **29,66 / 50,65 / 22,41** |
-| **`SAGE_SF`** (①+③, `iscrowd` 0,5, `ρ=0,25`) | **26,26 / 42,73 / 27,66 / 18,63 / 35,92 / 42,63** | **26,25 / 42,71 / 27,73 / 19,11 / 35,55 / 42,15** | **26,26 / 18,87** | **+0,44 / +0,61** | **29,67 / 50,58 / 22,50** |
+| `SF_NAIVE` (random, `naive` 0,1) | 26,15 / 42,62 / 27,37 / 18,46 / 35,69 / 43,28 | 26,21 / 42,75 / 27,50 / 18,80 / 35,57 / 40,42 | 26,18 / 18,63 | +0,36 / +0,37 | 29,50 / 50,42 / 22,07 |
+| `SAGE_SF` (①+③, `iscrowd` 0,5, `ρ=0,25`) | 26,26 / 42,73 / 27,66 / 18,63 / 35,92 / 42,63 | 26,25 / 42,71 / 27,73 / 19,11 / 35,55 / 42,15 | 26,26 / 18,87 | +0,44 / +0,61 | **29,67 / 50,58 / 22,50** |
+| **`DENS_SF` (`density`, `iscrowd` 0,5, `ρ=0,25`) ★** | **26,38 / 42,83 / 27,89 / 18,78 / 36,00 / 42,06** | **26,20 / 42,84 / 27,60 / 19,01 / 35,50 / 41,20** | **26,29 / 18,90** | **+0,47 / +0,63** | 29,66 / 50,65 / 22,41 |
+| `DENS_NAIVE` (`density` + `naive` 0,1, E021) | 26,34 / 42,80 / 27,82 / 18,78 / 35,85 / 41,92 | 26,12 / 42,56 / 27,63 / 18,88 / 35,39 / 40,08 | 26,23 / 18,83 | +0,41 / +0,57 | 29,67 / 50,53 / 22,41 |
 
-- **Chọn lát hướng mật độ (`DENS_SF` & `SAGE_SF`) thắng chọn lát ngẫu nhiên (`SF_T`) trên cả 2 seed (`+0,44…+0,47 mAP`, `+0,61…+0,63 APs`),** đạt tiêu chí đăng ký trước (`APs ≥ +0,40`).
-- **Tách biến E020:** `SAGE_SF` (`26,26 / 18,87`) và `DENS_SF` (`26,29 / 18,90`) hoàn toàn ngang nhau trong nhiễu seed (`Δ = −0,03`) do 87,2 % lát chọn trùng nhau trong lưới 2×2 — khẳng định cùng một quy luật như vòng Copy-Paste 1× (`A1-1 ≈ A1-3 > R1`), nên chọn `DENS_SF` tinh giản hơn (không cần bảng lỗi phụ `R0_fit`).
-- **Ablation nhãn biên E018a:** `SF_NAIVE` (`naive, min_vis=0,1`) vượt `SF_T` (`iscrowd, min_vis=0,5`) nhất quán cả 2 seed (`+0,36 mAP / +0,37 APs`), bác bỏ giả thuyết ban đầu về `iscrowd` biên lát (do `keep_mask_internal_edge` E019 đã chặn box cụt lúc suy luận).
-- Đang chạy `test-dev` một lần duy nhất cho đủ 2 seed `SF_NAIVE` / `SAGE_SF` (`K31`) và `DENS_SF` + thử nghiệm kết hợp cuối `DENS_NAIVE` (`K32`, E021).
+### Test-dev (1.610 ảnh — chạy một lần duy nhất cho mọi biến thể đạt VAL, `K27`, `K31`, `K32`)
 
-## Kết luận
+| Mô hình (`test-dev`, `sliced 2×2`) | Seed 2026 `@100` mAP / AP50 / APs / APm / APl | Seed 2027 `@100` mAP / AP50 / APs / APm / APl | **TB 2 seed `@100` (mAP / APs / APl)** | **TB 2 seed `@500` (mAP / AP50 / APs)** |
+|---|---|---|---|---|
+| `SF_C` (đối chứng, không lát) | 20,00 / 34,37 / 12,22 / 29,07 / 31,56 | 20,13 / 34,56 / 12,35 / 29,17 / 31,16 | 20,07 / 12,29 / 31,36 | 21,70 / 38,60 / 13,83 |
+| `SF_T` (random, `iscrowd` 0,5) | 21,21 / 36,39 / 12,69 / 30,82 / 35,17 | 21,26 / 36,46 / 12,68 / 30,94 / 36,69 | 21,24 / 12,69 / 35,93 | 22,87 / 40,56 / 14,29 |
+| `SF_NAIVE` (random, `naive` 0,1) | 21,17 / 36,28 / 12,79 / 30,73 / 36,19 | 21,41 / 36,64 / 12,81 / 31,15 / 34,33 | 21,29 / 12,80 / 35,26 | 22,92 / 40,54 / 14,41 |
+| `SAGE_SF` (①+③, `iscrowd` 0,5, `ρ=0,25`) | 21,29 / 36,60 / 12,94 / 31,09 / 37,10 | 21,26 / 36,55 / 12,74 / 30,90 / 37,23 | 21,28 / 12,84 / 37,17 | 22,92 / 40,70 / 14,47 |
+| **`DENS_SF` (`density`, `iscrowd` 0,5, `ρ=0,25`) ★** | **21,34 / 36,54 / 12,86 / 31,07 / 37,39** | **21,27 / 36,50 / 12,73 / 30,94 / 37,71** | **21,31 / 12,80 / 37,55** | **22,94 / 40,67 / 14,40** |
 
-- **Cấu hình đã xác nhận đủ 2 seed VAL + test-dev (E017 + E019):** **`SF_T + cắt lát 2×2` (NMS 0,6 + lọc mép 2 px)** — VAL **`25,82 / 18,27`** (`@500`: `29,21 / 21,83`), test-dev **`21,24 / 12,69`** (`@500`: `22,87 / 14,29`), vượt baseline `C0` tới **`+4,44 / +5,75`** (VAL) và **`+3,75 / +4,25`** (test-dev).
-- **Nâng cấp đã xác nhận đủ 2 seed VAL (E018 + E020, đang chạy test-dev 1 lần `K31`/`K32`):** **`DENS_SF`** (`26,29 / 18,90`, `@500` `29,66 / 22,41`) và **`SAGE_SF`** (`26,26 / 18,87`, `@500` `29,67 / 22,50`) đẩy thêm **`+0,47 mAP / +0,63 APs`** so với SAHI-SF ngẫu nhiên (`SF_T`) cùng 4.854 vòng, tổng cộng **`+4,91 mAP / +6,38 APs`** so với `C0` trên VAL `@100`!
-- Cắt lát không fine-tune (E014) tăng `APs` `+2,3` (VAL) / `+3,0` (test-dev) nhưng tụt `APl` 2–4 điểm; fine-tune trên lát gỡ đánh đổi `APm`/`APl` và giảm `19,5 %` FP (11 ảnh demo).
-- Phía train chọn vùng Copy-Paste 1× (750 mosaic) cộng dồn với cắt lát nhưng nhỏ (`+0,3 mAP / +0,5 APs` so với `C0`); các cách chọn vùng phức tạp hơn ở thang 1× cũng nằm trong nhiễu seed so với mật độ (`A1-1`).
+- **Chọn lát hướng mật độ (`DENS_SF` & `SAGE_SF`) thắng chọn lát ngẫu nhiên (`SF_T`) trên cả 2 seed VAL (`+0,44…+0,47 mAP`, `+0,61…+0,63 APs`) và tiếp tục nhỉnh nhất trên `test-dev` (`21,31 mAP / 12,80 APs / 37,55 APl`, riêng `APl +1,62` so với `SF_T`).**
+- **Tách biến E020:** `SAGE_SF` (`26,26 / 18,87` VAL; `21,28 / 12,84` test-dev) và `DENS_SF` (`26,29 / 18,90` VAL; `21,31 / 12,80` test-dev) hoàn toàn ngang nhau do trùng 87,2 % lát chọn trong lưới 2×2 — khớp quy luật vòng Copy-Paste 1× (`A1-1 ≈ A1-3 > R1`). Chọn `DENS_SF` theo nguyên lý tinh giản (không cần bảng lỗi phụ `R0_fit`).
+- **Kết quả bão hòa E021 (`DENS_NAIVE`):** ghép `density` + `naive 0,1` cho TB VAL `26,23 / 18,83` (không vượt `DENS_SF` `26,29 / 18,90`, không đạt ngưỡng `+0,25`), vì tập lát mật độ đã tăng `+65 %` box dương nên tỷ lệ box cắt biên chỉ còn 4,2 % (không chạy test-dev).
+
+## Kết luận (KHÓA THÍ NGHIỆM TV1 — 27/11/2026)
+
+- **Cấu hình chốt cuối cùng của TV1 (đủ 2 seed VAL + test-dev, E017–E021):** **`DENS_SF + cắt lát 2×2` (NMS 0,6 + lọc mép 2 px)** — xuất phát từ `A1-1` (FRE-DP xấp xỉ 1×), fine-tune 4.854 vòng với 1 lát hướng mật độ/ảnh (`ρ = 0,25`, `iscrowd` 0,5):
+  - **VAL `@100`:** **`26,29 mAP / 18,90 APs`** (`+4,91 mAP / +6,38 APs` vs `C0`; `+2,44 / +2,25` ròng vs `SF_C`; `+0,47 / +0,63` vs `SF_T`); **`@500`:** **`29,66 mAP / 50,65 AP50 / 22,41 APs`**.
+  - **Test-dev `@100`:** **`21,31 mAP / 12,80 APs / 37,55 APl`** (`+3,82 mAP / +4,36 APs` vs `C0`; `+1,24 / +0,51` ròng vs `SF_C`, `APl +6,19`); **`@500`:** **`22,94 mAP / 40,67 AP50 / 14,40 APs`**.
+- Cắt lát không fine-tune (E014) tăng `APs` `+2,3` (VAL) / `+3,0` (test-dev) nhưng tụt `APl` 2–4 điểm; fine-tune trên lát gỡ đánh đổi `APm`/`APl` và giảm mạnh FP.
+- Phía train chọn vùng Copy-Paste 1× (750 mosaic) cộng dồn với cắt lát nhưng nhỏ (`+0,3 mAP / +0,5 APs` so với `C0`); các cách chọn vùng phức tạp hơn ở cả 1× lẫn 1,8× đều nằm trong nhiễu seed so với chọn theo mật độ (`A1-1`, `DENS_SF`).
 - Tái lập: `python -m kaggle.runner --stages env,infer --models NAME=glob --infer-splits val,testdev --infer-modes full,sliced`.

@@ -44,8 +44,10 @@ def main():
                                            load100(r, 'k29', 'infer', 'SF_NAIVE_s2027', 'val', 'sliced.metrics.json')], '#eab308'),
         ('SAGE_SF\n(①+③\nρ=0,25)', [load100(r, 'k28', 'infer', 'SAGE_SF', 'val', 'sliced.metrics.json'),
                                      load100(r, 'k29', 'infer', 'SAGE_SF_s2027', 'val', 'sliced.metrics.json')], '#10b981'),
-        ('DENS_SF\n(mật độ\nρ=0,25)', [load100(r, 'k30', 'infer', 'DENS_SF', 'val', 'sliced.metrics.json'),
-                                       load100(r, 'k30', 'infer', 'DENS_SF_s2027', 'val', 'sliced.metrics.json')], '#059669'),
+        ('DENS_SF\n(mật độ\nρ=0,25)★', [load100(r, 'k30', 'infer', 'DENS_SF', 'val', 'sliced.metrics.json'),
+                                        load100(r, 'k30', 'infer', 'DENS_SF_s2027', 'val', 'sliced.metrics.json')], '#059669'),
+        ('DENS\n+NAIVE\n(E021)', [load100(r, 'k32', 'infer', 'DENS_NAIVE', 'val', 'sliced.metrics.json'),
+                                  load100(r, 'k32', 'infer', 'DENS_NAIVE_s2027', 'val', 'sliced.metrics.json')], '#14b8a6'),
     ]
 
     # Panel B: E019 inference post-processing ablation on SF_T (2 seeds, VAL @100)
@@ -80,11 +82,11 @@ def main():
             ax1.errorbar(x[i] - w / 2, m_v[0], yerr=m_v[1], fmt='none', ecolor=INK, elinewidth=1.1, capsize=2.5)
             ax1.errorbar(x[i] + w / 2, s_v[0], yerr=s_v[1], fmt='none', ecolor=INK, elinewidth=1.1, capsize=2.5)
         ax1.text(x[i] - w / 2, m_v[0] + m_v[1] + 0.25, f'{m_v[0]:.2f}', ha='center', va='bottom',
-                 fontsize=7.6, fontweight='bold' if i >= 5 else 'normal', color=INK)
+                 fontsize=7.3, fontweight='bold' if i == 6 else 'normal', color=INK)
         ax1.text(x[i] + w / 2, s_v[0] + s_v[1] + 0.25, f'{s_v[0]:.2f}', ha='center', va='bottom',
-                 fontsize=7.6, fontweight='bold' if i >= 5 else 'normal', color=MUTED)
-    ax1.set_xticks(x, [lbl for lbl, _, _ in prog], fontsize=8)
-    ax1.set_ylim(10, 29.0)
+                 fontsize=7.3, fontweight='bold' if i == 6 else 'normal', color=MUTED)
+    ax1.set_xticks(x, [lbl for lbl, _, _ in prog], fontsize=7.6)
+    ax1.set_ylim(10, 29.2)
     ax1.set_ylabel('Điểm COCO (%)', color=INK, fontsize=9)
     ax1.set_title('(a) Tiến trình cải tiến & Ablation SF (TB 2 seed, VAL @100)', color=INK, fontsize=10, pad=8)
     ax1.legend(frameon=False, fontsize=8, loc='upper left')
@@ -122,7 +124,7 @@ def main():
     for s in ('top', 'right'):
         ax2.spines[s].set_visible(False)
 
-    fig.suptitle('SAGE-UAV (TV1): Tách biến huấn luyện SF (E017–E020) và hậu xử lý suy luận (E019)',
+    fig.suptitle('SAGE-UAV (TV1): Tách biến huấn luyện SF (E017–E021) và hậu xử lý suy luận (E019)',
                  color=INK, fontsize=11, fontweight='bold')
     fig.tight_layout()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)

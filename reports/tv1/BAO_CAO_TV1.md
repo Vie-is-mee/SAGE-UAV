@@ -214,38 +214,39 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 - **Lọc mép trong (`keep_mask_internal_edge`)** do TV1 thiết kế cứu nhất quán **`+0,46 mAP / +0,30 APs`** (> 2× nhiễu seed) trên cả 2 seed nhờ chặn box cụt dọc 4 đường cắt nội bộ trước khi gộp.
 - **`GreedyNMM` (union box) của SAHI** làm tụt mạnh `−3,10 mAP` và đặc biệt **`−4,95 AP75`** vì phép lấy hộp bao ngoài làm phình box trong cảnh UAV đông vật xếp sát nhau; còn `WBF` chỉ nhỉnh hơn `+0,09 mAP` (dưới ngưỡng đăng ký trước `+0,3` trên cả 2 seed) nên nhóm giữ nguyên `NMS 0,6 + lọc mép 2 px`.
 
-**2. Biến đổi phía huấn luyện trên SF: chọn lát `SAGE-SF` / `DENS-SF` và ablation nhãn biên `SF_NAIVE` (E018 & E020 — ĐỦ 2 SEED VAL, `K28`–`K30`):**
+**2. Biến đổi phía huấn luyện trên SF: chọn lát `SAGE_SF` / `DENS_SF`, nhãn biên `SF_NAIVE` & giới hạn bão hòa `DENS_NAIVE` (E018, E020, E021 — ĐỦ 2 SEED VAL & TEST-DEV, `K28`–`K32`):**
 
-| Biến thể SF (`VAL`, cùng +4.854 vòng từ `A1-1`) | s2026 `@100` mAP / APs / APl | s2027 `@100` mAP / APs / APl | **TB 2 seed `@100` (mAP / APs)** | **Δ vs `SF_T`** | **TB `@500` (mAP / APs)** |
-|---|---|---|---|---|---|
-| `SF_C` (đối chứng, không lát) | 23,88 / 16,57 / 34,86 | 23,82 / 16,72 / 38,02 | 23,85 / 16,65 | −1,97 / −1,62 | 27,08 / 19,93 |
-| `SF_T` (random, `iscrowd` 0,5) | 25,82 / 18,21 / 41,02 | 25,82 / 18,32 / 40,17 | 25,82 / 18,27 | — | 29,21 / 21,83 |
-| **`SF_NAIVE`** (random, `naive` 0,1) | 26,15 / 18,46 / 43,28 | 26,21 / 18,80 / 40,42 | **26,18 / 18,63** | **+0,36 / +0,37** | 29,50 / 22,07 |
-| **`DENS_SF`** (`density`, `iscrowd` 0,5, `ρ=0,25`) | **26,38 / 18,78 / 42,06** | **26,20 / 19,01 / 41,20** | **26,29 / 18,90** | **+0,47 / +0,63** | **29,66 / 22,41** |
-| **`SAGE_SF`** (①+③, `iscrowd` 0,5, `ρ=0,25`) | **26,26 / 18,63 / 42,63** | **26,25 / 19,11 / 42,15** | **26,26 / 18,87** | **+0,44 / +0,61** | **29,67 / 22,50** |
+| Biến thể SF (`sliced 2×2`, +4.854 vòng từ `A1-1`) | **VAL `@100` TB 2 seed** (`mAP / APs / APl`) | **VAL `@500`** (`mAP / APs`) | **Test-dev `@100` TB 2 seed** (`mAP / APs / APl`) | **Test-dev `@500`** (`mAP / APs`) |
+|---|---|---|---|---|
+| `SF_C` (đối chứng, không lát) | 23,85 / 16,65 / 36,44 | 27,08 / 19,93 | 20,07 / 12,29 / 31,36 | 21,70 / 13,83 |
+| `SF_T` (random, `iscrowd` 0,5) | 25,82 / 18,27 / 40,60 | 29,21 / 21,83 | 21,24 / 12,69 / 35,93 | 22,87 / 14,29 |
+| `SF_NAIVE` (random, `naive` 0,1) | 26,18 / 18,63 / 41,85 | 29,50 / 22,07 | 21,29 / 12,80 / 35,26 | 22,92 / 14,41 |
+| `SAGE_SF` (①+③, `iscrowd` 0,5, `ρ=0,25`) | 26,26 / 18,87 / 42,39 | **29,67 / 22,50** | 21,28 / 12,84 / 37,17 | 22,92 / 14,47 |
+| **`DENS_SF` (`density`, `iscrowd` 0,5, `ρ=0,25`) ★** | **26,29 / 18,90 / 41,63** | 29,66 / 22,41 | **21,31 / 12,80 / 37,55** | **22,94 / 14,40** |
+| `DENS_NAIVE` (`density` + `naive` 0,1, E021) | 26,23 / 18,83 / 41,00 | 29,67 / 22,41 | *(không chạy — bão hòa VAL)* | — |
 
-- **Chọn lát không đồng đều có khám phá `ρ = 0,25` (`DENS_SF` và `SAGE_SF`) thắng chọn lát ngẫu nhiên kiểu SAHI-SF (`SF_T`) trên cả 2 seed:**
+- **Chọn lát không đồng đều có khám phá `ρ = 0,25` (`DENS_SF` và `SAGE_SF`) thắng chọn lát ngẫu nhiên kiểu SAHI-SF (`SF_T`) trên cả 2 seed VAL:**
 
 ![Tách biến huấn luyện SF và suy luận](figs/sf_ablation_2seed.png)
 
-- `SAGE_SF` tăng **`+0,44 mAP / +0,61 APs`** (s2026 `+0,42 APs`, s2027 `+0,79 APs`), còn `DENS_SF` tăng **`+0,47 mAP / +0,63 APs`** (s2026 `+0,57 APs`, s2027 `+0,69 APs`), mà **không tốn thêm một bước học hay giây GPU nào** (vẫn 4.854 vòng, ~2.830 s) nhờ loại bỏ ~273 lát rỗng và tăng `+65 %` số box dương (`+86–93 %` vật tiny `< 16 px`) trong cùng 1 lát/ảnh.
-- **Tách biến mật độ (E020) cho thấy một quy luật thống nhất xuyên suốt toàn đồ án:** `SAGE_SF` (`26,26 / 18,87`) và `DENS_SF` (`26,29 / 18,90`) hoàn toàn ngang nhau trong nhiễu seed (`Δ = −0,03`) vì trong lưới 2×2 chỉ có 4 góc nên `density` và `sage` trùng nhau `87,2 %` số lát chọn. Hiện tượng này **song song hoàn toàn với vòng Copy-Paste 1× (`A1-1 ≈ A1-3 > R1`)**: động lực chính là **chọn vùng dày đặc (ý tưởng FRE-DP chuyển sang thang 1,8×) kèm khám phá `ρ=0,25`**; theo nguyên lý tinh giản (*Occam's razor*), `DENS_SF` đơn giản hơn vì không cần huấn luyện phụ `R0_fit` để tính bảng lỗi.
-- **Ablation nhãn biên `iscrowd` (E018a — bác bỏ giả thuyết ban đầu trên cả 2 seed):** `SF_NAIVE` (`min_vis=0,1`, giữ mảnh cắt biên làm box dương) vượt `SF_T` (`iscrowd` 0,5) nhất quán cả 2 seed **`+0,36 mAP / +0,37 APs`** (`+0,33` / `+0,39 mAP`). Lý do gắn chặt với E019a: bộ lọc mép trong `keep_mask_internal_edge` (`+0,46 mAP`) đã chặn box cụt khi suy luận nên giữ ~6.800 mảnh vật cắt biên lúc train không làm rò FP mà đóng vai trò tăng cường *random-crop / partial-view* có lợi.
-- Nhóm đang chạy **test-dev một lần duy nhất** cho `SF_NAIVE` & `SAGE_SF` (`K31`) và `DENS_SF` cùng thí nghiệm ghép cuối `DENS_NAIVE` (`density` + `naive 0,1`, E021, `K32`).
+- `SAGE_SF` tăng **`+0,44 mAP / +0,61 APs`** (s2026 `+0,42 APs`, s2027 `+0,79 APs`), còn `DENS_SF` tăng **`+0,47 mAP / +0,63 APs`** (s2026 `+0,57 APs`, s2027 `+0,69 APs`), mà **không tốn thêm bước học hay giây GPU nào** (vẫn 4.854 vòng, ~2.830 s) nhờ bỏ ~273 lát rỗng và tăng `+65 %` lượng box dương (`+86–93 %` vật tiny `< 16 px`). Trên 11 ảnh demo (`score ≥ 0,3`, `IoU ≥ 0,5`), `DENS_SF` cắt lát đạt `TP 1.122 / FP 1.363 / FN 770` — vừa **giảm `20,3 %` FP** so với `A1-1` cắt lát (`1.711 → 1.363`) vừa **gỡ lại `+16 TP`** (`1.106 → 1.122`, giảm FN nhóm `8–16 px` từ `359 → 347`) và giảm tiếp FP vật `≥ 32 px` (`182 → 162`) so với `SF_T`.
+- **Tách biến mật độ (E020) khẳng định quy luật thống nhất xuyên suốt toàn đồ án:** `SAGE_SF` và `DENS_SF` ngang nhau trên cả VAL (`26,26` vs `26,29`) lẫn `test-dev` (`21,28` vs `21,31`) vì trong lưới 2×2 chỉ có 4 góc nên 2 cách chọn trùng nhau `87,2 %` số ảnh — song song hoàn toàn với vòng 1× (`A1-1 ≈ A1-3 > R1`). Theo nguyên lý tinh giản (*Occam's razor*), **`DENS_SF`** được chốt vì không cần bảng lỗi phụ `R0_fit`.
+- **Ablation nhãn biên `iscrowd` (E018a) và điểm bão hòa (E021):** trên lát ngẫu nhiên, `SF_NAIVE` (`min_vis=0,1`) thắng `SF_T` trên cả 2 seed VAL (`+0,36 mAP / +0,37 APs`) vì bộ lọc mép trong `keep_mask_internal_edge` (E019a, `+0,46 mAP`) đã chặn box cụt lúc suy luận; tuy nhiên trên `test-dev`, `SF_NAIVE` bị tụt `APl` (`35,26` vs `37,55` của `DENS_SF`). Khi ghép `density` + `naive` (E021 `DENS_NAIVE`), VAL đạt `26,23 / 18,83` — bão hòa vì mật độ nhãn dương đã đạt `193,2k` box/lượt và tỷ lệ box cắt biên chỉ còn `4,2 %`.
+- **Nhận xét trung thực về độ chênh VAL vs `test-dev`:** trên `test-dev`, lợi ích ròng của `DENS_SF` trên `SF_T` thu hẹp về `mAP`/`APs` (`+0,07 / +0,11`) nhưng vẫn tăng mạnh **`+1,62 APl`** (`35,93 → 37,55`, cả 2 seed `37,39` & `37,71`). Lý do khớp D0: `VAL` đông vật (`70,7` vật/ảnh) gần phân bố lát dày đặc hơn `test-dev` (`46,6` vật/ảnh, bay cao hơn, 13 % vật `< 8 px`).
 
 ## 6. Hạn chế, nhận xét và kết luận
 
 **Hạn chế.**
 - Bộ sinh Copy-Paste không tạo ngoại hình/ánh sáng mới, nên chưa kiểm chứng được ① và ③ với bộ sinh khuếch tán như UAVGen (FLUX + ControlNet).
 - Suy luận cắt lát tốn thời gian ×1,9–2,6 so với suy luận toàn ảnh; gộp theo ngưỡng kích thước cứng không chuyển được giữa VAL và test-dev (E015).
-- Các kết luận dựa trên một họ detector (`GFL-R50-FPN`) và 2 seed (riêng `test-dev` của E018/E020 và thí nghiệm ghép cuối E021 đang hoàn tất trên `K31`/`K32`).
+- Các kết luận dựa trên một họ detector (`GFL-R50-FPN`) và 2 seed (nhiễu đo được `±0,2`).
 
-**Nhận xét và kết luận (phần TV1).**
-- **Quy luật thống nhất ở cả hai thang đo (1× và 1,8×):** trong cùng số bước học, chọn vùng/lát hướng mật độ (`A1-1` ở 1×, `DENS_SF` ở 1,8× có `ρ=0,25`) luôn vượt chọn ngẫu nhiên (`R1`, `SF_T`) — đặc biệt khi nút thắt độ phân giải đã mở ở 1,8×, chọn lát hướng mật độ nâng thêm tới **`+0,47 mAP / +0,63 APs`** trên cả 2 seed; trong khi các trọng số phức tạp hơn (① SC-FRS, ③ EADA) không tách khỏi mật độ thuần ngoài nhiễu seed (`±0,2`).
-- **Chuỗi kết quả âm giàu tính chẩn đoán:** ①/③/NWD ở 1× chạm trần `APs ≈ 13`; E015 (ngưỡng kích thước cứng hại test-dev `−0,8`); E016 (lưới 3×3 tụt `−3,1 APs`); E019 (SAHI `GreedyNMM` tụt `−3,10 mAP`, `−4,95 AP75`); và E018a (bác bỏ giả thuyết `iscrowd` biên lát khi đã có lọc mép lúc test) — mọi kết quả âm đều có cơ chế định lượng rõ ràng.
-- **Đóng góp đo được mạnh nhất (Kaggle 2×T4 miễn phí, không cần FLUX/A800):**
-  - Đã chốt đủ 2 seed VAL + test-dev (E017 + E019): **`SF_T + cắt lát 2×2` (NMS 0,6 + lọc mép 2 px)** đạt **VAL `25,82 / 18,27`** (`+4,44 / +5,75` vs `C0`; `+1,97 / +1,62` ròng vs `SF_C`) và **test-dev `21,24 / 12,69`** (`+3,75 / +4,25` vs `C0`; `+1,17 / +0,40` ròng vs `SF_C`, `APl +4,57`), giảm `19,5 %` FP.
-  - Nâng cấp đã xác nhận 2 seed VAL (E018 + E020, đang chạy test-dev 1 lần): **`DENS_SF`** (`26,29 / 18,90`, `@500` `29,66 / 22,41`) & **`SAGE_SF`** (`26,26 / 18,87`, `@500` `29,67 / 22,50`), nâng tổng mức tăng lên **`+4,91 mAP / +6,38 APs`** so với `C0` trên VAL `@100`!
+**Nhận xét và kết luận (phần TV1 — ĐÃ KHÓA THÍ NGHIỆM).**
+- **Quy luật thống nhất ở cả hai thang đo (1× và 1,8×):** trong cùng số bước học, chọn vùng/lát hướng mật độ (`A1-1` ở 1×, `DENS_SF` ở 1,8× có `ρ=0,25`) luôn vượt chọn ngẫu nhiên (`R1`, `SF_T`), còn các trọng số phức tạp hơn (① SC-FRS, ③ EADA) nằm trong nhiễu seed so với mật độ thuần.
+- **Chuỗi kết quả âm giàu tính chẩn đoán:** ①/③/NWD ở 1× chạm trần `APs ≈ 13`; E015 (ngưỡng kích thước cứng hại test-dev `−0,8`); E016 (lưới 3×3 tụt `−3,1 APs`); E019 (SAHI `GreedyNMM` tụt `−3,10 mAP`, `−4,95 AP75`); E018a (bác giả thuyết `iscrowd` biên lát khi có lọc mép lúc test); và E021 (`DENS_NAIVE` bão hòa ở `~193k` box/lượt) — mọi kết quả âm đều có cơ chế định lượng rõ ràng.
+- **Cấu hình chốt cuối cùng của TV1 (Kaggle 2×T4 miễn phí, không cần FLUX/A800):** **`DENS_SF + cắt lát 2×2` (NMS 0,6 + lọc mép trong 2 px)** — TB 2 seed đạt:
+  - **VAL `@100`:** **`26,29 mAP / 18,90 APs`** (`+4,91 / +6,38` vs `C0`; `+2,44 / +2,25` ròng vs `SF_C`; `+0,47 / +0,63` vs `SF_T`); **`@500`:** **`29,66 mAP / 50,65 AP50 / 22,41 APs`**.
+  - **Test-dev `@100`:** **`21,31 mAP / 12,80 APs / 37,55 APl`** (`+3,82 / +4,36` vs `C0`; `+1,24 / +0,51` ròng vs `SF_C`, `APl +6,19`); **`@500`:** **`22,94 mAP / 40,67 AP50 / 14,40 APs`**.
 
 ## 7. Tái lập
 
