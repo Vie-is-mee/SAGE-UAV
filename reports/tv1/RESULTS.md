@@ -81,21 +81,27 @@ Cùng xuất phát từ checkpoint `A1-1` (`k09` seed 2026 / `k13` seed 2027), f
 - Lọc mép trong (`keep_mask_internal_edge`, biến đổi riêng của nhóm) đóng góp rõ ràng **`+0,46 mAP / +0,30 APs`** nhất quán cả 2 seed.
 - `GreedyNMM` (union box) làm phình hộp khi vật xếp sát nhau nên tụt mạnh `AP75` (`−4,95`); `WBF` không đạt ngưỡng `+0,3` ⇒ giữ mặc định `NMS 0,6 + lọc mép 2 px`.
 
-## Biến đổi trên SF: `SAGE-SF` (①+③ chọn lát) & nhãn biên `SF_NAIVE` (E018 seed 2026 VAL; đang lặp seed 2027 & tách biến `DENS_SF` E020)
+## Biến đổi trên SF: nhãn biên `SF_NAIVE` (E018a), chọn lát `SAGE_SF` (E018b) & đối chứng mật độ `DENS_SF` (E020) — ĐỦ 2 SEED VAL
 
-| Mô hình (seed 2026, VAL) | Lát / Dương | full@100 mAP / APs / APl | sliced@100 mAP / AP50 / AP75 / APs / APm / APl | sliced@500 mAP / AP50 / APs |
-|---|---|---|---|---|
-| `SF_T` (random, `iscrowd` 0,5) | 6.198 / 116.917 | 23,08 / 13,97 / 41,89 | 25,82 / 42,18 / 27,19 / 18,21 / 35,64 / 41,02 | 29,24 / 50,06 / 21,86 |
-| `SF_NAIVE` (random, `naive` 0,1) | 6.252 / 123.718 | 23,32 / 14,10 / 44,24 | 26,15 / 42,62 / 27,37 / 18,46 / 35,69 / 43,28 | 29,56 / 50,55 / 21,97 |
-| **`SAGE_SF` (①+③, `iscrowd` 0,5, `ρ=0,25`)** | **6.471 / 190.060** | **23,42 / 14,08 / 44,78** | **26,26 / 42,73 / 27,66 / 18,63 / 35,92 / 42,63** | **29,69 / 50,60 / 22,32** |
+Cùng xuất phát `A1-1` (`k09` s2026 / `k13` s2027), +4.854 vòng, chấm `sliced 2×2` (NMS 0,6 + lọc mép 2 px):
 
-- `SAGE_SF` đạt tiêu chí đăng ký trước ở seed 2026 (`+0,44 mAP / +0,42 APs` so với `SF_T`) ⇒ đang chạy lặp seed 2027 (`K29`) cùng đối chứng mật độ thuần `DENS_SF` 2 seed (`K30`, E020) trước khi chốt test-dev một lần.
-- Giả thuyết ban đầu về nhãn biên `iscrowd` (`SF_T > SF_NAIVE`) bị bác trên seed 2026 (`SF_NAIVE` nhỉnh hơn `+0,33 mAP / +2,26 APl`), đang kiểm chứng lặp lại trên seed 2027 (`K29`).
+| Mô hình (`VAL`) | Seed 2026 `@100` mAP / AP50 / AP75 / APs / APm / APl | Seed 2027 `@100` mAP / AP50 / AP75 / APs / APm / APl | **TB 2 seed `@100` (mAP / APs)** | **Δ vs `SF_T`** | **TB 2 seed `@500` (mAP / AP50 / APs)** |
+|---|---|---|---|---|---|
+| `SF_C` (đối chứng, không lát) | 23,88 / 39,37 / 25,08 / 16,57 / 33,44 / 34,86 | 23,82 / 39,38 / 24,70 / 16,72 / 32,98 / 38,02 | 23,85 / 16,65 | −1,97 / −1,62 | 27,08 / 47,00 / 19,93 |
+| `SF_T` (random, `iscrowd` 0,5) | 25,82 / 42,18 / 27,19 / 18,21 / 35,64 / 41,02 | 25,82 / 42,21 / 27,15 / 18,32 / 35,47 / 40,17 | 25,82 / 18,27 | — | 29,21 / 50,01 / 21,83 |
+| **`SF_NAIVE`** (random, `naive` 0,1) | 26,15 / 42,62 / 27,37 / 18,46 / 35,69 / 43,28 | 26,21 / 42,75 / 27,50 / 18,80 / 35,57 / 40,42 | **26,18 / 18,63** | **+0,36 / +0,37** | 29,50 / 50,42 / 22,07 |
+| **`DENS_SF`** (`density`, `iscrowd` 0,5, `ρ=0,25`) | **26,38 / 42,83 / 27,89 / 18,78 / 36,00 / 42,06** | **26,20 / 42,84 / 27,60 / 19,01 / 35,50 / 41,20** | **26,29 / 18,90** | **+0,47 / +0,63** | **29,66 / 50,65 / 22,41** |
+| **`SAGE_SF`** (①+③, `iscrowd` 0,5, `ρ=0,25`) | **26,26 / 42,73 / 27,66 / 18,63 / 35,92 / 42,63** | **26,25 / 42,71 / 27,73 / 19,11 / 35,55 / 42,15** | **26,26 / 18,87** | **+0,44 / +0,61** | **29,67 / 50,58 / 22,50** |
+
+- **Chọn lát hướng mật độ (`DENS_SF` & `SAGE_SF`) thắng chọn lát ngẫu nhiên (`SF_T`) trên cả 2 seed (`+0,44…+0,47 mAP`, `+0,61…+0,63 APs`),** đạt tiêu chí đăng ký trước (`APs ≥ +0,40`).
+- **Tách biến E020:** `SAGE_SF` (`26,26 / 18,87`) và `DENS_SF` (`26,29 / 18,90`) hoàn toàn ngang nhau trong nhiễu seed (`Δ = −0,03`) do 87,2 % lát chọn trùng nhau trong lưới 2×2 — khẳng định cùng một quy luật như vòng Copy-Paste 1× (`A1-1 ≈ A1-3 > R1`), nên chọn `DENS_SF` tinh giản hơn (không cần bảng lỗi phụ `R0_fit`).
+- **Ablation nhãn biên E018a:** `SF_NAIVE` (`naive, min_vis=0,1`) vượt `SF_T` (`iscrowd, min_vis=0,5`) nhất quán cả 2 seed (`+0,36 mAP / +0,37 APs`), bác bỏ giả thuyết ban đầu về `iscrowd` biên lát (do `keep_mask_internal_edge` E019 đã chặn box cụt lúc suy luận).
+- Đang chạy `test-dev` một lần duy nhất cho đủ 2 seed `SF_NAIVE` / `SAGE_SF` (`K31`) và `DENS_SF` + thử nghiệm kết hợp cuối `DENS_NAIVE` (`K32`, E021).
 
 ## Kết luận
 
-- **Cấu hình chốt đủ 2 seed + test-dev của TV1 (E017 + E019):** **`SF_T + cắt lát 2×2` (NMS 0,6 + lọc mép trong 2 px)** — TB 2 seed đạt **VAL `25,82 mAP / 18,27 APs`** (`@500`: `29,21 / 21,83`) và **test-dev `21,24 mAP / 12,69 APs`** (`@500`: `22,87 / 14,29`), vượt baseline `C0` tới **`+4,44 / +5,75`** (VAL) và **`+3,75 / +4,25`** (test-dev), và vượt đối chứng cùng số bước `SF_C` ròng **`+1,97 / +1,62`** (VAL) và **`+1,17 / +0,40`** (test-dev, `APl +4,57`).
-- **Ứng viên nâng cấp đang hoàn tất 2 seed (E018 + E020):** **`SAGE_SF`** đã đạt **`26,26 mAP / 18,63 APs`** (`@500`: `29,69 / 22,32`) trên VAL seed 2026 (`+0,44 / +0,42` so với `SF_T`), đang chờ seed 2027 (`K29`) và nhánh tách biến mật độ `DENS_SF` (`K30`).
-- Cắt lát không fine-tune (E014) tăng `APs` `+2,3` (VAL) / `+3,0` (test-dev) nhưng làm tụt `APl` 2–4 điểm; fine-tune trên lát (`SF_T`) giữ được cả `APm` và `APl` đồng thời giảm `19,5 %` FP (đo trên 11 ảnh demo).
-- Phía train chọn vùng Copy-Paste 1× (750 mosaic) cộng dồn với cắt lát nhưng nhỏ (`+0,3 mAP / +0,5 APs` so với `C0`); các cách chọn vùng khác nhau ở thang 1× nằm trong nhiễu seed.
+- **Cấu hình đã xác nhận đủ 2 seed VAL + test-dev (E017 + E019):** **`SF_T + cắt lát 2×2` (NMS 0,6 + lọc mép 2 px)** — VAL **`25,82 / 18,27`** (`@500`: `29,21 / 21,83`), test-dev **`21,24 / 12,69`** (`@500`: `22,87 / 14,29`), vượt baseline `C0` tới **`+4,44 / +5,75`** (VAL) và **`+3,75 / +4,25`** (test-dev).
+- **Nâng cấp đã xác nhận đủ 2 seed VAL (E018 + E020, đang chạy test-dev 1 lần `K31`/`K32`):** **`DENS_SF`** (`26,29 / 18,90`, `@500` `29,66 / 22,41`) và **`SAGE_SF`** (`26,26 / 18,87`, `@500` `29,67 / 22,50`) đẩy thêm **`+0,47 mAP / +0,63 APs`** so với SAHI-SF ngẫu nhiên (`SF_T`) cùng 4.854 vòng, tổng cộng **`+4,91 mAP / +6,38 APs`** so với `C0` trên VAL `@100`!
+- Cắt lát không fine-tune (E014) tăng `APs` `+2,3` (VAL) / `+3,0` (test-dev) nhưng tụt `APl` 2–4 điểm; fine-tune trên lát gỡ đánh đổi `APm`/`APl` và giảm `19,5 %` FP (11 ảnh demo).
+- Phía train chọn vùng Copy-Paste 1× (750 mosaic) cộng dồn với cắt lát nhưng nhỏ (`+0,3 mAP / +0,5 APs` so với `C0`); các cách chọn vùng phức tạp hơn ở thang 1× cũng nằm trong nhiễu seed so với mật độ (`A1-1`).
 - Tái lập: `python -m kaggle.runner --stages env,infer --models NAME=glob --infer-splits val,testdev --infer-modes full,sliced`.
