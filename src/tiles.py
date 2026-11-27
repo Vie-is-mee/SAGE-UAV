@@ -1,11 +1,13 @@
 """Training tiles for slicing-aided fine-tuning (SAHI-style "SF" & SAGE-SF), matched to 2x2/20% test slices.
 
 Modes:
-  select='random' (E017 SF_T): choose `per_image` random 2x2/20% windows per TRAIN image.
-  select='sage'   (E018 SAGE-SF): choose the highest-scoring window using ① SC-FRS (continuous tininess
-                  T(a) = min(1, 16/sqrt(a)), effective-number rarity R(c), cut-box penalty) weighted by
-                  ③ EADA out-of-sample TRAIN-MONITOR error rates e(c, b), while keeping a fraction `rho`
-                  (default 0.25) of images on random valid windows to preserve background diversity.
+  select='random'  (E017 SF_T): choose `per_image` random 2x2/20% windows per TRAIN image.
+  select='density' (E020 DENS_SF): choose the window with the most positive objects (FRE-DP density control),
+                   keeping a fraction `rho` (default 0.25) on random valid windows.
+  select='sage'    (E018 SAGE-SF): choose the highest-scoring window using ① SC-FRS (continuous tininess
+                   T(a) = min(1, 16/sqrt(a)), effective-number rarity R(c), cut-box penalty) weighted by
+                   ③ EADA out-of-sample TRAIN-MONITOR error rates e(c, b), while keeping a fraction `rho`
+                   (default 0.25) of images on random valid windows to preserve background diversity.
 
 Boundary label policies (`cut_policy`):
   'iscrowd' (ours, default): visible fraction >= `min_vis` (0.5) -> clipped positive box;
@@ -95,7 +97,7 @@ def _crop(job):
 
 def build(ann_paths, img_dir, out_dir, grid=2, overlap=0.2, per_image=1, min_vis=0.5, seed=2026, workers=4,
           select='random', cut_policy='iscrowd', errors_path='', rho=0.25):
-    if select not in ('random', 'sage'):
+    if select not in ('random', 'density', 'sage'):
         raise ValueError(f'unknown select={select}')
     if cut_policy not in ('iscrowd', 'naive'):
         raise ValueError(f'unknown cut_policy={cut_policy}')
@@ -140,8 +142,12 @@ def build(ann_paths, img_dir, out_dir, grid=2, overlap=0.2, per_image=1, min_vis
             else:
                 scored = []
                 for k, win in enumerate(wins):
-                    sc, labs = _sage_window_score(anns, win, e_sm, e_bar, rarity, min_vis=min_vis,
-                                                  cut_policy=cut_policy)
+                    if select == 'sage':
+                        sc, labs = _sage_window_score(anns, win, e_sm, e_bar, rarity, min_vis=min_vis,
+                                                      cut_policy=cut_policy)
+                    else:  # select == 'density'
+                        labs = tile_labels(anns, win, min_vis=min_vis, cut_policy=cut_policy)
+                        sc = float(sum(1 for _, _, cr in labs if cr == 0))
                     if any(cr == 0 for _, _, cr in labs):
                         scored.append((sc, k, win, labs))
                 if not scored:
@@ -192,7 +198,7 @@ def main():
     ap.add_argument('--per-image', type=int, default=1)
     ap.add_argument('--min-vis', type=float, default=0.5)
     ap.add_argument('--seed', type=int, default=2026)
-    ap.add_argument('--select', choices=['random', 'sage'], default='random')
+    ap.add_argument('--select', choices=['random', 'density', 'sage'], default='random')
     ap.add_argument('--cut-policy', choices=['iscrowd', 'naive'], default='iscrowd')
     ap.add_argument('--errors', default='')
     ap.add_argument('--rho', type=float, default=0.25)

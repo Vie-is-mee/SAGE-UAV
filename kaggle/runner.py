@@ -448,7 +448,7 @@ def main():
     ap.add_argument('--tiles-per-image', type=int, default=1)
     ap.add_argument('--tiles-min-vis', type=float, default=0.5)
     ap.add_argument('--tiles-name', default='TILES')
-    ap.add_argument('--tiles-select', choices=['random', 'sage'], default='random')
+    ap.add_argument('--tiles-select', choices=['random', 'density', 'sage'], default='random')
     ap.add_argument('--tiles-cut-policy', choices=['iscrowd', 'naive'], default='iscrowd')
     ap.add_argument('--tiles-rho', type=float, default=0.25)
     args = ap.parse_args()

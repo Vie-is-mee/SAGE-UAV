@@ -119,6 +119,23 @@ def test_tile_labels_naive_policy_and_sage_selection(tmp_path):
     d = json.loads((tmp_path / 'sage_out' / 'instances.json').read_text())
     assert st['tiles'] == 1 and st['sage_guided'] == 1 and d['images'][0]['window'][0] > 0
 
+    # Density selection should pick the window with the most positives (3 easy cars top-left vs 2 hard tiny BR)
+    gt2 = dict(images=[dict(id=1, file_name='img.jpg', width=200, height=100)],
+               annotations=[dict(id=1, image_id=1, bbox=[5, 5, 20, 20], category_id=4, iscrowd=0),
+                            dict(id=2, image_id=1, bbox=[30, 5, 20, 20], category_id=4, iscrowd=0),
+                            dict(id=3, image_id=1, bbox=[55, 5, 20, 20], category_id=4, iscrowd=0),
+                            dict(id=4, image_id=1, bbox=[150, 70, 6, 6], category_id=3, iscrowd=0),
+                            dict(id=5, image_id=1, bbox=[160, 75, 6, 6], category_id=3, iscrowd=0)],
+               categories=[dict(id=i, name=f'c{i}') for i in range(1, 11)])
+    (tmp_path / 'ann2.json').write_text(json.dumps(gt2))
+    st_d = build([tmp_path / 'ann2.json'], tmp_path, tmp_path / 'dens_out', workers=1, select='density', rho=0.0)
+    dd = json.loads((tmp_path / 'dens_out' / 'instances.json').read_text())
+    st_s = build([tmp_path / 'ann2.json'], tmp_path, tmp_path / 'sage2_out', workers=1,
+                 select='sage', errors_path=str(tmp_path / 'err.json'), rho=0.0)
+    ds = json.loads((tmp_path / 'sage2_out' / 'instances.json').read_text())
+    assert st_d['tiles'] == 1 and dd['images'][0]['window'][0] == 0
+    assert st_s['tiles'] == 1 and ds['images'][0]['window'][0] > 0
+
 
 def test_edge_filter_disable_and_nmm_wbf_merge():
     import numpy as np
