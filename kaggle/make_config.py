@@ -99,8 +99,11 @@ if a.tv2_schedule:
         raise ValueError('TV2 requires --max-iters>0 and exactly two datasets: TRAIN-FIT, SYNTHETIC')
     # Global batch in schedule must be batch-per-GPU multiplied by world size.
     # Disable aspect-ratio batch sampler: it can reorder the exact precomputed batch.
+    tv2_imports = ['src.sage_uav.tv2_mmengine']
+    if a.assigner_iou == 'nwd':
+        tv2_imports.insert(0, 'src.nwd_overlaps')
     lines += [
-        "custom_imports = dict(imports=['src.sage_uav.tv2_mmengine'], allow_failed_imports=False)",
+        f"custom_imports = dict(imports={tv2_imports!r}, allow_failed_imports=False)",
         "train_dataloader.update(sampler=dict(_delete_=True, type='TV2ScheduleSampler', "
         + f"schedule_path={a.tv2_schedule!r}, local_batch_size={a.batch}), batch_sampler=None)",
     ]
