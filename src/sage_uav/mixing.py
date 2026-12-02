@@ -16,7 +16,7 @@ def quality_score(item):
     return round(sum(item[k]*w for k,w in WEIGHTS.items()),6)
 
 def _check_sources(items,allow_demo=False):
-    permitted={"train","train_monitor"}
+    permitted={"train","train_fit","train_monitor"}
     if allow_demo:permitted.add("demo_train")
     seen=set()
     for s in items:
