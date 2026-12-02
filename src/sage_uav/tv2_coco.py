@@ -150,12 +150,29 @@ def main():
     ap.add_argument('--min-conf',type=float,default=.7)
     ap.add_argument('--mode',choices=('lr_proxy','scale_only','stability_only','full'),default='full')
     ap.add_argument('--allow-pseudo',action='store_true')
+    ap.add_argument('--limit-images',type=int,default=0,help='First N images for a small audited subset; 0 = all')
     args=ap.parse_args()
     def load(path):return json.loads(Path(path).read_text(encoding='utf-8'))
-    out=prepare_b1(load(args.fit_coco),load(args.synthetic_coco),load(args.manifest),
-                   load(args.predictions),load(args.predictions_flip),
-                   reference=load(args.human_coco) if args.human_coco else None,
-                   min_conf=args.min_conf,mode=args.mode,allow_pseudo=args.allow_pseudo)
+    synthetic=load(args.synthetic_coco)
+    provenance=load(args.manifest)
+    original=load(args.predictions)
+    flipped=load(args.predictions_flip)
+    reference=load(args.human_coco) if args.human_coco else None
+    if args.limit_images < 0:
+        raise ValueError('limit-images cannot be negative')
+    if args.limit_images:
+        ids={im['id'] for im in synthetic['images'][:args.limit_images]}
+        synthetic=dict(synthetic,images=synthetic['images'][:args.limit_images],
+                       annotations=[a for a in synthetic['annotations'] if a['image_id'] in ids])
+        provenance=provenance[:args.limit_images]
+        original=[p for p in original if p['image_id'] in ids]
+        flipped=[p for p in flipped if p['image_id'] in ids]
+        if reference is not None:
+            reference=dict(reference,images=[i for i in reference['images'] if i['id'] in ids],
+                           annotations=[a for a in reference['annotations'] if a['image_id'] in ids])
+    out=prepare_b1(load(args.fit_coco),synthetic,provenance,original,flipped,
+                   reference=reference,min_conf=args.min_conf,mode=args.mode,
+                   allow_pseudo=args.allow_pseudo)
     dest=Path(args.out)
     dest.mkdir(parents=True,exist_ok=True)
     for field in ('audit','manifest','excluded','metrics'):
