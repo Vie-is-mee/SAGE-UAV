@@ -47,3 +47,24 @@ def test_b2_rejects_epoch_training_config(tmp_path):
 
 def test_kaggle_runner_compiles():
     ast.parse(Path('kaggle/runner.py').read_text(encoding='utf-8'))
+
+
+def test_b2_combined_with_nwd_imports_both_modules(tmp_path):
+    fake=tmp_path/'mmdet'
+    base=fake/'.mim/configs/gfl'
+    base.mkdir(parents=True)
+    (fake/'__init__.py').write_text("")
+    (base/'gfl_r50_fpn_1x_coco.py').write_text("model = dict()\n")
+    cfg=tmp_path/'combo.py'
+    env=dict(os.environ,PYTHONPATH=str(tmp_path)+os.pathsep+os.environ.get('PYTHONPATH',''))
+    args=[sys.executable,'kaggle/make_config.py',
+          '--out',str(cfg),'--train-ann','fit.json,syn.json',
+          '--train-img','fit_images,syn_images','--val-ann','val.json',
+          '--val-img','val_images','--max-iters','6','--batch','2','--gpus','2',
+          '--tv2-schedule','schedule.json','--assigner-iou','nwd']
+    res=subprocess.run(args,env=env,text=True,capture_output=True)
+    assert res.returncode==0, res.stderr
+    content=cfg.read_text()
+    assert "src.nwd_overlaps" in content and "src.sage_uav.tv2_mmengine" in content
+    assert content.rfind("custom_imports = ") > content.find("NWDOverlaps2D")
+    ast.parse(content)
