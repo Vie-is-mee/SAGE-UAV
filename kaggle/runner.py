@@ -175,7 +175,8 @@ def stage_train(args):
         train_anns.append(str(f))
         train_imgs.append(imgs['train'])
     for name in filter(None, args.synthetic.split(',')):  # synthetic sets from a gen kernel
-        f = find_input_file(f'syn/{name}/instances.json')
+        local_syn = WORK / 'syn' / name / 'instances.json'
+        f = local_syn if local_syn.is_file() else find_input_file(f'syn/{name}/instances.json')
         train_anns.append(str(f))
         train_imgs.append(str(f.parent / 'images'))
     if args.tv2_schedule:
