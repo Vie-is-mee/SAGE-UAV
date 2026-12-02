@@ -73,21 +73,33 @@ python -m sage_uav.tv2_cli mix \
 
 Khi các phương pháp có **cùng tỷ lệ ảnh sinh**, `fixed`, `quality_only`, `curriculum_only`, `full` có cùng **tổng lượt ảnh sinh và số bước cập nhật**, nhưng chính sách chọn ảnh/đường cong theo thời gian khác nhau. Nếu danh sách đã lọc rỗng, quy trình phải báo lỗi thay vì tự động bù ảnh khác.
 
-Để GFL dùng lịch thật, cung cấp đúng một tập ảnh thật `train_fit`, một tập ảnh sinh đã chọn (COCO) và đường dẫn `schedule.json`:
+Để GFL dùng lịch thật, **đóng gói chính xác những ảnh được B1 chấp nhận** thành bộ dữ liệu `syn/B2`:
+
+```bash
+# Chỉ chạy được nếu B1 trước đó có cờ --allow-pseudo và có ảnh đạt điều kiện.
+python scripts/tv2_prepare_training_set.py \
+  --b1-dir /kaggle/working/tv2/B1 \
+  --source-images /kaggle/working/syn/R1/images \
+  --out /kaggle/working/syn/B2
+```
+
+Công cụ kiểm tra `image_id` của tập ảnh chấp nhận phải khớp danh sách đủ điều kiện và tạo liên kết thư mục ảnh thay vì sao chép. Ảnh không tồn tại hoặc các mục còn cần rà soát sẽ làm chương trình báo lỗi. Nếu đã chạy một lần, phải chọn thư mục đầu ra mới thay vì ghi đè.
+
+Sau đó cung cấp đúng một tập ảnh thật `train_fit`, một tập ảnh sinh đã chọn (COCO) và đường dẫn `schedule.json`:
 
 ```bash
 python -m kaggle.runner --stages train --run-name TV2_B2_full \
   --train-split train_fit --synthetic B2 \
   --max-iters 9708 --batch 4 --gpus 2 --workers 2 \
   --tv2-schedule /kaggle/working/tv2/B2/full/schedule.json \
-  --seed 2026 --load-from auto
+  --seed 2026 --load-from ''
 ```
 
 **Điều kiện cần trước khi chạy lệnh trên:**
 
 - Môi trường GFL/MMDetection và dữ liệu TRAIN-FIT, VAL đã chuẩn bị theo `kaggle/runner.py`.
 - Bộ ảnh sinh B2 tại `/kaggle/working/syn/B2/instances.json`, `images/`; `instances.json` phải đúng ảnh và ID trong lịch.
-- `--load-from auto` chỉ dùng khi đã đặt đúng trọng số khởi tạo mong muốn và định dạng phù hợp vào Kaggle Input. Để so sánh công bằng, dùng cùng khởi tạo và lịch học như R0/R1, tránh khởi tạo từ mô hình đã học trên chính VAL/TEST.
+- `--load-from ''` là ví dụ giữ khởi tạo từ cấu hình nền. Nếu đối chứng R0/R1 sử dụng trọng số bắt đầu cụ thể, phải thay bằng **chính xác cùng checkpoint khởi tạo**, không tự lấy trọng số mô hình đã học và làm sai điều kiện so sánh.
 - `batch_size` của lịch = **số ảnh mỗi GPU × số GPU**; số bước của lịch phải bằng `--max-iters`.
 - Bộ lấy mẫu `TV2ScheduleSampler` tính chỉ số từ **dataset thực sau khi MMDetection lọc ảnh**, không suy từ thứ tự COCO thô; nếu ảnh bị lọc/mất, chương trình dừng để kiểm tra.
 - Khi có `--tv2-schedule`, Kaggle dùng vòng lặp theo số bước cập nhật (IterBasedTrainLoop) và tắt cơ chế ghép nhóm ảnh theo tỷ lệ khung vì có thể đổi thứ tự lịch.
