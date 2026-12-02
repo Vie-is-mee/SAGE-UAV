@@ -328,3 +328,59 @@ wire data sampler, run B1/B2 ablation then report negatives honestly.
 - Next decision gate: install/execute code from PR, run tests,
   connect R0/R1 weights and actual VisDrone data, obtain human-verified
   label references before claiming B1/B2 improved detection.
+
+======================================================================
+[2026-12-02 08:29 +07] [TEAM_REAL/DECISION] GitHub audit and TV2 continuation
+======================================================================
+[TEAM_REAL] GitHub repo trietnguyeminh/SAGE-UAV main now contains
+both merged PR #1 (TV2, 2026-11-24) and PR #2 (TV1, 2026-11-25).
+Old statements that the repo is empty/no GFL are HISTORICAL.
+[REFERENCE] TV1 reports VisDrone VAL full@100 C0 mAP=21.38 APs=12.52;
+A1-1 density mAP=21.79 APs=13.10; A1-1 sliced@100
+mAP=22.51 APs=15.40. Source: reports/tv1/RESULTS.md.
+These are TV1-reported measurements, not independently
+recomputed from full checkpoint/GPU logs in this session.
+Do NOT reuse as B1/B2 gains.
+
+[ISSUE] GitHub Actions run 45571602518 (2026-11-25)
+failed during test collection: ModuleNotFoundError PIL / numpy
+after TV1 code merged. Earlier TV2 branch CI runs PASSED.
+Proposed patch in pyproject optional [test] installs
+pytest, numpy, Pillow, pycocotools; verify new PR CI.
+
+[DECISION] Create feat/tv2-coco-sampler-20261202 from latest main,
+without pushing directly to main. New TV2 scope:
+- src/sage_uav/tv2_coco.py: reads actual TV1 Mosaic COCO,
+  source manifest and detector predictions original/flipped;
+  checks source file names belong to TRAIN-FIT, emits
+  label_decisions.csv + audited B2 quality manifest.
+  Any REVIEW => entire synthetic image withheld;
+  iscrowd ignored regions preserved when making optional pseudo COCO.
+  No automatic training COCO export unless --allow-pseudo explicit.
+- scripts/tv2_predict_flip.py: original and horizontally flipped
+  GFL detection outputs in COCO format (requires GPU checkpoint);
+  NOT executed on actual GFL/VisDrone yet.
+- src/sage_uav/tv2_sampler_core.py: maps generated B2 schedule
+  to actual COCO filtered ConcatDataset sample indices;
+  explicit DDP rank+global batch contract; fails on missing IDs.
+- src/sage_uav/tv2_mmengine.py: registers TV2ScheduleSampler for
+  MMEngine; imported only by the GPU config.
+- kaggle/make_config.py and kaggle/runner.py: optional
+  --tv2-schedule route for iteration-based training.
+- docs/TV2_INTEGRATION_20261202.md contains commands/gates.
+- tests/test_tv2_coco_bridge.py, tests/test_tv2_config.py.
+- src/sage_uav/mixing.py allows source_split=train_fit.
+
+[TOY] CPU tests in local TV2 source package:
+23 legacy + 8 new bridge/sampler tests = 31 passed.
+Note this local package was modified to mirror GitHub API naming
+for this run. The official PR CI MUST be checked independently.
+[PLAN] Important remaining work: obtain the real Kaggle
+GFL config+checkpoint and TV1 synthetic mosaics, run
+original/flip teacher predictions, manually verify
+100 synthetic images, compare B1 methods, run B2 four
+GFL schedules under same 9708-iteration budget.
+APs/mAP for B1/B2 = NOT MEASURED.
+[SLIDE] TV2 adds a real-data data contract and an exact
+batch sampler, but these engineering artifacts must still
+be verified by training before claiming scientific improvement.
