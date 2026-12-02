@@ -384,3 +384,41 @@ APs/mAP for B1/B2 = NOT MEASURED.
 [SLIDE] TV2 adds a real-data data contract and an exact
 batch sampler, but these engineering artifacts must still
 be verified by training before claiming scientific improvement.
+
+
+======================================================================
+[2026-12-02 08:40 +07] [TEAM_REAL] TV2 PR #3 CI GATE PASSED
+======================================================================
+[REFERENCE] GitHub PR #3: https://github.com/trietnguyeminh/SAGE-UAV/pull/3
+Branch: feat/tv2-coco-sampler-20261202, based on main.
+CI run on CODE COMMIT e0cc841f2637b6310e7030a6f4b7c38d06b83a6f:
+https://github.com/trietnguyeminh/SAGE-UAV/actions/runs/46789295121
+Workflow "TV2 CPU unit tests": SUCCESS.
+Python test suite: 57 passed, 1 skipped (twice: unit tests and
+B1/B2 shell demo step); no failed test.
+This resolves previously observed missing Pillow/numpy on PR #2.
+The skipped case uses an optional runtime dependency; it did NOT
+produce an actual Kaggle GFL result.
+
+[TEAM_REAL] Newly committed scripts/tv2_prepare_training_set.py
+packages B1-approved image IDs + pseudo_coco with source image
+symlink into Kaggle syn/B2 folder, refuses missing images and
+unreviewed manifest mismatches. It requires explicit --allow-pseudo
+and does not by itself verify synthetic labels are correct.
+Regression tests in tests/test_tv2_prepare.py are covered by CI.
+The pipeline additionally handles TV1 NWD + B2 sampler together;
+tested GFL config generation in tests/test_tv2_config.py.
+
+[DECISION] Keep PR #3 as DRAFT (no merge to main from this run).
+No VisDrone B1/B2 mAP/APs or new real detector training happened.
+GFL train+validation evidence in reports/tv1/RESULTS.md belongs
+to TV1, not TV2. Full TV2 GPU adapter is CPU-contract-tested
+and must still be smoke-tested with actual MMDetection.
+NEXT: locate stable C0/R0 checkpoint and fit-split metadata;
+generate B1 original/flipped detections on TRAIN-FIT-derived
+synthetics, manually audit >=100 synthetic images, run fixed vs
+quality-only vs curriculum-only vs full GFL with matched budgets
+and report VAL APs/mAP and both successes/failures.
+[SLIDE] Engineering milestone: end-to-end data contract and
+sampler integration pass CI (57 passed, 1 skipped); model
+accuracy benefit is not yet established. Cite CI run + PR.
