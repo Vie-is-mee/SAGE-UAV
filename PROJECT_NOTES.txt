@@ -422,3 +422,38 @@ and report VAL APs/mAP and both successes/failures.
 [SLIDE] Engineering milestone: end-to-end data contract and
 sampler integration pass CI (57 passed, 1 skipped); model
 accuracy benefit is not yet established. Cite CI run + PR.
+
+
+======================================================================
+[2026-12-03] [TEAM_REAL] Export TV2 Kaggle/Jupyter notebook package
+======================================================================
+Exported 5 ipynb files + README_START_HERE.md + local notes as
+SAGE-UAV-TV2-Kaggle-Notebooks.zip (delivered in ChatGPT, not committed
+as notebook binaries/text to this GitHub branch).
+Pinned experiment code to commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3.
+00_TV2_Prepare_VisDrone.ipynb
+01_TV2_B1_Label_Refinement.ipynb
+02_TV2_B1_GFL_Ablation.ipynb
+03_TV2_B2_Curriculum_GFL.ipynb
+04_TV2_Results_and_Slides.ipynb
+
+[DECISION] 02 compares original vs 4 label-refinement modes on
+the common accepted image IDs and identical fixed schedule.
+03 keeps B1 label policy fixed across B2 schedule ablations;
+optional original-pool policy is a separately declared experiment.
+Smoke 60 steps; full proposal 9708 steps, 2 GPUs x 4 images, seed 2026,
+30 percent synthetic slots, quality threshold .65. These settings
+are not validated optima. Verify actual TV1 initialization before
+comparing to TV1 C0/R1. Default RUN_TRAIN=False protects GPU budget.
+Source checkout uses Kaggle Secret (no credential in notebook).
+[TEAM_REAL] All 5 notebook structures and Python ASTs validated.
+Report notebook tested on temporary empty and mock input; missing
+results remain blank. Mock data not shipped as experiment results.
+Prior repository CI: 57 passed, 1 skipped at run 46789295121.
+[ISSUE] Notebooks 00-03 not executed on actual Kaggle GPU/VisDrone.
+Real checkpoint, input artifact paths and human review still required.
+Mosaic manifest tracks tile sources, not every pasted donor, so
+verify TRAIN-FIT donor bank provenance before training.
+No new TV2 APs/mAP. Do not claim measured improvements.
+[SLIDE] Notebooks separate label accuracy (B1), detector effects of
+label changes (B1 downstream), and schedule effects (B2).
