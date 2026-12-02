@@ -178,6 +178,16 @@ def stage_train(args):
         f = find_input_file(f'syn/{name}/instances.json')
         train_anns.append(str(f))
         train_imgs.append(str(f.parent / 'images'))
+    if args.tv2_schedule:
+        if args.max_iters <= 0 or args.train_split != 'train_fit' or len(train_anns) != 2:
+            raise ValueError('B2 schedule requires --train-split train_fit, exactly one synthetic set, --max-iters > 0')
+        schedule_path = Path(args.tv2_schedule)
+        if not schedule_path.is_file():
+            raise FileNotFoundError(f'B2 schedule unavailable: {schedule_path}')
+        plan = json.loads(schedule_path.read_text())
+        if plan['total_optimizer_steps'] != args.max_iters or plan['batch_size'] != args.batch * args.gpus:
+            raise ValueError('B2 schedule step count/global batch mismatch with GFL run')
+        LOG['stages'].setdefault(f'train:{args.run_name}', {})['tv2_schedule'] = str(schedule_path)
     val_ann = ann / 'instances_val.json'
     if args.subset_val:
         val_ann = subset_coco(val_ann, run_dir / 'val_subset.json', args.subset_val)
@@ -191,7 +201,8 @@ def stage_train(args):
        f'--train-img {",".join(train_imgs)} --val-ann {val_ann} --val-img {imgs["val"]} --epochs {args.epochs} '
        f'--max-iters {args.max_iters} --batch {args.batch} --workers {args.workers} --lr-per-img {args.lr_per_img} '
        f'--seed {args.seed} --gpus {args.gpus} --load-from "{load_from}" --val-interval {args.val_interval} '
-       f'--assigner-iou {args.assigner_iou} --nwd-c {args.nwd_c}', 'config')
+       f'--assigner-iou {args.assigner_iou} --nwd-c {args.nwd_c} '
+        + (f'--tv2-schedule "{args.tv2_schedule}"' if args.tv2_schedule else ''), 'config')
     tools = mm_tools()
     amp = '--amp' if args.gpus > 0 else ''
     env = dict(os.environ, PYTHONPATH=str(CODE), OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
@@ -381,6 +392,7 @@ def main():
     ap.add_argument('--load-from', default='', help="'' | path | auto (search --ckpt-glob under input)")
     ap.add_argument('--ckpt-glob', default='runs/R0_fit/work/*.pth')
     ap.add_argument('--synthetic', default='', help='comma list of synthetic set names (syn/<name>)')
+    ap.add_argument('--tv2-schedule', default='', help='Exact B2 schedule.json (requires max-iters)')
     ap.add_argument('--checkpoint', default='last', help='last | auto | path (predict stage)')
     ap.add_argument('--predict-split', default='train_monitor,val')
     ap.add_argument('--region-methods', default='random,density,tiny,scfrs')
