@@ -457,3 +457,30 @@ verify TRAIN-FIT donor bank provenance before training.
 No new TV2 APs/mAP. Do not claim measured improvements.
 [SLIDE] Notebooks separate label accuracy (B1), detector effects of
 label changes (B1 downstream), and schedule effects (B2).
+
+
+======================================================================
+[2026-12-03] [ISSUE/FIX] Kaggle notebook 00 failed during source bootstrap
+======================================================================
+[ISSUE] User uploaded executed notebookd5fca9806c.ipynb. Cell 2
+raised Kaggle BackendError: missing SAGE_GITHUB_TOKEN (kernel did
+not have that secret). Metadata: dataSources=[], accelerator=none.
+No D0, R1 or GFL training executed in that failed session.
+[FIX] Packaged exact source commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3
+as notebooks/tv2/TV2_SOURCE_SNAPSHOT.json (34 Python files,
+165181 decoded bytes). All 34 decoded Git blob SHA-1 hashes verified.
+Private source stays within the same GitHub repo; attach snapshot
+as a private Kaggle Dataset or reuse verified source from notebook
+00 output. No GitHub token required by revised notebooks.
+[TEAM_REAL] Exported SAGE-UAV-TV2-Kaggle-Notebooks-FIXED.zip
+via chat. All five notebooks validated with nbformat + Python AST.
+Source bootstrap fixture tested: extraction, recovering altered
+file and rejecting corrupted bytes PASS. Snapshot actual blob
+hashes checked separately. Notebook 00 auto chooses existing
+TRAIN-FIT/VAL or rebuilds from VisDrone; R1 auto uses existing
+mosaics or generates 100-image pilot if no R1 is attached.
+[DECISION] Pilot 100 images is not matched to original TV1 750
+image budget. Teacher training remains off by default; no provenance
+or pseudo-label approval flags bypassed. User must attach actual
+VisDrone and teacher/checkpoint as applicable.
+[ISSUE] Revised notebooks not yet executed on Kaggle; no new APs/mAP.
