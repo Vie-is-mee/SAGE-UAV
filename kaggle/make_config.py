@@ -27,6 +27,7 @@ ap.add_argument('--test-img', default='')
 ap.add_argument('--outfile-prefix', default='')
 ap.add_argument('--assigner-iou', default='iou', choices=['iou', 'nwd'])
 ap.add_argument('--nwd-c', type=float, default=28.0)
+ap.add_argument('--tv2-schedule', default='', help='Path to exact-batch TV2 schedule.json')
 a = ap.parse_args()
 train_anns, train_imgs = a.train_ann.split(','), a.train_img.split(',')
 assert len(train_anns) == len(train_imgs), 'one image dir per train annotation file'
@@ -93,6 +94,20 @@ else:
         f"    dict(type='MultiStepLR', begin=0, end={E}, by_epoch=True, milestones=[{m1}, {m2}], gamma=0.1)]",
         "default_hooks = dict(checkpoint=dict(interval=1, max_keep_ckpts=1), logger=dict(interval=50))",
     ]
+if a.tv2_schedule:
+    if a.max_iters <= 0 or len(train_anns) != 2:
+        raise ValueError('TV2 requires --max-iters>0 and exactly two datasets: TRAIN-FIT, SYNTHETIC')
+    # Global batch in schedule must be batch-per-GPU multiplied by world size.
+    # Disable aspect-ratio batch sampler: it can reorder the exact precomputed batch.
+    tv2_imports = ['src.sage_uav.tv2_mmengine']
+    if a.assigner_iou == 'nwd':
+        tv2_imports.insert(0, 'src.nwd_overlaps')
+    lines += [
+        f"custom_imports = dict(imports={tv2_imports!r}, allow_failed_imports=False)",
+        "train_dataloader.update(sampler=dict(_delete_=True, type='TV2ScheduleSampler', "
+        + f"schedule_path={a.tv2_schedule!r}, local_batch_size={a.batch}), batch_sampler=None)",
+    ]
+
 with open(a.out, 'w', encoding='utf-8') as f:
     f.write('\n'.join(lines) + '\n')
 print(open(a.out).read())

@@ -1,5 +1,7 @@
 # SAGE-UAV — Nghiên cứu cải thiện dữ liệu huấn luyện để phát hiện vật thể nhỏ từ ảnh drone
 
+> **CẬP NHẬT 02/12/2026:** PR #1 (TV2) và PR #2 (TV1) **đã gộp vào main**. TV1 đã đăng kết quả GFL trên VisDrone tại [reports/tv1/RESULTS.md](reports/tv1/RESULTS.md) (số liệu nhóm báo cáo, chưa kiểm chứng độc lập checkpoint trong kho). Phần TV2 **B1/B2 hiện mới có kiểm thử nguyên mẫu CPU, chưa có APs/mAP riêng**. Nhánh tiếp tục tích hợp B1/B2: [hướng dẫn 02/12](docs/TV2_INTEGRATION_20261202.md). Các mô tả có ngày 21/11 bên dưới là **lịch sử**, không phải trạng thái GitHub mới nhất.
+
 > **Đồ án CS331 / thị giác máy tính • Tài liệu cập nhật: 21/11/2026**
 >
 > **Tình trạng minh bạch:** Đây là kho nghiên cứu của nhóm, không phải bản phát hành UAVGen chính thức. Hiện trên nhánh main mới có tài liệu; **bộ mã nguyên mẫu SAGE-UAV đã được tạo trong gói ZIP riêng nhưng CHƯA được đưa lên kho này**. Gói nguyên mẫu đã qua **12/12 kiểm thử CPU với dữ liệu mô phỏng**, không có nghĩa đã huấn luyện GFL, đã tái hiện UAVGen hoặc đã tăng mAP/APs trên VisDrone.

@@ -328,3 +328,173 @@ wire data sampler, run B1/B2 ablation then report negatives honestly.
 - Next decision gate: install/execute code from PR, run tests,
   connect R0/R1 weights and actual VisDrone data, obtain human-verified
   label references before claiming B1/B2 improved detection.
+
+======================================================================
+[2026-12-02 08:29 +07] [TEAM_REAL/DECISION] GitHub audit and TV2 continuation
+======================================================================
+[TEAM_REAL] GitHub repo trietnguyeminh/SAGE-UAV main now contains
+both merged PR #1 (TV2, 2026-11-24) and PR #2 (TV1, 2026-11-25).
+Old statements that the repo is empty/no GFL are HISTORICAL.
+[REFERENCE] TV1 reports VisDrone VAL full@100 C0 mAP=21.38 APs=12.52;
+A1-1 density mAP=21.79 APs=13.10; A1-1 sliced@100
+mAP=22.51 APs=15.40. Source: reports/tv1/RESULTS.md.
+These are TV1-reported measurements, not independently
+recomputed from full checkpoint/GPU logs in this session.
+Do NOT reuse as B1/B2 gains.
+
+[ISSUE] GitHub Actions run 45571602518 (2026-11-25)
+failed during test collection: ModuleNotFoundError PIL / numpy
+after TV1 code merged. Earlier TV2 branch CI runs PASSED.
+Proposed patch in pyproject optional [test] installs
+pytest, numpy, Pillow, pycocotools; verify new PR CI.
+
+[DECISION] Create feat/tv2-coco-sampler-20261202 from latest main,
+without pushing directly to main. New TV2 scope:
+- src/sage_uav/tv2_coco.py: reads actual TV1 Mosaic COCO,
+  source manifest and detector predictions original/flipped;
+  checks source file names belong to TRAIN-FIT, emits
+  label_decisions.csv + audited B2 quality manifest.
+  Any REVIEW => entire synthetic image withheld;
+  iscrowd ignored regions preserved when making optional pseudo COCO.
+  No automatic training COCO export unless --allow-pseudo explicit.
+- scripts/tv2_predict_flip.py: original and horizontally flipped
+  GFL detection outputs in COCO format (requires GPU checkpoint);
+  NOT executed on actual GFL/VisDrone yet.
+- src/sage_uav/tv2_sampler_core.py: maps generated B2 schedule
+  to actual COCO filtered ConcatDataset sample indices;
+  explicit DDP rank+global batch contract; fails on missing IDs.
+- src/sage_uav/tv2_mmengine.py: registers TV2ScheduleSampler for
+  MMEngine; imported only by the GPU config.
+- kaggle/make_config.py and kaggle/runner.py: optional
+  --tv2-schedule route for iteration-based training.
+- docs/TV2_INTEGRATION_20261202.md contains commands/gates.
+- tests/test_tv2_coco_bridge.py, tests/test_tv2_config.py.
+- src/sage_uav/mixing.py allows source_split=train_fit.
+
+[TOY] CPU tests in local TV2 source package:
+23 legacy + 8 new bridge/sampler tests = 31 passed.
+Note this local package was modified to mirror GitHub API naming
+for this run. The official PR CI MUST be checked independently.
+[PLAN] Important remaining work: obtain the real Kaggle
+GFL config+checkpoint and TV1 synthetic mosaics, run
+original/flip teacher predictions, manually verify
+100 synthetic images, compare B1 methods, run B2 four
+GFL schedules under same 9708-iteration budget.
+APs/mAP for B1/B2 = NOT MEASURED.
+[SLIDE] TV2 adds a real-data data contract and an exact
+batch sampler, but these engineering artifacts must still
+be verified by training before claiming scientific improvement.
+
+
+======================================================================
+[2026-12-02 08:40 +07] [TEAM_REAL] TV2 PR #3 CI GATE PASSED
+======================================================================
+[REFERENCE] GitHub PR #3: https://github.com/trietnguyeminh/SAGE-UAV/pull/3
+Branch: feat/tv2-coco-sampler-20261202, based on main.
+CI run on CODE COMMIT e0cc841f2637b6310e7030a6f4b7c38d06b83a6f:
+https://github.com/trietnguyeminh/SAGE-UAV/actions/runs/46789295121
+Workflow "TV2 CPU unit tests": SUCCESS.
+Python test suite: 57 passed, 1 skipped (twice: unit tests and
+B1/B2 shell demo step); no failed test.
+This resolves previously observed missing Pillow/numpy on PR #2.
+The skipped case uses an optional runtime dependency; it did NOT
+produce an actual Kaggle GFL result.
+
+[TEAM_REAL] Newly committed scripts/tv2_prepare_training_set.py
+packages B1-approved image IDs + pseudo_coco with source image
+symlink into Kaggle syn/B2 folder, refuses missing images and
+unreviewed manifest mismatches. It requires explicit --allow-pseudo
+and does not by itself verify synthetic labels are correct.
+Regression tests in tests/test_tv2_prepare.py are covered by CI.
+The pipeline additionally handles TV1 NWD + B2 sampler together;
+tested GFL config generation in tests/test_tv2_config.py.
+
+[DECISION] Keep PR #3 as DRAFT (no merge to main from this run).
+No VisDrone B1/B2 mAP/APs or new real detector training happened.
+GFL train+validation evidence in reports/tv1/RESULTS.md belongs
+to TV1, not TV2. Full TV2 GPU adapter is CPU-contract-tested
+and must still be smoke-tested with actual MMDetection.
+NEXT: locate stable C0/R0 checkpoint and fit-split metadata;
+generate B1 original/flipped detections on TRAIN-FIT-derived
+synthetics, manually audit >=100 synthetic images, run fixed vs
+quality-only vs curriculum-only vs full GFL with matched budgets
+and report VAL APs/mAP and both successes/failures.
+[SLIDE] Engineering milestone: end-to-end data contract and
+sampler integration pass CI (57 passed, 1 skipped); model
+accuracy benefit is not yet established. Cite CI run + PR.
+
+
+======================================================================
+[2026-12-03] [TEAM_REAL] Export TV2 Kaggle/Jupyter notebook package
+======================================================================
+Exported 5 ipynb files + README_START_HERE.md + local notes as
+SAGE-UAV-TV2-Kaggle-Notebooks.zip (delivered in ChatGPT, not committed
+as notebook binaries/text to this GitHub branch).
+Pinned experiment code to commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3.
+00_TV2_Prepare_VisDrone.ipynb
+01_TV2_B1_Label_Refinement.ipynb
+02_TV2_B1_GFL_Ablation.ipynb
+03_TV2_B2_Curriculum_GFL.ipynb
+04_TV2_Results_and_Slides.ipynb
+
+[DECISION] 02 compares original vs 4 label-refinement modes on
+the common accepted image IDs and identical fixed schedule.
+03 keeps B1 label policy fixed across B2 schedule ablations;
+optional original-pool policy is a separately declared experiment.
+Smoke 60 steps; full proposal 9708 steps, 2 GPUs x 4 images, seed 2026,
+30 percent synthetic slots, quality threshold .65. These settings
+are not validated optima. Verify actual TV1 initialization before
+comparing to TV1 C0/R1. Default RUN_TRAIN=False protects GPU budget.
+Source checkout uses Kaggle Secret (no credential in notebook).
+[TEAM_REAL] All 5 notebook structures and Python ASTs validated.
+Report notebook tested on temporary empty and mock input; missing
+results remain blank. Mock data not shipped as experiment results.
+Prior repository CI: 57 passed, 1 skipped at run 46789295121.
+[ISSUE] Notebooks 00-03 not executed on actual Kaggle GPU/VisDrone.
+Real checkpoint, input artifact paths and human review still required.
+Mosaic manifest tracks tile sources, not every pasted donor, so
+verify TRAIN-FIT donor bank provenance before training.
+No new TV2 APs/mAP. Do not claim measured improvements.
+[SLIDE] Notebooks separate label accuracy (B1), detector effects of
+label changes (B1 downstream), and schedule effects (B2).
+
+
+======================================================================
+[2026-12-03] [ISSUE/FIX] Kaggle notebook 00 failed during source bootstrap
+======================================================================
+[ISSUE] User uploaded executed notebookd5fca9806c.ipynb. Cell 2
+raised Kaggle BackendError: missing SAGE_GITHUB_TOKEN (kernel did
+not have that secret). Metadata: dataSources=[], accelerator=none.
+No D0, R1 or GFL training executed in that failed session.
+[FIX] Packaged exact source commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3
+as notebooks/tv2/TV2_SOURCE_SNAPSHOT.json (34 Python files,
+165181 decoded bytes). All 34 decoded Git blob SHA-1 hashes verified.
+Private source stays within the same GitHub repo; attach snapshot
+as a private Kaggle Dataset or reuse verified source from notebook
+00 output. No GitHub token required by revised notebooks.
+[TEAM_REAL] Exported SAGE-UAV-TV2-Kaggle-Notebooks-FIXED.zip
+via chat. All five notebooks validated with nbformat + Python AST.
+Source bootstrap fixture tested: extraction, recovering altered
+file and rejecting corrupted bytes PASS. Snapshot actual blob
+hashes checked separately. Notebook 00 auto chooses existing
+TRAIN-FIT/VAL or rebuilds from VisDrone; R1 auto uses existing
+mosaics or generates 100-image pilot if no R1 is attached.
+[DECISION] Pilot 100 images is not matched to original TV1 750
+image budget. Teacher training remains off by default; no provenance
+or pseudo-label approval flags bypassed. User must attach actual
+VisDrone and teacher/checkpoint as applicable.
+[ISSUE] Revised notebooks not yet executed on Kaggle; no new APs/mAP.
+
+[2026-12-04] [ISSUE/DECISION] TV2 Kaggle notebook git fetch failed HTTP 403 even after Kaggle Secret retrieval succeeded. Re-exported all five notebooks as SAGE-UAV-TV2-NoToken.zip with new primary dataset nguyenminhtric/tv2cv. No GitHub Secret, git fetch or git clone at runtime. Source read from attached private snapshot (TV2_SOURCE_SNAPSHOT.json or parts 1+2), pinned ZIP, or exact source folder; verifies 34 Git blob SHA-1 hashes from commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3. Existing repo snapshots in notebooks/tv2 use base64; new notebooks/tv2_source_snapshot.json uses text. Notebook 00 defaults to auto reuse/rebuild COCO and reuse/generate R1; no GPU teacher training by default. 5/5 notebook format and Python syntax validation passed; offline bootstrap tested with simulated mount, base64 snapshot, parts and hash mismatch rejection. Actual contents of tv2cv not accessible from this session; if it contains only source, attach VisDrone separately. No real Kaggle training or new APs/mAP. Notebook files delivered via ChatGPT, not committed to main.
+
+[2026-12-04] [TEAM_REAL] Notebook 00 completed on Kaggle (user-supplied executed notebook and results (6).zip, UTC evidence 2026-12-03T17:50:29.703675Z). Verified SHA256 of TRAIN-FIT/VAL/R1 COCO and manifest against evidence and all 34 source Git blob hashes. VisDrone train 6471, 343204 valid objects; FIT 5474 images/270739 objects, MONITOR 997/72465, VAL 548/38759. No FIT/MONITOR filename overlap. Generated R1 Copy-Paste Mosaic: 750 images, 11250 source regions, all tile-source names in FIT; 101956 positive boxes, 35712 crowd boxes, 7469 successful pastes/7500 attempts, 31 failed. Generator uses FIT-only instance bank by code inspection; per-paste donor filenames not logged, so independent donor-level provenance remains limited. Coverage tiny=42.3%, not APs. Preparation 931s, generation 311.5s. No checkpoint in ZIP, trained_teacher=false. [DECISION] Exported 00B teacher notebook (full 9708 steps or 60-step smoke, no re-generation) and tailored 01 B1 notebook pinned to exact completed data hashes. Both notebook schema and Python syntax validated, not GPU-executed. Reuse existing verified TRAIN-FIT teacher if available; otherwise 00B first. No B1/B2 detection results yet.
+
+[2026-12-04] [ISSUE/FIX] User 00B notebook84851b1886.ipynb: offline source verification PASSED, data selection FAILED before GPU because two instances_train_fit.json files exist (toy fixture under tv2cv source tree and real notebook29352dbed4 output). Exported 00B_TV2_Train_Teacher_FIXED.ipynb and 01_TV2_B1_Label_Refinement_FIXED.ipynb. Select FIT/VAL/R1 by pinned SHA256, reject nonmatching files and overrides, allow identical copies deterministically. Prefer sibling output paths. Existing source commit and training parameters unchanged. Reproduced duplicate-name scenario using actual COCO files extracted from results (6).zip and mock decoys; checked real FIT/VAL/R1, identical copies, invalid override and no matching hash; all passed. Both notebooks nbformat and Python AST validated. No GPU execution, no new APs/mAP. Files delivered via ChatGPT; no code merge.
+
+[2026-12-04] [ISSUE/FIX] Executed notebook84851b1886 (1).ipynb: pinned source and FIT/VAL SHA256 verification passed, env installed PyTorch 2.1.2+cu121, MMCV 2.1.0, MMDetection 3.3.0, MMEngine 0.10.4, two Tesla T4. R0_fit training failed during imports after 7.1s: inherited MPLBACKEND=module://matplotlib_inline.backend_inline is invalid in isolated Python, causing both DDP workers to exit. Exported 00B_TV2_Train_Teacher_FIXED_V2.ipynb and 01_TV2_B1_Label_Refinement_FIXED_V2.ipynb. Force MPLBACKEND=Agg in child process environment only; add actual isolated Python import/registry preflight and GPU count check. 00B defaults to 60-step smoke (64 FIT/16 VAL) before independent 9708-step full run. Smoke checkpoint not reused as full initialization. Pinned source/data unchanged. Both files validated by nbformat/AST; real local Python child with inherited inline setting successfully selects Agg; mock preflight success/failure gates verified. Actual Kaggle MMDetection/DDP/GPU execution still unverified; no APs/mAP or new trained checkpoint. Notebook exports delivered via chat, no merge.
+
+[2026-12-04] [TEAM_REAL] User supplied executed notebook84851b1886 (2)(1).ipynb: 00B V2 SUCCESS. Headless Agg preflight passed, 2x Tesla T4, smoke 60 steps passed, fresh full R0_fit (TRAIN-FIT only, 5474 images, seed 2026, global batch 8, 9708 steps, no synthetic/no detector checkpoint initialization) completed. VAL 548: COCO mAP=.198, AP50=.333, AP75=.204, APs=.114, APm=.299, APl=.344. Train/eval seconds 5347.3, median iteration .54122699s, max logged GPU memory 4605 MB. Per-class AP pedestrian .178, people .076, bicycle .054, car .515, van .274, truck .210, tricycle .121, awning-tricycle .065, bus .324, motor .160. Notebook confirmed iter_9708.pth and 00B_teacher.json eligible_for_B1=True. Browser tab confirmed https://www.kaggle.com/datasets/nguyenminhtric/tv2cv1 v1, 577.68 MB/65 files, derived from notebook84851b1886. Checkpoint bytes not accessible independently from ChatGPT browser. Exported 01_TV2_B1_tv2cv1_READY.ipynb with primary tv2cv1, pinned source, exact FIT/VAL/R1/manifest and aggregate byte digest for all 750 R1 images from results (6).zip; verify 00B evidence + checkpoint SHA256 + training log and reject smoke/wrong run. Reuse prior notebook00 output + raw VisDrone; no token/no retraining. Verified schema/AST and simulated teacher selection/hash rejection/smoke rejection locally. GPU inference not yet run for B1; no new B1/B2 metric and no human verified F1. Donor bank is FIT-only by source inspection, individual pasted donor IDs not logged. B1 confidence .7 unchanged; report even if all images rejected. Export via chat; no merge.
+
+
+[2026-12-04] [TEAM_REAL/NEGATIVE_RESULT] Notebook 01 tv3ddd.ipynb + results (8).zip completed, UTC evidence 2026-12-04T10:38:50.598839Z. GFL teacher on 750 exact R1 mosaics, 75000 predictions per view (100/image), original+horizontal flip, 204.86s. Confidence .7. All 4 original B1 modes accepted 0/750 due to entire-image rejection policy. lr_proxy KEEP 6149 ADJUST 8508 REVIEW 91028; scale_only 6149/8558/90928; stability_only 5605/6849/93231; full 5605/6874/93156. Full REVIEW reasons: no_same_class_match 87249, unmatched_prediction_not_added 3679, missing_or_unstable_flip 2228. R1 has 101956 positive labels (135.94/image average), teacher top-100 cap is a limitation, not sole proven cause. No independent human references; 100-image review template exists but F1 not measured. No pseudo COCO exported. All rejected image quality proxies min .284134 median .4558675 max .578632, none >=.65.
+[DECISION] Preserve negative result; exploratory B1-v2 box-only editing retains all original images, categories, crowd and unconfirmed boxes; applies only valid ADJUST geometry, no additions/deletions. On actual CSV/COCO locally, applied 8508/8558/6849/6874 across 4 modes; all 750 images and annotation counts preserved. These are proposals, not confirmed improvements. New B2 original-pool experiment uses original R1 labels for all modes, no B1 pseudo labels. Quality policy changed explicitly from failed absolute .65 to top-quartile TRAIN-only proxy cutoff .480178, 188/750 eligible. Four full schedules verified 9708 steps, global batch 8, 23299 synthetic slots each; fixed and curriculum_only use 750 unique synthetic IDs, quality_only/full 188; repeat exposure differs. Need report over-repetition and no validation tuning. CPU-tested label preparation and actual schedule generation, two notebooks nbformat/AST validated; GPU integration preflight and DDP smoke still pending. Exported 02_TV2_B1v2_Conservative_GFL.ipynb and 03_TV2_B2_OriginalPool_Rank_GFL.ipynb, package SAGE-UAV-TV2-B1-B2-next.zip. One selected mode/session, smoke 60 updates then independent full 9708. Run 02 original first, then full; B2 fixed may reuse 02 original only if exact schedule/label hash and training config match. No new detection APs/mAP, no human F1, no merge. Source pinned 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3.
