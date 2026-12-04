@@ -429,11 +429,26 @@ def stage_tv2prep(args):
     from sage_uav.mixing import build_schedule
     out = {}
     if args.tv2_prep_mode:
-        try:
-            mpath = find_input_file(args.tv2_manifest)
-        except FileNotFoundError:
-            mpath = find_input_file(Path(args.tv2_manifest).name)
-        m = json.loads(mpath.read_text(encoding='utf-8'))
+        if args.tv2_manifest == 'auto_coco':
+            ann = find_ann_dir()
+            real_coco = json.loads((ann / f'instances_{args.train_split}.json').read_text(encoding='utf-8'))
+            syn_name = args.synthetic.split(',')[0]
+            syn_path = find_input_file(f'syn/{syn_name}/instances.json')
+            syn_coco = json.loads(syn_path.read_text(encoding='utf-8'))
+            m = {
+                'real_image_ids': [str(im['id']) for im in real_coco['images']],
+                'synthetic': [
+                    dict(image_id=str(im['id']), origin='synthetic', source_split=args.train_split,
+                         source_image_ids=[str(im['id'])], label_quality=1.0, consistency=1.0, class_balance=1.0)
+                    for im in syn_coco['images']
+                ],
+            }
+        else:
+            try:
+                mpath = find_input_file(args.tv2_manifest)
+            except FileNotFoundError:
+                mpath = find_input_file(Path(args.tv2_manifest).name)
+            m = json.loads(mpath.read_text(encoding='utf-8'))
         syn = m.get('synthetic') or []
         if not syn:
             raise ValueError(f'No synthetic entries in {mpath}')

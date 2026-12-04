@@ -5,7 +5,7 @@ import random
 from collections import Counter
 
 WEIGHTS={"label_quality":.5,"consistency":.35,"class_balance":.15}
-MODES=("real_only","fixed","quality_only","curriculum_only","full")
+MODES=("real_only","fixed","quality_only","curriculum_only","full","cooloff")
 
 def quality_score(item):
     for k in WEIGHTS:
@@ -72,10 +72,21 @@ def build_schedule(real_image_ids,synthetic,epochs=12,steps_per_epoch=100,batch_
         mean=sum(tent)/epochs
         amplitude=min(.4,2*min(fixed_ratio,1-fixed_ratio))
         ratios=[fixed_ratio+amplitude*(v-mean) for v in tent]
+    elif mode=="cooloff":
+        # B2-v2 monotonic mosaic cool-off: enrich during the first 2/3 (pre-LR-decay),
+        # then 0% synthetic (100% clean real UAV images) during the final 1/3 LR-decay epochs.
+        warm_epochs=max(1,round(epochs*8/12))
+        warm_ratio=min(1.0,fixed_ratio*epochs/warm_epochs)
+        ratios=[warm_ratio if e<warm_epochs else 0.0 for e in range(epochs)]
     else:
         ratios=[fixed_ratio if mode!="real_only" else 0.]*epochs
     counts=_allocate(slots,ratios,target)
     rng=random.Random(seed)
+    real_pool=[];syn_pool=[]
+    def next_balanced(pool,items):
+        if not pool:
+            pool.extend(items);rng.shuffle(pool)
+        return pool.pop()
     summary=[];schedule=[];usage=Counter()
     for epoch,nsynth in enumerate(counts,1):
         flags=[True]*nsynth+[False]*(slots-nsynth);rng.shuffle(flags)
@@ -83,12 +94,16 @@ def build_schedule(real_image_ids,synthetic,epochs=12,steps_per_epoch=100,batch_
             batch=[]
             for synth in flags[(step-1)*batch_size:step*batch_size]:
                 if synth:
-                    row=(rng.choices(source,weights=[max(s["quality"],1e-8) for s in source])[0]
-                         if mode in ("quality_only","full") else rng.choice(source))
+                    if mode=="cooloff":
+                        row=next_balanced(syn_pool,source)
+                    else:
+                        row=(rng.choices(source,weights=[max(s["quality"],1e-8) for s in source])[0]
+                             if mode in ("quality_only","full") else rng.choice(source))
                     key=str(row["image_id"]);usage[key]+=1
                     batch.append(dict(kind="synthetic",image_id=key,quality=row["quality"],sample_weight=row["quality"]))
                 else:
-                    batch.append(dict(kind="real",image_id=str(rng.choice(real_image_ids)),quality=1.0,sample_weight=1.0))
+                    rid=next_balanced(real_pool,real_image_ids) if mode=="cooloff" else rng.choice(real_image_ids)
+                    batch.append(dict(kind="real",image_id=str(rid),quality=1.0,sample_weight=1.0))
             schedule.append(dict(epoch=epoch,step=step,samples=batch))
         summary.append(dict(epoch=epoch,synthetic_samples=nsynth,real_samples=slots-nsynth,total_samples=slots,synthetic_fraction=round(nsynth/slots,6)))
     weights=[]
