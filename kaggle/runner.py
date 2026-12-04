@@ -429,7 +429,10 @@ def stage_tv2prep(args):
     from sage_uav.mixing import build_schedule
     out = {}
     if args.tv2_prep_mode:
-        mpath = find_input_file(args.tv2_manifest)
+        try:
+            mpath = find_input_file(args.tv2_manifest)
+        except FileNotFoundError:
+            mpath = find_input_file(Path(args.tv2_manifest).name)
         m = json.loads(mpath.read_text(encoding='utf-8'))
         syn = m.get('synthetic') or []
         if not syn:
@@ -460,7 +463,10 @@ def stage_tv2prep(args):
         r1_path = find_input_file(f'syn/{args.tv2_b1_source}/instances.json')
         r1_raw = r1_path.read_bytes()
         r1_sha = hashlib.sha256(r1_raw).hexdigest()
-        adj_path = find_input_file(f'tv2_assets/b1v2_adjust_{args.tv2_b1_mode}.json')
+        try:
+            adj_path = find_input_file(f'tv2_assets/b1v2_adjust_{args.tv2_b1_mode}.json')
+        except FileNotFoundError:
+            adj_path = find_input_file(f'b1v2_adjust_{args.tv2_b1_mode}.json')
         adj = json.loads(adj_path.read_text(encoding='utf-8'))
         if adj.get('expected_r1_sha256') and adj['expected_r1_sha256'] != r1_sha:
             raise ValueError(f'R1 SHA256 mismatch: got {r1_sha}, expected {adj["expected_r1_sha256"]}')
