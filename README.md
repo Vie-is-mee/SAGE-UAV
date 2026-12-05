@@ -1,5 +1,7 @@
 # SAGE-UAV — Nghiên cứu cải thiện dữ liệu huấn luyện để phát hiện vật thể nhỏ từ ảnh drone
 
+> **CẬP NHẬT 05/12/2026 (KHÓA TOÀN BỘ THỰC NGHIỆM NHÓM — NHÁNH TÍCH HỢP `feat/tv1-tv2-integration-20261204`):** Toàn bộ thực nghiệm GPU thật của **TV1** (`K01–K32`, `DENS_SF★` VAL `26,29/18,90`, test-dev `21,31/12,80`), **TV2** (`00B`, `tv3ddd`, `K33–K39`, `K41`, `K42a/b`: `B1-v2 full` `+0,49 APs / +0,46 AP75` vs `K34`; `TV2_COMB_B★` VAL `19,95` vượt `R0_fit` cả 6/6 chỉ số, test-dev `+1,31 mAP` vs `K34`) và **Tích hợp TV1+TV2** (`K40/K42b` `SAGE_FINAL_SF★`: VAL `@100` `26,29/18,77`, kỷ lục VAL `@500` **`29,92/22,61`**, test-dev `21,19/12,76` với `APl 38,85` `+1,30` vs `DENS_SF`) đã hoàn tất và khóa. Xem [reports/tv1/RESULTS.md](reports/tv1/RESULTS.md), [reports/tv2/RESULTS_TV2.md](reports/tv2/RESULTS_TV2.md), [reports/group/BAO_CAO_SAGE_UAV_NHOM.docx](reports/group/BAO_CAO_SAGE_UAV_NHOM.docx) và [reports/group/SLIDES_SAGE_UAV_NHOM.pptx](reports/group/SLIDES_SAGE_UAV_NHOM.pptx).
+
 > **CẬP NHẬT 02/12/2026:** PR #1 (TV2) và PR #2 (TV1) **đã gộp vào main**. TV1 đã đăng kết quả GFL trên VisDrone tại [reports/tv1/RESULTS.md](reports/tv1/RESULTS.md) (số liệu nhóm báo cáo, chưa kiểm chứng độc lập checkpoint trong kho). Phần TV2 **B1/B2 hiện mới có kiểm thử nguyên mẫu CPU, chưa có APs/mAP riêng**. Nhánh tiếp tục tích hợp B1/B2: [hướng dẫn 02/12](docs/TV2_INTEGRATION_20261202.md). Các mô tả có ngày 21/11 bên dưới là **lịch sử**, không phải trạng thái GitHub mới nhất.
 
 > **Đồ án CS331 / thị giác máy tính • Tài liệu cập nhật: 21/11/2026**

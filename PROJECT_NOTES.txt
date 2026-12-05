@@ -498,3 +498,29 @@ VisDrone and teacher/checkpoint as applicable.
 
 [2026-12-04] [TEAM_REAL/NEGATIVE_RESULT] Notebook 01 tv3ddd.ipynb + results (8).zip completed, UTC evidence 2026-12-04T10:38:50.598839Z. GFL teacher on 750 exact R1 mosaics, 75000 predictions per view (100/image), original+horizontal flip, 204.86s. Confidence .7. All 4 original B1 modes accepted 0/750 due to entire-image rejection policy. lr_proxy KEEP 6149 ADJUST 8508 REVIEW 91028; scale_only 6149/8558/90928; stability_only 5605/6849/93231; full 5605/6874/93156. Full REVIEW reasons: no_same_class_match 87249, unmatched_prediction_not_added 3679, missing_or_unstable_flip 2228. R1 has 101956 positive labels (135.94/image average), teacher top-100 cap is a limitation, not sole proven cause. No independent human references; 100-image review template exists but F1 not measured. No pseudo COCO exported. All rejected image quality proxies min .284134 median .4558675 max .578632, none >=.65.
 [DECISION] Preserve negative result; exploratory B1-v2 box-only editing retains all original images, categories, crowd and unconfirmed boxes; applies only valid ADJUST geometry, no additions/deletions. On actual CSV/COCO locally, applied 8508/8558/6849/6874 across 4 modes; all 750 images and annotation counts preserved. These are proposals, not confirmed improvements. New B2 original-pool experiment uses original R1 labels for all modes, no B1 pseudo labels. Quality policy changed explicitly from failed absolute .65 to top-quartile TRAIN-only proxy cutoff .480178, 188/750 eligible. Four full schedules verified 9708 steps, global batch 8, 23299 synthetic slots each; fixed and curriculum_only use 750 unique synthetic IDs, quality_only/full 188; repeat exposure differs. Need report over-repetition and no validation tuning. CPU-tested label preparation and actual schedule generation, two notebooks nbformat/AST validated; GPU integration preflight and DDP smoke still pending. Exported 02_TV2_B1v2_Conservative_GFL.ipynb and 03_TV2_B2_OriginalPool_Rank_GFL.ipynb, package SAGE-UAV-TV2-B1-B2-next.zip. One selected mode/session, smoke 60 updates then independent full 9708. Run 02 original first, then full; B2 fixed may reuse 02 original only if exact schedule/label hash and training config match. No new detection APs/mAP, no human F1, no merge. Source pinned 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3.
+
+
+======================================================================
+[2026-12-05 09:52 +07] [TEAM_REAL] Hoan tat toan bo GPU TV2 (E022-E026: K33-K42b) & Tich hop TV1+TV2 (SAGE_FINAL_SF)
+======================================================================
+- Muc tieu / Gia thuyet: Hoan thien toan bo thuc nghiem GPU that cho ② B1-v2, ④ B2-v1/B2-v2, COMB-B va he hop nhat TV1+TV2 truoc moc khoa 05/12/2026 (khong dung nhanh feat/tv2-coco-sampler-20261202 va tai khoan nguyenminhtric cua Triet; chay tren 4 tai khoan ranh nguyenky2k6, namle90, khiemvn, trichh).
+- Da lam:
+  1. Gop sach nhanh TV1 + TV2 vao feat/tv1-tv2-integration-20261204 (commit 85cf647, 62 pytest pass), bo sung tv2prep va che do cooloff (B2-v2).
+  2. Chay smoke test DDP 2xT4 (K33) xac minh TV2ScheduleSampler + ConcatDataset + B1-v2 tren GPU that.
+  3. Chay du 4 che do E022 B2-v1 (K34-K37, TRAIN-FIT + R1, 9708 iters, 23299 syn slots = 30%, seed 2026):
+     - K34 fixed: VAL full@100 = 18.98/32.78/19.26/11.38/28.68/30.06 (test-dev 15.52/7.53; sliced 17.02/10.10).
+     - K35 curriculum_only: VAL 18.37/11.33/APl 30.94 (-0.61 mAP nhung hoi APl +0.88).
+     - K36 quality_only (top-25% 188 anh): VAL 16.85/9.68 (-2.13 mAP / -1.70 APs — xac nhan 100% du doan thien lech chon mau top-100 + lap 154x).
+     - K37 full (top-25% + leu): VAL 16.78/9.46/APl 30.71 (-2.20 mAP / -1.92 APs).
+  4. Chay E023 ② B1-v2 tren cung lich fixed K34 (K38, K39):
+     - K38 B1-v2 full (6874 hop Scale+Flip): VAL full@100 = 19.23 (+0.25) / AP75 19.72 (+0.46) / APs 11.87 (+0.49) / APl 31.24 (+1.18); test-dev full@100 = 15.71 / AP75 16.13 / APs 7.68 / APl 29.57 (tang 6/6 chi so!).
+     - K39 B1-v2 lr_proxy (8508 hop IoU): VAL full@100 = 19.35 (+0.37) / APs 11.71 (+0.33); test-dev full@100 = 15.71 / AP75 15.97 / APs 7.65 / APl 28.64.
+  5. Chay E024 TV2_COMB_B (K41: ② B1-v2 full + ④ B2-v2 cooloff 12% can bang 18%->0%):
+     - VAL full@100 = 19.95 / 33.86 / 20.44 / 11.64 / 30.41 / 34.53 (vuot R0_fit thuan that 19.80/11.40/34.40 CA 6/6 chi so COCO; +0.97 mAP / +4.47 APl vs K34!); sliced@100 = 20.63 / 13.85.
+     - test-dev full@100 = 16.83 / 29.52 / 17.29 / 8.32 / 26.19 / 30.45 (+1.31 mAP / +0.79 APs / +2.38 APl vs K34!); sliced@100 = 18.57 / 11.02 / 30.25 (+1.55 mAP / +4.41 APl vs K34!).
+  6. Chay E025 Tich hop TV1+TV2 (K40 -> K42b, train 6471 anh + A1_1 + ④ B2-v2 cooloff -> DENS_SF):
+     - SAGE_FINAL_SF VAL sliced@100 = 26.29 / 42.67 / 27.92 / 18.77; VAL sliced@500 = 29.92 / 50.93 / 22.61 (KY LUC TOAN DU AN!);
+     - SAGE_FINAL_SF test-dev full@100 = 18.49 / 9.03 / 41.03 (+6.86 APl vs C0); sliced@100 = 21.19 / 12.76 / 38.85 (+1.30 APl vs DENS_SF!); sliced@500 = 22.84 / 40.41 / 14.46 (+0.06 APs vs DENS_SF!).
+- Ket qua am tinh / gioi han: B1-v1 (0/750) va B2-v1 (16.78-18.98) duoc bao cao day du cung chan doan goc re; cac run TV2/Tich hop hien chay 1 seed 2026 do quy thoi gian truoc han 08/12.
+- [SLIDE] TV2 ② B1-v2 tang +0.49 APs / +0.46 AP75; ghep ②+④ B2-v2 cooloff thanh TV2_COMB_B vuot R0_fit ca 6/6 chi so (VAL 19.95, test-dev +1.31 mAP vs K34); he hop nhat TV1+TV2 SAGE_FINAL_SF dat ky luc 29.92 mAP / 22.61 APs (@500) va APl 38.85 tren test-dev!
+- Trang thai: KHOA TOAN BO THUC NGHIEM CA NHOM NGAY 05/12/2026.

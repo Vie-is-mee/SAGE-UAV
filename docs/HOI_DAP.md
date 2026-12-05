@@ -229,3 +229,50 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 - Test-dev khác phân bố: nhiều vật < 8 px hơn (13,0 % so với 6,0 %), ít vật/ảnh hơn và độ cao bay khác (D0).
 - Đây là lý do nhóm chỉ chọn trên VAL và chạy test-dev một lần: kết quả test-dev phản ánh khả năng tổng quát sang phân bố khác.
 - E015 cho thấy một thay đổi tốt trên VAL có thể hại trên test-dev.
+
+
+## J. Cải tiến ② (Hiệu chỉnh nhãn), ④ (Lịch phối trộn) của TV2 & Tích hợp TV1 + TV2
+
+**J1. Vì sao B1-v1 của TV2 loại sạch 750/750 ảnh mosaic khi chạy thực tế trên VisDrone?**
+- Do ba nguyên nhân cấu trúc chồng lên nhau: (1) mỗi mosaic `R1` chứa trung bình `135,9` vật thể dương (`101.956` hộp/750 ảnh), nhưng detector giáo viên GFL mặc định chỉ xuất tối đa `top-100` dự đoán/ảnh (`75.000` hộp); (2) ở ngưỡng tin cậy `min_conf = 0,7`, chỉ còn `24,5` dự đoán/ảnh đạt ngưỡng (`18.386` hộp), khiến `87.249` hộp GT không có dự đoán khớp và bị đưa vào `REVIEW`; (3) luật loại nguyên ảnh (`n_review == 0`) khiến chỉ cần 1 hộp chưa khớp là loại cả ảnh.
+- Nhóm đã chạy thêm phép quét độ nhạy hạ `min_conf` xuống `0,5` và `0,3`: vẫn `0/750` ảnh đạt `n_review == 0`, và ngưỡng chất lượng cũ `q ≥ 0,65` chỉ có `0–1/750` ảnh đạt — chứng minh lỗi nằm ở thiết kế luật loại nguyên ảnh, không phải do chọn sai một ngưỡng.
+
+**J2. Cổng ổn định lật ngang (flip-stability) trong ② có chứng cứ định lượng thật nào không, hay chỉ là lý thuyết?**
+- Có bằng chứng định lượng rõ rệt trên 750 mosaic thật (`tv3ddd`): chế độ `scale_only` (chưa bật lọc lật) chấp nhận `8.558` hộp `ADJUST` với dịch chuyển tâm cực biên tới `78,7 px` (nhiều ca dịch nhầm sang vật bên cạnh).
+- Khi bật cổng ổn định lật (`full`: `6.874` hộp `ADJUST`), hệ thống chặn được `2.228` dự đoán không ổn định sau lật, cắt một nửa các ca chỉnh nhiễu trên vật siêu nhỏ `tiny` (`218 → 107`, `−50,9 %`) và giảm lệch cực biên hơn một nửa (`78,7 px → 37,6 px`).
+
+**J3. B1-v2 sửa nhãn kiểu gì để tránh lỗi 0/750 ảnh, và kết quả GPU thật ra sao?**
+- `B1-v2` giữ nguyên đủ `750` ảnh, toàn bộ `101.956` hộp dương và `35.712` hộp `crowd`, **không tự thêm hộp giả và không xóa hộp chưa xác nhận**, chỉ cập nhật tọa độ hình học cho đúng các hộp `ADJUST` đã qua kiểm định (`6.874` hộp ở `full`, `8.508` hộp ở `lr_proxy`).
+- Trên cùng lịch `fixed` 30% và cùng seed 2026 (`E023`, VAL full `@100`), so với `original` (`K34`: `18,98 mAP / 11,38 APs / 19,26 AP75 / 30,06 APl`):
+  - **`B1-v2 full` (`K38`):** **`19,23 mAP (+0,25) / 11,87 APs (+0,49★) / 19,72 AP75 (+0,46★) / 31,24 APl (+1,18★)`** — tăng đồng loạt cả 6/6 chỉ số COCO!
+  - **`B1-v2 lr_proxy` (`K39`):** **`19,35 mAP (+0,37★) / 11,71 APs (+0,33) / 19,60 AP75`**, và `sliced 2×2` đạt `19,70 / 13,54`.
+- Kết luận trung thực về đánh đổi *precision vs coverage*: `full` thắng về định vị chặt (`AP75`) và vật nhỏ (`APs` trên ảnh đầy đủ), còn `lr_proxy` nhỉnh nhẹ `mAP` tổng (`+0,12`, trong nhiễu 1 seed) do chỉnh nhiều hơn `1.634` hộp.
+
+**J4. Vì sao `quality_only` và `full` của B2-v1 sụp đổ tới `−2,13` đến `−2,20 mAP` trên GPU thật (`E022`)?**
+- Có hai cơ chế cộng hưởng đã được kiểm toán phát hiện trước cả khi chạy GPU:
+  1. **Thiên lệch chọn mẫu ngược:** `label_quality = n_accept / (n_accept + n_review)` chia cho tổng số vật thể trong ảnh, trong khi giáo viên bị trần `top-100`. Ảnh ít vật và vật to tự động đạt `q` cao: nhóm **Top-25% (`188` ảnh, `q ≥ 0,480`)** chỉ có trung bình `108,3` vật/ảnh (`67,8%` vật nhỏ), trong khi **Bottom-75% bị loại (`562` ảnh)** giàu vật nhỏ hơn hẳn (`145,2` vật/ảnh, `78,7%` vật nhỏ)!
+  2. **Lặp quá mức 4×:** Giữ nguyên ngân sách `23.299` lượt ảnh sinh nhưng chỉ rút từ `188` ảnh khiến mỗi mosaic bị lặp tới `91–160` lần (so với `16–51` lần ở `750` ảnh), gây quá khớp nặng (`APs` tụt `11,38 → 9,68 / 9,46`).
+
+**J5. Vì sao `curriculum_only` (lịch lều) ở B2-v1 vẫn kém `fixed` (`18,37` vs `18,98`) nhưng nhóm lại nói nó gợi ý ra thiết kế `B2-v2`?**
+- Nhìn sâu vào bảng phân rã theo kích thước của `E022`: ở giữa kỳ (ep 6–8, ngay trước khi hạ `LR ×0,1`), lịch lều đẩy tỷ lệ mosaic lên tới `46,7%`, làm `mAP` giảm `−0,61`; **nhưng** ở cuối kỳ (ep 11–12), việc hạ tỷ lệ mosaic xuống `13,3%` **đều đặn phục hồi `APl`** trên cả hai cặp có kiểm soát: `+0,88 APl` (`curriculum` `30,94` vs `fixed` `30,06`) và `+2,45 APl` (`full` `30,71` vs `quality_only` `28,26`).
+- Cộng thêm thực tế tỷ lệ `30%` cắt mất `30%` lượt học ảnh thật so với `R0_fit` (`19,80`), nhóm rút ra ngay thiết kế **`B2-v2 cooloff`**: bỏ lọc Top-25% bị thiên lệch, hạ ngân sách về `12%` với lấy mẫu ảnh thật cân bằng không hoàn lại, và dùng lịch hạ nhiệt đơn điệu (`18%` mosaic ở ep 1–8 khi LR cao → **`0%` mosaic / 100% ảnh thật sạch** ở ep 9–12 sau khi hạ LR).
+
+**J6. Khi kết hợp ② `B1-v2 full` + ④ `B2-v2 cooloff` thành `TV2_COMB_B` (`K41`), kết quả có vượt mốc thuần ảnh thật `R0_fit` không?**
+- **Có — vượt đồng thời cả 6 / 6 chỉ số COCO** trên cùng tập `TRAIN-FIT` (5.474 ảnh, 9.708 vòng):
+  - `R0_fit` thuần ảnh thật: `19,80 mAP / 33,30 AP50 / 20,40 AP75 / 11,40 APs / 29,90 APm / 34,40 APl`.
+  - **`TV2_COMB_B` (`K41`):** **`19,95 mAP / 33,86 AP50 / 20,44 AP75 / 11,64 APs / 30,41 APm / 34,53 APl`** (`+0,97 mAP / +4,47 APl` so với `B2-v1 fixed` `18,98 / 30,06`, và `+3,10 mAP / +1,96 APs` so với `B2-v1 quality` `16,85 / 9,68`!).
+- Nhóm báo cáo trung thực biên độ vượt trên `R0_fit` là `+0,15 mAP / +0,24 APs` (mức tăng vừa phải ở 1 seed trên tập `R1` ngẫu nhiên), trong khi bước nhảy sửa lỗi từ `B2-v1 → COMB-B` đạt `+0,97..+3,10 mAP` và phục hồi hoàn toàn `APl` (`+4,47`).
+
+**J7. Thành viên 1 và Thành viên 2 tích hợp thực sự vào chung một mô hình như thế nào?**
+- Hai phần ghép nối mượt qua đúng một codebase `sage-uav` và một pipeline huấn luyện MMEngine/MMDetection (`K40`):
+  1. **Giai đoạn 1 (`SAGE_INT_B2v2_A1_1`):** dùng `750` mosaic hướng mật độ `A1-1` (TV1 ①) trộn cùng `6.471` ảnh `train` bằng lịch hạ nhiệt `B2-v2 cooloff` `18% → 0%` qua `TV2ScheduleSampler` (TV2 ④) trong `9.708` vòng.
+  2. **Giai đoạn 2 (`SAGE_FINAL_SF`):** khởi tạo từ trọng số Giai đoạn 1, fine-tune thêm `4.854` vòng trên lát hướng mật độ `TILES_DENS` (`ρ = 0,25`, `iscrowd 0,5`, TV1) và suy luận `sliced 2×2` (NMS `0,6` + lọc mép trong `2 px`, TV1).
+- **Kết quả VAL của `SAGE_FINAL_SF` (`K40`):**
+  - Toàn ảnh `full @100` (không cắt lát): `23,22 mAP / 14,11 APs / 40,87 APl` (`+1,84 mAP / +1,59 APs` so với `C0`).
+  - Cắt lát `2×2 @100`: **`26,29 mAP / 42,67 AP50 / 27,92 AP75 / 18,77 APs`** (ngang đỉnh 2 seed `DENS_SF`, nhỉnh hơn về `AP75 27,92` và `APm 36,02`).
+  - Cắt lát `2×2 @500` (chuẩn VisDrone): **`29,92 mAP / 50,93 AP50 / 22,61 APs`** — **đỉnh cao nhất toàn đồ án (`+6,86 mAP / +8,59 APs` so với `C0` `@500`)!**
+
+**J8. Nếu thầy hỏi: "Cả TV1 và TV2 đều có nhiều thí nghiệm âm — vậy đồ án có bị coi là thất bại không?"**
+- Hoàn toàn ngược lại: mọi kết quả âm đều được **đăng ký tiêu chí trước**, **chẩn đoán cơ chế định lượng**, và **dẫn trực tiếp đến vòng cải tiến thứ 2 thành công**:
+  - TV1: ①/③ v1–v2 và NWD âm trên toàn ảnh (do nút cổ chai độ phân giải `1333×800`) ⇒ mở hướng cắt lát + fine-tune lát mật độ `DENS_SF` + lọc mép trong `2 px` ⇒ tăng **`+4,91 mAP / +6,38 APs`** trên VAL (`+3,82 / +4,36` trên `test-dev`).
+  - TV2: `B1-v1` (0/750) và `B2-v1` (`16,85–18,98`) âm do luật loại nguyên ảnh, trần `top-100`, quá liều 30% và thiên lệch chọn mẫu ⇒ sửa thành **`B1-v2`** (`+0,49 APs / +0,46 AP75`) và **`B2-v2 cooloff` + `COMB-B`** (`19,95 mAP`, vượt `R0_fit` cả 6/6 chỉ số) ⇒ tích hợp **`SAGE_FINAL_SF`** đạt đỉnh **`29,92 mAP / 22,61 APs` (`@500`)**!
