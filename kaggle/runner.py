@@ -430,6 +430,8 @@ def stage_tv2prep(args):
     out = {}
     if args.tv2_prep_mode:
         if args.tv2_manifest == 'auto_coco':
+            if args.tv2_prep_mode not in ('fixed', 'curriculum_only', 'cooloff', 'real_only'):
+                raise ValueError('auto_coco uses neutral placeholders, not measured quality; attach an audited manifest')
             ann = find_ann_dir()
             real_coco = json.loads((ann / f'instances_{args.train_split}.json').read_text(encoding='utf-8'))
             syn_name = args.synthetic.split(',')[0]
@@ -451,7 +453,7 @@ def stage_tv2prep(args):
             m = json.loads(mpath.read_text(encoding='utf-8'))
         syn = m.get('synthetic') or []
         if not syn:
-            raise ValueError(f'No synthetic entries in {mpath}')
+            raise ValueError(f'No synthetic entries for {args.tv2_manifest}')
         sched = build_schedule(
             m['real_image_ids'], syn,
             epochs=args.tv2_epochs, steps_per_epoch=args.tv2_steps,
@@ -467,6 +469,7 @@ def stage_tv2prep(args):
         used = {r['image_id']: r['times_selected'] for r in sched['quality_weights'] if r['times_selected'] > 0}
         out['schedule'] = {
             'path': str(spath), 'mode': args.tv2_prep_mode, 'sha256': hashlib.sha256(raw).hexdigest(),
+            'quality_origin': 'neutral_placeholder_not_teacher_audit' if args.tv2_manifest == 'auto_coco' else 'provided_manifest_not_independently_verified',
             'total_optimizer_steps': sched['total_optimizer_steps'],
             'synthetic_sample_budget': sched['synthetic_sample_budget'],
             'quality_eligible': sched['quality_eligible'],
@@ -543,7 +546,7 @@ def main():
     ap.add_argument('--ckpt-glob', default='runs/R0_fit/work/*.pth')
     ap.add_argument('--synthetic', default='', help='comma list of synthetic set names (syn/<name>)')
     ap.add_argument('--tv2-schedule', default='', help='Exact B2 schedule.json (requires max-iters)')
-    ap.add_argument('--tv2-prep-mode', default='', help='tv2prep: fixed|quality_only|curriculum_only|full')
+    ap.add_argument('--tv2-prep-mode', default='', help='tv2prep: fixed|quality_only|curriculum_only|full|cooloff; SN-SCS via explicit --tv2-schedule')
     ap.add_argument('--tv2-manifest', default='tv2_assets/manifest_r1_full.json')
     ap.add_argument('--tv2-epochs', type=int, default=12)
     ap.add_argument('--tv2-steps', type=int, default=809)

@@ -1,12 +1,8 @@
 # SAGE-UAV — Nghiên cứu cải thiện dữ liệu huấn luyện để phát hiện vật thể nhỏ từ ảnh drone
 
-> **CẬP NHẬT 07/12/2026 (nhánh `feat/tv1-tv2-integration-20261204`):** thực nghiệm GPU của TV1, TV2 và tích hợp đã khóa. Kết quả và so sánh cùng giao thức với UAVGen (baseline nhóm 23,06 so với 24,5 công bố, chưa tái lập được) ở [reports/tv1/RESULTS.md](reports/tv1/RESULTS.md), [reports/tv1/paper_protocol.json](reports/tv1/paper_protocol.json) và [reports/group/BAO_CAO_SAGE_UAV_NHOM.docx](reports/group/BAO_CAO_SAGE_UAV_NHOM.docx). Các mô tả ngày 21/11 bên dưới là lịch sử.
-
-> **Đồ án CS331 / thị giác máy tính • Tài liệu cập nhật: 21/11/2026**
+> **CẬP NHẬT 08/12/2026 — Hợp nhất mã TV1/TV2:** [Trạng thái tích hợp và giao thức](reports/group/INTEGRATION_STATUS.md) · [Kết quả TV1](reports/tv1/RESULTS.md) · [TV2 SN-SCS và COMB-B](reports/tv2/RESULTS.md) · [TV1 cooloff/tích hợp](reports/tv2/RESULTS_TV2.md) · [Phiếu điểm CS331 (100 điểm)](docs/FINAL_SUBMISSION_RUBRIC.md).
 >
-> **Tình trạng minh bạch:** Đây là kho nghiên cứu của nhóm, không phải bản phát hành UAVGen chính thức. Hiện trên nhánh main mới có tài liệu; **bộ mã nguyên mẫu SAGE-UAV đã được tạo trong gói ZIP riêng nhưng CHƯA được đưa lên kho này**. Gói nguyên mẫu đã qua **12/12 kiểm thử CPU với dữ liệu mô phỏng**, không có nghĩa đã huấn luyện GFL, đã tái hiện UAVGen hoặc đã tăng mAP/APs trên VisDrone.
->
-> **Quy tắc lưu trữ từ 21/11/2026:** Mọi quyết định, kết quả, liên kết bằng chứng, vấn đề và ý tưởng làm slide được ghi vào **[PROJECT_NOTES.txt](PROJECT_NOTES.txt)** theo dạng nhật ký có ngày; không thay kết quả cũ bằng giả định mới.
+> Giữ hai phiên bản B2 riêng; các kết quả tích hợp K40/K42b không phải thí nghiệm FINAL đầy đủ. Không huấn luyện lại khi hợp nhất. Các đoạn đề cương dưới đây là lịch sử. Nhật ký [PROJECT_NOTES.txt](PROJECT_NOTES.txt) bảo toàn hai nhánh. Không tuyên bố tái lập UAVGen nguyên bản.
 
 ## 1. Đề tài trong một phút
 
