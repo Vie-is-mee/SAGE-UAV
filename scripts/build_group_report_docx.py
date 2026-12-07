@@ -157,7 +157,7 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
     )
     cmp_rows = [
         ['Bộ sinh ảnh', 'UAVGen: FLUX + ControlNet (A100, không có code/weights gốc)', 'TV1: Bộ sinh Copy-Paste 3×5 (1280×768) trên TRAIN-FIT, giữ nhãn GT thật, 0 ảo giác', 'Chạy được trên 2×T4 miễn phí, tách sạch ảnh hưởng chọn vùng'],
-        ['Chọn vùng ① & ③', 'UAVGen: K-means tâm hộp (FRE-DP), chưa ưu tiên vật nhỏ/lỗi', 'TV1: ① SC-FRS (submodular 1−1/e) & ③ EADA (bảng lỗi TRAIN-MONITOR có chặn p_min/p_max)', 'Cải thiện hình học rõ (+2,6 điểm tiny, −34 % cắt khung); khẳng định quy luật mật độ'],
+        ['Chọn vùng ① & ③', 'UAVGen: K-means tâm hộp (FRE-DP), chưa ưu tiên vật nhỏ/lỗi', 'TV1: ① SC-FRS (Lazy Greedy, T(a)+R(c)+ctx−cut) & ③ EADA (40 ô lỗi TRAIN-MONITOR, k=10, cap=0,15, ρ=0,25)', 'Cải thiện hình học rõ (Cov_tiny 85,3 %, +2,6 điểm vs density, −34 % cắt khung); khẳng định quy luật mật độ'],
         ['Hiệu chỉnh nhãn ②', 'UAVGen LR: IoU thuần, dễ xóa nhầm/thêm hộp ảo ở vật nhỏ', 'TV2: So khớp kết hợp IoU + tâm chuẩn hóa kích thước + cổng ổn định lật ngang; B1-v2 chỉ sửa tọa độ hộp ADJUST bảo thủ', 'Chặn 52 % lệch cực biên; B1-v2 full đạt +0,49 APs / +0,46 AP75 trên GPU thật'],
         ['Lịch phối trộn ④', 'Nối dataset tĩnh không kiểm soát phân bố theo giai đoạn LR', 'TV2: TV2ScheduleSampler gắn MMEngine; chẩn đoán lỗi B2-v1 (bias top-100 + quá liều 30 %) → B2-v2 cooloff (18 % → 0 %, cân bằng)', 'Khôi phục +4,47 APl, COMB-B vượt R0_fit đồng thời cả 6/6 chỉ số COCO'],
         ['Suy luận & SF', 'SAHI gốc: cắt lát ngẫu nhiên + gộp GreedyNMM (union box)', 'TV1: Chọn lát hướng mật độ DENS_SF (ρ=0,25, iscrowd 0,5) + lọc mép trong 2 px + NMS 0,6', 'Vượt GreedyNMM +3,10 mAP; nâng DENS_SF +4,91 mAP VAL / +3,82 test-dev'],
@@ -170,8 +170,8 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
 
     add_heading_2(doc, '3.1. Phần Thành viên 1 — ① SC-FRS, ③ EADA & Khớp thang đo DENS_SF')
     add_formula(doc, [
-        '① SC-FRS   : w(o) = T(a_o) · R(c_o),   Gain(r | S) = Σ_{o ∈ cov(r)\\S} w(o) − λ_cut·Cut(r) − λ_ctx·Pen_ctx(r)',
-        '③ EADA     : e(c, s) = 1 − Recall_R0fit(c, s) trên TRAIN-MONITOR;  p(c, s) = clip(e(c, s)^α / Z, 0.03, 0.25)',
+        '① SC-FRS   : w_i = 1 + λ_tiny·T(a_i) + λ_rare·R(c_i) + λ_ctx·ctx(i, r);  Score(r|S) = Σ w_i + λ_div·|C_mới| − λ_ov·max IoU − λ_cut·cut(r)',
+        '③ EADA     : e_g = (FN_g + 0,5·LOC_g + CLS_g + k·ē)/(N_g + k) (k=10);  p_g = (1−ρ)·waterfill(π_g·e_g, cap=0,15) + ρ·π_g (ρ=0,25)',
         'DENS_SF    : Chọn 1 lát 1/4 ảnh/ảnh train: với xác suất (1−ρ)=0,75 chọn lát đông vật nhất, ρ=0,25 chọn ngẫu nhiên',
         'Lọc mép    : Loại dự đoán từ lát chạm mép trong của lưới cắt (margin 2 px) trước khi gộp NMS (IoU = 0,60)',
     ])
@@ -203,11 +203,11 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
     add_heading_1(doc, '4. Dữ liệu, độ đo và kết quả thực nghiệm đầy đủ (Tiêu chí 4 — 30 điểm)')
     add_heading_2(doc, '4.1. Tập dữ liệu VisDrone2019-DET & giao thức chống rò rỉ D0 (Tiêu chí 4.1 — 10 điểm)')
     d0_rows = [
-        ['TRAIN-FIT', '5.474', '270.739', '49,5', '4,1 %', '62,1 %', 'Train R0_fit, sinh mosaic, toàn bộ B1/B2/COMB-B'],
-        ['TRAIN-MONITOR', '997', '72.465', '72,7', '5,0 %', '67,3 %', 'Đo lỗi ③ EADA (tách theo chuỗi video, 0 rò rỉ)'],
-        ['TRAIN (gộp)', '6.471', '343.204', '53,0', '4,3 %', '63,2 %', 'Train C0, A1-1, DENS_SF và SAGE_FINAL_SF'],
-        ['VAL (chính thức)', '548', '38.759', '70,7', '6,0 %', '60,4 %', 'Chọn cấu hình (107/548 ảnh > 100 vật)'],
-        ['Test-dev (chính thức)', '1.610', '75.102', '46,7', '13,0 %', '61,0 %', 'Đánh giá cuối 1 lần duy nhất (bay cao hơn VAL)'],
+        ['TRAIN-FIT', '5.474', '270.739', '49,5', '5,1 %', '58,5 %', 'Train R0_fit, sinh mosaic, toàn bộ B1/B2/COMB-B'],
+        ['TRAIN-MONITOR', '997', '72.465', '72,7', '6,3 %', '67,9 %', 'Đo lỗi ③ EADA (tách theo chuỗi video, 0 rò rỉ)'],
+        ['TRAIN (gộp)', '6.471', '343.204', '53,0', '5,3 %', '60,5 %', 'Train C0, A1-1, DENS_SF và SAGE_FINAL_SF'],
+        ['VAL (chính thức)', '548', '38.759', '70,7', '6,0 %', '68,6 %', 'Chọn cấu hình (107/548 ảnh > 100 vật)'],
+        ['Test-dev (chính thức)', '1.610', '75.102', '46,7', '13,0 %', '67,7 %', 'Đánh giá cuối 1 lần duy nhất (bay cao hơn VAL)'],
     ]
     add_styled_table(doc, ['Split', 'Ảnh', 'Vật thể', 'Vật/ảnh', '< 8 px', '< 32 px', 'Vai trò'],
                      d0_rows, col_widths=[2.8, 1.3, 1.7, 1.4, 1.3, 1.4, 6.9], highlight_rows=[3, 4], font_size=8.6)

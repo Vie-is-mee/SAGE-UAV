@@ -161,7 +161,7 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
                       'Nguồn: D0 VisDrone2019-DET (tự thống kê), Zhu et al. (TPAMI 2021), Li et al. (UAVGen, CVPR 2026)')
     add_card(s2, 0.4, 1.10, 4.05, 4.10, 'Bối cảnh & Thách thức UAV', [
         'Ảnh drone (giám sát giao thông, cứu hộ) chụp từ độ cao lớn nên người/xe chỉ còn 4–20 px.',
-        'Đa số vật thể nhỏ (< 32 px: 63,2 % tập TRAIN), mật độ cực dày (tới > 200 vật/ảnh), che khuất mạnh.',
+        'Đa số vật thể nhỏ (< 32 px: 60,5 % TRAIN; 68,6 % VAL), mật độ cực dày (tới > 200 vật/ảnh), che khuất mạnh.',
         'Mất cân bằng lớp 44,6 : 1 (car 42,2 % vs awning-tricycle 0,95 %) và sai khác độ cao giữa VAL và test-dev.',
         'Detector tiêu chuẩn (GFL 1333×800) chỉ đạt 12,52 APs (VAL) và 8,44 APs (test-dev).',
     ], bg=WHITE, title_col=NAVY, fs=11.3)
@@ -179,13 +179,13 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
     ], bg=TEAL_LIGHT, title_col=TEAL, fs=11.3)
 
     add_kpi_card(s2, 0.40, 5.42, 3.00, 1.38, '343.204', 'Vật thể trong TRAIN', '6.471 ảnh (5.474 FIT / 997 MON)', bg=NAVY)
-    add_kpi_card(s2, 3.58, 5.42, 3.00, 1.38, '63,2 %', 'Vật nhỏ < 32×32 px', '216.957 vật thể trong TRAIN', bg=TEAL)
+    add_kpi_card(s2, 3.58, 5.42, 3.00, 1.38, '60,5 %', 'Vật nhỏ < 32×32 px', '207.524 vật trong TRAIN (VAL: 68,6 %)', bg=TEAL)
     add_kpi_card(s2, 6.76, 5.42, 3.00, 1.38, '44,6 : 1', 'Mất cân bằng lớp', 'car 42,2 % vs awning-tri 0,95 %', bg=RGBColor(0x1D, 0x4E, 0xD8))
     add_kpi_card(s2, 9.94, 5.42, 3.01, 1.38, '13,0 %', 'Vật < 8 px (test-dev)', 'Gấp đôi VAL (6,0 % — bay cao hơn)', bg=RED_DARK)
 
     add_notes(s2, (
         'SLIDE 2 — LÝ DO & PHÁT BIỂU BÀI TOÁN (TV1 ~1 phút):\n'
-        'Trên VisDrone2019-DET, 63,2% vật thể nhỏ hơn 32×32 px và mất cân bằng lớp lên tới 44,6 lần. '
+        'Trên VisDrone2019-DET, 60,5% vật thể TRAIN (và 68,6% VAL) nhỏ hơn 32×32 px; mất cân bằng lớp lên tới 44,6 lần. '
         'Điểm cốt lõi của đề tài là giữ cố định kiến trúc GFL-ResNet50-FPN để tách bạch rõ hiệu quả của 4 cải tiến hướng dữ liệu & thang đo '
         'chia đều cho 2 thành viên: TV1 phụ trách ①③ + cắt lát/fine-tune lát; TV2 phụ trách ② hiệu chỉnh nhãn + ④ lịch phối trộn.'
     ))
@@ -225,18 +225,18 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
     add_card(s5, 8.76, 1.05, 4.20, 2.75, '① SC-FRS & Copy-Paste 3×5', [
         'Điểm hóa vùng: mật độ + thưởng vật nhỏ T(a) + trọng số lớp hiếm R(c) − phạt cắt khung biên.',
         'Tham lam tăng biên submodular (bảo đảm 1 − 1/e).',
-        'Hình học (11.250 vùng): phủ tiny 71,7 % (+2,6 điểm vs density) và giảm 34 % khung bị cắt biên.',
+        'Hình học (11.250 vùng): phủ tiny 85,3 % (+2,6 điểm vs density) và giảm 34 % khung bị cắt biên.',
     ], bg=BLUE_LIGHT, title_col=NAVY, fs=11.0)
     add_card(s5, 8.76, 3.98, 4.20, 2.82, '③ EADA (định hướng theo lỗi)', [
         'Đo lỗi miss-rate e(c, s) của R0_fit trên TRAIN-MONITOR (tuyệt đối không chạm VAL/test-dev).',
-        'Phân bổ ngân sách dán có kiểm soát đa dạng: sàn p_min = 0,03, trần p_max = 0,25.',
+        'Làm mượt Empirical Bayes (k = 10), phân bổ water-filling trần cap = 0,15 + giữ ρ = 0,25 phân bố tự nhiên.',
         'Đóng góp chính: Chỉ rõ quy luật "chọn vùng dày đặc" thắng chọn ngẫu nhiên, là nền cho DENS_SF.',
     ], bg=TEAL_LIGHT, title_col=TEAL, fs=11.0)
     add_notes(s5, (
         'SLIDE 5 — CHI TIẾT ① VÀ ③ CỦA TV1 (TV1 ~1 phút):\n'
         'Bên trái là bản đồ nhiệt tỷ lệ bỏ sót thực tế của R0_fit trên TRAIN-MONITOR: nhóm vật nhỏ < 16 px bị bỏ sót tới 85–95%.\n'
-        'Cải tiến ① SC-FRS cải thiện rõ các chỉ số hình học (+2,6 điểm phủ vật siêu nhỏ, giảm 34% hộp bị cắt mép). '
-        'Cải tiến ③ EADA dùng bảng lỗi để ưu tiên nhóm khó mà vẫn giữ đa dạng nhờ chặn sàn/trần xác suất.'
+        'Cải tiến ① SC-FRS cải thiện rõ các chỉ số hình học (phủ tiny 85,3%, +2,6 điểm so với density; giảm 34% hộp bị cắt mép). '
+        'Cải tiến ③ EADA dùng bảng lỗi làm mượt Empirical Bayes (k=10) để ưu tiên nhóm khó mà vẫn giữ đa dạng nhờ trần water-filling cap=0,15 và pha trộn ρ=0,25 phân bố tự nhiên.'
     ))
 
     # ================= SLIDE 6: DATASET & PROTOCOL =================
@@ -246,8 +246,8 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
     add_table(s6, 0.40, 1.08, 6.20, 2.45,
               ['Tập (Split)', 'Số ảnh', 'Số vật', 'Vật/ảnh', '< 8 px', 'Vai trò'],
               [
-                  ['TRAIN-FIT', '5.474', '270.739', '49,5', '4,1 %', 'Train R0_fit, sinh mosaic & TV2'],
-                  ['TRAIN-MON', '997', '72.465', '72,7', '5,0 %', 'Đo lỗi ③ EADA (0 ảnh chạm VAL)'],
+                  ['TRAIN-FIT', '5.474', '270.739', '49,5', '5,1 %', 'Train R0_fit, sinh mosaic & TV2'],
+                  ['TRAIN-MON', '997', '72.465', '72,7', '6,3 %', 'Đo lỗi ③ EADA (0 ảnh chạm VAL)'],
                   ['VAL (cố định)', '548', '38.759', '70,7', '6,0 %', 'Chọn cấu hình (107 ảnh > 100 vật)'],
                   ['Test-dev', '1.610', '75.102', '46,7', '13,0 %', 'Chấm 1 lần duy nhất (bay cao hơn)'],
               ], [0.19, 0.12, 0.14, 0.12, 0.11, 0.32], hi_rows=[2, 3], fs=9.5)
