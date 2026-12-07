@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import docx
@@ -313,12 +314,13 @@ def build_report(out_path: Path, figs_dir: Path):
     add_callout(
         doc,
         'Tóm tắt kết quả cốt lõi phần Thành viên 1 (toàn bộ số liệu nhóm tự đo, lặp 2 seed độc lập)',
-        'Xuất phát từ mô hình nền tự huấn luyện C0 (GFL–ResNet50–FPN) đạt 21,38 mAP / 12,52 APs trên VAL và 17,49 / 8,44 trên test-dev (@100), '
-        'TV1 thực hiện chuỗi 21 thực nghiệm có tách biến (E001–E021) với tiêu chí thắng đăng ký trước khi chạy GPU. Chuỗi kết quả âm ở cỡ ảnh 1× '
-        '(① SC-FRS, ③ EADA, NWD đều chạm trần APs ≈ 13) xác định đúng nút thắt là độ phân giải & thang đo. Từ đó, TV1 đề xuất quy trình chốt '
-        'DENS_SF + cắt lát 2×2 có lọc mép trong (+0,46 mAP) & NMS 0,6 (+3,10 mAP so với GreedyNMM của SAHI), đạt trung bình 2 seed: '
-        'VAL 26,29 mAP (+4,91) / 18,90 APs (+6,38) (@500: 29,66 / 22,41) và test-dev 21,31 mAP (+3,82) / 12,80 APs (+4,36) (@500: 22,94 / 14,40), '
-        'đồng thời giảm 20,3 % báo động giả (FP) trên 11 ảnh demo — chạy hoàn toàn trên Kaggle 2×T4 miễn phí.',
+        'Mô hình nền tự huấn luyện C0 (GFL–ResNet50–FPN) đạt 21,38 mAP / 12,52 APs trên VAL theo giao thức chấm chặt của nhóm (@100 chung mọi lớp); '
+        'chấm theo đúng giao thức của bài báo UAVGen (COCOeval mặc định, 100 hộp mỗi lớp) thì đạt 23,03 / 14,00, so với 24,5 / 15,4 tác giả công bố (mục 4.5). '
+        'Hai cải tiến chính của TV1 (① SC-FRS, ③ EADA) KHÔNG vượt cách chọn vùng theo mật độ (theo ý tưởng FRE-DP của UAVGen): đây là kết quả âm, '
+        'được dùng để chẩn đoán nút thắt độ phân giải. Hệ thống chốt DENS_SF + cắt lát 2×2 đạt VAL 26,29 / 18,90 và test-dev 21,31 / 12,80 (TB 2 seed, @100), '
+        'tức +4,91 / +3,82 mAP so với C0; nhưng phần lớn mức tăng này đến từ phương pháp có sẵn (suy luận và fine-tune cắt lát của SAHI) và từ việc train thêm 50 % số bước. '
+        'Phần do TV1 tự thiết kế đo được: chọn lát theo mật độ +0,47 mAP (VAL, cả 2 seed) nhưng chỉ +0,07 trên test-dev; bộ lọc mép trong +0,46 mAP (VAL). '
+        'Bảng phân rã đầy đủ ở mục 4.3-C, đối chiếu bài báo ở mục 4.5.',
         bg=HEX_HI, border='059669'
     )
 
@@ -394,10 +396,12 @@ def build_report(out_path: Path, figs_dir: Path):
                '(2) Distribution Focal Loss (DFL) biểu diễn mỗi cạnh khung bằng một phân bố xác suất rời rạc thay vì một giá trị đơn, phù hợp với biên mờ của vật nhỏ. '
                'Số tham chiếu bài báo (PAPER-REF): 40,2 AP trên MS-COCO (lịch 1x).')
     add_bullet(doc, 'UAVGen (Li et al., CVPR 2026 — nguồn cảm hứng): ',
-               'Sinh ảnh tổng hợp qua 3 khối: chọn vùng tập trung vật (FRE-DP), mô hình khuếch tán có điều kiện mẫu hình (VPC-DM dựa trên FLUX + ControlNet, ~12 tỷ tham số, đòi GPU A800), và hiệu chỉnh nhãn. '
-               'Số tham chiếu bài báo (PAPER-REF): trên VisDrone với GFL-ResNet50 đạt 24,5 → 25,9 mAP (+1,4). Lưu ý số này chỉ dùng để tham chiếu, không so trực tiếp với số nhóm tự đo vì khác giao thức và bộ chấm.')
+               'Sinh ảnh tổng hợp qua 3 khối: chọn vùng tập trung vật (FRE-DP), mô hình khuếch tán có điều kiện mẫu hình (VPC-DM: FLUX.1-dev đóng băng + ControlNet, điều kiện là nguyên mẫu thị giác và text theo vị trí; train trên 1 GPU A800), và hiệu chỉnh nhãn bằng detector Faster R-CNN. '
+               'Số tham chiếu bài báo (PAPER-REF): trên VisDrone với GFL-ResNet50 đạt 24,5 → 25,9 mAP (+1,4); cùng bảng, CopyPaste cho 23,6 (−0,9), '
+               'GLIGEN 24,8, GeoDiffusion 24,7, AeroGen 24,9. Giao thức tác giả: 1333×800, 12 epoch, batch 16, LR 0,005, suy luận tối đa 3000 hộp/ảnh, NMS 0,5. '
+               'Mã nguồn và dữ liệu sinh chưa công bố (repo GitHub mới có README), nên nhóm không thể tái lập VPC-DM; mục 4.5 đối chiếu phần tái lập được.')
     add_bullet(doc, 'SAHI (Akyon et al., ICIP 2022) & NWD (Wang et al., 2021): ',
-               'SAHI đề xuất suy luận cắt lát chồng mép (gộp GreedyNMM) và fine-tune trên lát (SF), báo cáo tăng +5,1..+6,8 AP50 (chỉ cắt lát) và +12,7..+14,5 AP50 (SF+SAHI) cho FCOS/VFNet/TOOD trên VisDrone. '
+               'SAHI đề xuất suy luận cắt lát chồng mép (bài báo gộp bằng NMS; thư viện sahi mặc định GreedyNMM) và fine-tune trên lát (SF), báo cáo tăng +5,1..+6,8 AP50 (chỉ cắt lát) và +12,7..+14,5 AP50 (SF+SAHI) cho FCOS/VFNet/TOOD trên VisDrone test-dev (maxDets 500). '
                'NWD mô hình hóa khung bao thành Gaussian 2D để đo khoảng cách Wasserstein-2 mượt hơn IoU, báo cáo +6,7 AP trên tập AI-TOD.')
 
     add_heading_2(doc, '3.2. Sơ đồ tổng thể và bảng đối chiếu "Cái có sẵn → TV1 đổi gì"')
@@ -407,11 +411,11 @@ def build_report(out_path: Path, figs_dir: Path):
 
     diff_rows = [
         ['Detector nền', 'GFL–ResNet50–FPN (NeurIPS 2020)', 'Giữ nguyên để so sánh công bằng; thử thay IoU trong ATSS bằng NWD (E013)', 'Không đổi kiến trúc mạng; tách biến riêng phần dữ liệu & thang đo', 'mAP, APs, AP50'],
-        ['Chọn vùng 1×', 'FRE-DP (UAVGen): chỉ đếm mật độ vật, không phạt cắt/trùng', 'Đánh đồng xe to với vật < 8 px; dễ cắt ngang khung tạo nhãn hỏng', '① SC-FRS: trọng số nhỏ T(a) + hiếm R(c) + ngữ cảnh − phạt trùng − phạt cắt (lazy greedy)', 'Cov_tiny, cut; APs VAL (A1-3 vs A1-1)'],
+        ['Chọn vùng 1×', 'FRE-DP (UAVGen, Eq. 10–11): K-means tâm hộp, mỗi tâm chọn cửa sổ chứa trọn nhiều hộp nhất; mọi vật giá trị 1, không phạt cắt/trùng. Mốc A1-1 của nhóm giữ ý "đếm hộp nằm trọn" nhưng ứng viên là lưới + tâm vật, chọn tham lam có phủ (không K-means)', 'Đánh đồng xe to với vật < 8 px; dễ cắt ngang khung tạo nhãn hỏng', '① SC-FRS: trọng số nhỏ T(a) + hiếm R(c) + ngữ cảnh − phạt trùng − phạt cắt (lazy greedy)', 'Cov_tiny, cut; APs VAL (A1-3 vs A1-1)'],
         ['Phân bổ sinh 1×', 'UAVGen sinh đồng loạt; OHEM chọn ca khó trong lúc train', 'Không có phản hồi lỗi theo ô; chỉ học ca khó dễ mất đa dạng lớp', '③ EADA: đo lỗi ngoài mẫu TRAIN-MONITOR, làm mượt Beta, giữ ρ = 25% tự nhiên + trần cap', 'Recall theo ô; APs VAL (A2-2, A3)'],
-        ['Bộ sinh ảnh', 'VPC-DM (FLUX + ControlNet, ~12 tỷ tham số, A800)', 'Không khả thi trên Kaggle T4 16 GB', 'Copy-Paste có kiểm soát trên lưới mosaic 3×5 (768×1280, giữ tỷ lệ 1,04×)', 'Giữ cố định mọi nhánh để tách biến'],
-        ['Suy luận cắt lát', 'SAHI: cắt lát chồng mép + gộp hộp bao ngoài GreedyNMM', 'Khung cụt chạm đường cắt nội bộ gây FP; GreedyNMM làm phình box trong cảnh đông', 'Tự cài src/sliced_infer.py + bộ lọc mép trong (2 px) + NMS 0,6 + chấm @100/@500', 'Ablation E019 (noedge / NMM / WBF)'],
-        ['Fine-tune trên lát (SF)', 'SAHI-SF: lấy lát huấn luyện ngẫu nhiên, ít tách biến bước học', 'Bốc ngẫu nhiên dính ~273 lát rỗng, lãng phí lượt học vào góc thưa vật', 'Đối chứng SF_C cùng số bước + DENS_SF / SAGE_SF (75% lát mật độ/①③ + 25% khám phá) + ablation nhãn biên', 'E017, E018, E020, E021 (2 seed VAL + test-dev)'],
+        ['Bộ sinh ảnh', 'VPC-DM (FLUX.1-dev + ControlNet, train trên A800)', 'Chưa công bố mã/trọng số; không khả thi trên Kaggle T4 16 GB', 'Copy-Paste có kiểm soát trên lưới mosaic 3×5 (768×1280, giữ tỷ lệ 1,04×)', 'Giữ cố định mọi nhánh để tách biến'],
+        ['Suy luận cắt lát', 'SAHI: cắt lát chồng mép; bài báo gộp bằng NMS, thư viện sahi mặc định GreedyNMM (hộp hợp, IOS 0,5)', 'Khung cụt chạm đường cắt nội bộ gây FP; gộp hộp bao ngoài làm phình box trong cảnh đông', 'Tự cài src/sliced_infer.py + lọc box chạm đường cắt nội bộ (2 px, thủ thuật phổ biến khi suy luận theo ô; nhóm tự cài và đo) + NMS 0,6', 'Ablation E019 (noedge / NMM cài lại IoU 0,6 / WBF)'],
+        ['Fine-tune trên lát (SF)', 'SAHI-SF: patch cỡ ngẫu nhiên 480–640 px, dùng hết cùng ảnh gốc, không ưu tiên lát (bản tiết kiệm của nhóm SF_T: 1 lát 2×2 ngẫu nhiên/ảnh)', 'Với 1 lát/ảnh, bốc ngẫu nhiên (SF_T) dính ~273 lát rỗng, lãng phí lượt học vào góc thưa vật', 'Đối chứng SF_C cùng số bước + DENS_SF (chuyển ý tưởng mật độ của FRE-DP sang chọn lát, 25 % khám phá) + ablation nhãn biên', 'E017, E018, E020, E021 (2 seed VAL + test-dev)'],
     ]
     add_styled_table(doc, ['Khối', 'Cái có sẵn (nguồn)', 'Hạn chế quan sát', 'Biến đổi của TV1', 'Đo bằng gì'],
                      diff_rows, col_widths=[2.3, 3.3, 3.5, 4.7, 3.0], highlight_rows=[4, 5], font_size=8.8)
@@ -432,7 +436,7 @@ def build_report(out_path: Path, figs_dir: Path):
     add_para(
         doc,
         'Cơ sở lý thuyết tối ưu tổ hợp: Phần bao phủ có trọng số Σ w_i cộng thưởng lớp mới là hàm đơn điệu dưới mô-đun (monotone submodular), '
-        'nên thuật toán tham lam (greedy) có bảo đảm toán học đạt tối thiểu (1 − 1/e) ≈ 63,2 % giá trị tối ưu toàn cục (Nemhauser et al., 1978), '
+        'nên với ràng buộc chỉ số lượng, tham lam đạt tối thiểu (1 − 1/e) ≈ 63,2 % tối ưu (Nemhauser et al., 1978); code còn trần 4 vùng/ảnh (matroid laminar) nên bảo đảm đúng là ≥ 1/2 (Fisher et al., 1978, phần II), '
         'và được tăng tốc bằng hàng đợi ưu tiên lazy greedy (Minoux, 1978). Hai số hạng phạt trùng lặp (−λ_ov) và phạt cắt ngang khung (−λ_cut) '
         'phá tính submodular một cách có chủ ý để tránh sinh nhãn vỡ; tác động của chúng được kiểm chứng tách biến trực tiếp (A1-1 → A1-2 → A1-3).'
     )
@@ -510,7 +514,7 @@ def build_report(out_path: Path, figs_dir: Path):
         doc,
         'Nhận xét dữ liệu: Mất cân bằng lớp rất lớn (car chiếm 42,21 % so với awning-tricycle chỉ 0,95 % — tỷ lệ 44,6 : 1). '
         'Đáng chú ý, phân bố độ cao giữa VAL và test-dev khác biệt rõ: VAL có mật độ rất cao (70,7 vật/ảnh; 107/548 ảnh có > 100 vật), '
-        'trong khi test-dev thưa hơn (46,7 vật/ảnh) nhưng bay cao hơn hẳn (13,0 % vật < 8 px so với 6,0 % trên VAL).',
+        'trong khi test-dev thưa hơn (46,7 vật/ảnh) nhưng nhiều vật siêu nhỏ hơn hẳn (13,0 % vật < 8 px so với 6,0 % trên VAL).',
         italic=True
     )
     add_figure(doc, figs_dir / 'd0_size_bins.png',
@@ -529,7 +533,13 @@ def build_report(out_path: Path, figs_dir: Path):
     add_bullet(doc, 'Phát hiện về giao thức giới hạn số hộp/ảnh (@100 vs @500): ',
                'Chuẩn COCO mặc định chỉ chấm tối đa 100 hộp/ảnh (@100), trong khi 107/548 ảnh VAL có hơn 100 vật (chiếm 38,6 % tổng vật), '
                'làm nghẽn recall. Bộ chấm chính thức của VisDrone cho phép 500 hộp/ảnh (@500). Nhóm tự cài src/eval_maxdets.py cắt top-K theo từng ảnh '
-               'và tính trực tiếp từ mảng precision của pycocotools; giữ @100 làm bảng chính và báo @500 song song để minh bạch tuyệt đối.')
+               'và tính trực tiếp từ mảng precision của pycocotools; giữ @100 làm bảng chính và báo @500 song song.')
+    add_bullet(doc, 'Giao thức của bài báo khác giao thức của nhóm (phát hiện ngày 07/12): ',
+               'Nhóm cắt top-K hộp mỗi ảnh TÍNH CHUNG cho 10 lớp rồi mới chấm. pycocotools/MMDetection CocoMetric mặc định áp maxDets = 100 '
+               'cho TỪNG lớp trong mỗi ảnh, và UAVGen cho mô hình xuất tới 3000 hộp/ảnh, nên thực tế gần như không bị cắt. '
+               'Chấm lại đúng file dự đoán cũ theo cách của bài báo, C0 tăng từ 21,38 lên 23,03 mAP mà không đổi mô hình. '
+               'Vì vậy mọi so sánh với bài báo trong báo cáo này đều dùng "giao thức bài báo"; các bảng nội bộ giữ @100 của nhóm. '
+               'Hai giao thức xếp hạng các mô hình giống nhau; chỉ mức tuyệt đối khác.')
     add_bullet(doc, 'Phân biệt độ đo hình học và độ đo mô hình: ',
                'Các chỉ số Cov_tiny, Cov_all, cut_boxes của ① SC-FRS chỉ phản ánh chất lượng chọn vùng trên nhãn thật (GEOMETRY), '
                'tuyệt đối không thay thế cho mAP/APs trên VAL sau khi huấn luyện detector.')
@@ -539,7 +549,7 @@ def build_report(out_path: Path, figs_dir: Path):
     s1_rows = [
         ['C0 (baseline ảnh thật)', 'Chỉ ảnh thật TRAIN', '21,38', '35,77', '12,52', 'Mốc đối chứng tự chạy'],
         ['R1 (vùng ngẫu nhiên)', '+ 750 mosaic chọn ngẫu nhiên', '21,32', '35,90', '12,69', 'Chọn vùng bừa không giúp ích'],
-        ['A1-1 (mật độ ≈ FRE-DP)', '+ 750 mosaic chọn theo mật độ', '21,79', '36,50', '13,10', '+0,41 mAP / +0,58 APs vs C0 (s2027: 21,59/13,09)'],
+        ['A1-1 (mật độ theo ý tưởng FRE-DP)', '+ 750 mosaic chọn theo mật độ', '21,79', '36,50', '13,10', '+0,41 mAP / +0,58 APs vs C0 (s2027: 21,59/13,09)'],
         ['A1-3 (① SC-FRS)', '+ 750 mosaic chọn bằng ①', '21,70', '36,30', '12,99', 'Ngang A1-1 trong nhiễu seed (±0,2)'],
         ['A2-2 (③ EADA v1)', '+ 750 mosaic phân bổ theo lỗi', '21,20', '35,80', '12,60', 'Không đạt (kém R1)'],
         ['COMB-A (① + ③ v1)', 'Ghép ① và ③ ở cỡ 1×', '21,77', '36,50', '13,20', 'Ngang A1-1 trong nhiễu seed'],
@@ -553,7 +563,7 @@ def build_report(out_path: Path, figs_dir: Path):
         doc,
         'Không huấn luyện lại, chỉ chạy cắt lát 2×2 chồng 20 % (~1,8×) ở E014 đã tăng APs +2,30 trên VAL (13,10 → 15,40) và +2,95 trên test-dev '
         '(8,81 → 11,76) ở cả 6 mô hình (> 10× nhiễu seed), xác nhận nút thắt là độ phân giải. Tuy nhiên E014 làm tụt APl 2–5 điểm. '
-        'Thử sửa bằng gộp theo ngưỡng cứng 32 px (E015) tuy hồi APl trên VAL nhưng làm tụt test-dev 0,7–1,0 mAP do test-dev bay cao hơn '
+        'Thử sửa bằng gộp theo ngưỡng cứng 32 px (E015) tuy hồi APl trên VAL nhưng làm tụt test-dev 0,7–1,0 mAP do test-dev có phân bố kích thước khác (nhiều vật < 8 px hơn) '
         'nên vật vừa cũng cần phóng to ⇒ bị loại. Phóng mạnh hơn lên lưới 3×3 (~2,6×, E016) làm APs rớt nặng 15,4 → 12,3 trên cả 2 seed vì '
         'lệch thang đo lúc huấn luyện (Hình 5).'
     )
@@ -575,10 +585,36 @@ def build_report(out_path: Path, figs_dir: Path):
     add_styled_table(doc, ['Mô hình (TB 2 seed, cắt lát 2×2)', 'VAL @100 (mAP/APs/APl)', 'VAL @500 (mAP/APs)', 'Test-dev @100 (mAP/APs/APl)', 'Test-dev @500'],
                      s2_rows, col_widths=[4.4, 3.3, 2.7, 3.8, 2.6], highlight_rows=[6], font_size=8.6)
 
+    add_para(doc, 'Phân rã con số +4,91 mAP (VAL) / +3,82 mAP (test-dev): phần nào là của ai?', bold_prefix='')
+    add_para(
+        doc,
+        'Mức tăng từ C0 tới DENS_SF + cắt lát là tổng của năm bước, mỗi bước đã có đối chứng riêng. Bảng dưới tách từng bước (TB 2 seed khi có, @100) '
+        'và ghi rõ nguồn gốc phương pháp. Hai lưu ý về chi phí: cấu hình chốt dùng 1,5× số bước huấn luyện của C0 (9.708 + 4.854) '
+        'và khoảng 2× thời gian suy luận (5 lượt qua mạng thay vì 1).'
+    )
+    wf_rows = [
+        ['C0 → A1-1', 'Thêm 750 mosaic chọn vùng theo mật độ', '+0,31 / +0,58', '+0,09 / +0,28', 'Ý tưởng FRE-DP (UAVGen); bộ sinh Copy-Paste'],
+        ['→ + cắt lát 2×2 khi suy luận', 'Không train lại', '+0,80 / +2,33', '+1,90 / +2,98', 'SAHI (có sẵn); trong đó lọc mép của nhóm +0,46 (VAL)'],
+        ['→ SF_C', 'Train thêm 4.854 vòng trên ảnh toàn cảnh', '+1,36 / +1,22', '+0,59 / +0,59', 'Chỉ do train lâu hơn (đối chứng)'],
+        ['→ SF_T', 'Thay bằng fine-tune trên lát ngẫu nhiên', '+1,97 / +1,62', '+1,17 / +0,40', 'SAHI-SF (có sẵn)'],
+        ['→ DENS_SF', 'Chọn lát theo mật độ, 25 % khám phá', '+0,47 / +0,63', '+0,07 / +0,11', 'TV1 (chuyển FRE-DP sang chọn lát)'],
+        ['Tổng', '', '+4,91 / +6,38', '+3,82 / +4,36', ''],
+    ]
+    add_styled_table(doc, ['Bước', 'Thay đổi', 'VAL mAP / APs', 'Test-dev mAP / APs', 'Nguồn gốc'],
+                     wf_rows, col_widths=[3.2, 4.3, 2.4, 2.6, 4.3], highlight_rows=[4], font_size=8.6)
+    add_para(
+        doc,
+        'Đọc bảng: phần tăng đáng kể nhất đến từ SAHI (cắt lát khi suy luận và khi fine-tune) và từ việc train thêm. Phần do TV1 tự thiết kế có ý nghĩa trên VAL '
+        '(chọn lát mật độ +0,47 cả 2 seed, lọc mép +0,46) nhưng trên test-dev, chọn lát mật độ chỉ còn +0,07 mAP, nằm trong nhiễu. '
+        'Nhóm vì vậy trình bày đóng góp của TV1 là "chuyển và kiểm chứng" (đưa SAHI vào GFL trên VisDrone với đối chứng đầy đủ, '
+        'chuyển ý tưởng mật độ sang chọn lát, lọc mép), không phải một phương pháp mới vượt bài báo.',
+        italic=True
+    )
+
     e19_rows = [
         ['NMS 0,6 + lọc mép 2 px [mặc định TV1]', '25,82 / 27,19 / 18,21', '25,82 / 27,15 / 18,32', '25,82 / 18,27', 'Mốc mặc định'],
         ['Tắt lọc mép trong (sliced_noedge)', '25,37 / 26,76 / 17,89', '25,35 / 26,49 / 18,05', '25,36 / 17,97', '−0,46 mAP / −0,30 APs (chứng minh bộ lọc TV1)'],
-        ['SAHI GreedyNMM (union box)', '22,67 / 22,15 / 16,15', '22,76 / 22,28 / 16,59', '22,72 / 16,37', '−3,10 mAP / −4,95 AP75 (hộp bao phình box)'],
+        ['GreedyNMM cài lại (hộp bao ngoài, IoU ≥ 0,6)', '22,67 / 22,15 / 16,15', '22,76 / 22,28 / 16,59', '22,72 / 16,37', '−3,10 mAP / −4,95 AP75 (hộp bao phình box). SAHI mặc định dùng IOS 0,5, chưa thử'],
         ['Weighted Boxes Fusion (WBF)', '25,88 / 27,08 / 18,17', '25,93 / 27,10 / 18,50', '25,91 / 18,34', '+0,09 mAP (dưới ngưỡng +0,3 → giữ NMS)'],
     ]
     add_styled_table(doc, ['Ablation suy luận E019 (trên SF_T, VAL @100)', 's2026 (mAP/AP75/APs)', 's2027 (mAP/AP75/APs)', 'TB 2 seed', 'Kết luận'],
@@ -597,7 +633,7 @@ def build_report(out_path: Path, figs_dir: Path):
         'lẫn ca hạn chế trung thực (ảnh bay rất cao có 49 vật < 8 px vẫn còn nhiều FN).'
     )
     add_figure(doc, figs_dir / 'fig_qualitative_compare.png',
-               'Hình 7. So sánh trực quan dự đoán trên ảnh VAL thật: ca thắng (trên, giảm 32 % FP) và ca hạn chế ở độ cao bay rất lớn (dưới).',
+               'Hình 7. So sánh trực quan dự đoán trên ảnh VAL thật: ca thắng (trên, giảm 32 % FP) và ca hạn chế ở ảnh có vật rất nhỏ (dưới).',
                width_cm=16.2)
 
     add_heading_2(doc, '4.4. Chương trình Demo và thực nghiệm ngoài tài liệu tham khảo (Tiêu chí 4.4 — 5 điểm)')
@@ -612,23 +648,54 @@ def build_report(out_path: Path, figs_dir: Path):
                '(iii) Tách biến lọc mép trong + NMS vs GreedyNMM vs WBF trên 2 seed (E019); '
                '(iv) Chuyển ý tưởng chọn vùng mật độ & ①+③ sang chọn lát huấn luyện SF (DENS_SF / SAGE_SF / SF_NAIVE / DENS_NAIVE, E018–E021).')
 
+    # =================== SECTION 4.5: paper protocol / reproduction ===================
+    pp_path = figs_dir.parent / 'paper_protocol.json'
+    pp_conclusion = 'Chưa có số đối chiếu (thiếu reports/tv1/paper_protocol.json).'
+    if pp_path.is_file():
+        pp = json.loads(pp_path.read_text(encoding='utf-8'))
+        pp_conclusion = pp['conclusion']
+        add_heading_2(doc, '4.5. Tái lập giao thức UAVGen và đối chiếu cùng điều kiện với bài báo')
+        add_para(
+            doc,
+            'Để trả lời câu hỏi "phương pháp của nhóm so với bài báo gốc ra sao", nhóm đưa toàn bộ phép đo về cùng giao thức của UAVGen: '
+            'cùng GFL-ResNet50-FPN, 1333×800, 12 epoch; chấm bằng COCOeval mặc định (100 hộp mỗi lớp, mô hình không bị cắt số hộp); '
+            'trên VAL 548 ảnh; một lượt suy luận toàn ảnh như bài báo. Các số của bài báo vẫn là PAPER-REF (khác máy, khác seed, tác giả không công bố cấu hình).'
+        )
+        add_para(doc, 'A. Tái lập baseline "Real only":', bold_prefix='')
+        add_styled_table(doc, pp['repro_headers'], pp['repro_rows'], font_size=8.6,
+                         col_widths=[4.6, 2.0, 1.6, 1.6, 1.6, 6.0], highlight_rows=pp.get('repro_hi', []))
+        add_para(doc, pp['repro_note'], italic=True)
+        add_para(doc, 'B. Đặt kết quả của nhóm cạnh Bảng 1 của UAVGen (VAL, giao thức bài báo, một lượt suy luận):', bold_prefix='')
+        add_styled_table(doc, pp['table1_headers'], pp['table1_rows'], font_size=8.4,
+                         col_widths=[4.4, 1.5, 1.5, 1.5, 1.5, 2.0, 5.0], highlight_rows=pp.get('table1_hi', []))
+        add_para(doc, pp['table1_note'], italic=True)
+        add_para(doc, 'C. Kiểm định thống kê các chênh lệch chính (bootstrap ghép cặp theo ảnh, 1.000 lần lấy mẫu lại, giao thức bài báo):', bold_prefix='')
+        add_styled_table(doc, pp['boot_headers'], pp['boot_rows'], font_size=8.4,
+                         col_widths=[5.0, 1.6, 3.4, 3.4, 3.4])
+        add_para(doc, pp['boot_note'], italic=True)
+
     # =================== SECTION 5 (5 pts) ===================
     add_heading_1(doc, '5. Nhận xét, hạn chế và kết luận (Tiêu chí 5 — 5 điểm)')
-    add_bullet(doc, 'Quy luật khoa học thống nhất ở cả hai thang đo (1× và 1,8×): ',
-               'Trong cùng ngân sách bước học, chọn vùng/lát hướng mật độ luôn thắng chọn ngẫu nhiên (A1-1 > R1 ở 1×; DENS_SF > SF_T tới +0,47 mAP / +0,63 APs ở 1,8×), '
-               'trong khi các trọng số phức tạp hơn (① SC-FRS, ③ EADA) nằm trong nhiễu seed so với mật độ thuần (do trùng 87,2 % lát trong lưới 2×2). '
-               'Theo nguyên lý tinh giản (Occam\'s razor), DENS_SF là cấu hình tối ưu nhất vì không cần huấn luyện phụ R0_fit.')
+    add_bullet(doc, 'Trả lời thẳng câu hỏi "① và ③ có tốt hơn cái có sẵn không": ',
+               'Không. Ở cùng ngân sách, ① SC-FRS và ③ EADA ngang cách chọn theo mật độ (theo ý tưởng FRE-DP của UAVGen) trong phạm vi nhiễu seed, ở cả thang 1× lẫn trên lát '
+               '(SAGE_SF ≈ DENS_SF vì trùng 87,2 % lát). Mật độ thì thắng ngẫu nhiên: ở 1× (A1-1 > R1) và trên lát VAL (DENS_SF > SF_T +0,47 mAP cả 2 seed), '
+               'nhưng trên test-dev chênh lệch trên lát chỉ còn +0,07. Kết quả âm này có giá trị chẩn đoán: thêm dữ liệu vật nhỏ không bù được việc mỗi vật quá ít pixel ở tầng P3.')
+    add_bullet(doc, 'Đối chiếu với bài báo UAVGen: ',
+               pp_conclusion)
     add_bullet(doc, 'Giá trị của chuỗi kết quả âm (báo cáo trung thực): ',
-               '①/③/NWD ở 1× chạm trần APs ≈ 13 giúp phát hiện nút thắt độ phân giải; E015 cho thấy ngưỡng pixel cứng không tổng quát sang tập bay cao hơn; '
+               '①/③/NWD ở 1× chạm trần APs ≈ 13 giúp phát hiện nút thắt độ phân giải; E015 cho thấy ngưỡng pixel cứng không tổng quát sang tập có phân bố kích thước khác; '
                'E016 chỉ ra giới hạn lệch thang đo ở lưới 3×3; E019 chứng minh GreedyNMM phình box (−3,10 mAP); E018a & E021 cho thấy nhãn biên naive giúp lát ngẫu nhiên '
                'nhưng bão hòa khi lát mật độ đã đủ dày (~193 nghìn box/lượt).')
     add_bullet(doc, 'Nhận xét thẳng thắn về độ chênh VAL vs test-dev & Hạn chế: ',
                'Trên test-dev, mức tăng tổng của DENS_SF so với C0 vẫn rất lớn (+3,82 mAP / +4,36 APs), nhưng chênh ròng của DENS_SF so với SF_T thu hẹp còn +0,07 mAP / +0,11 APs '
-               '(riêng APl tăng mạnh +1,62: 35,93 → 37,55), khớp D0 vì test-dev thưa hơn và bay cao hơn VAL. Hạn chế còn lại: bộ sinh Copy-Paste chưa tạo ngoại hình mới như diffusion; '
+               '(riêng APl tăng mạnh +1,62: 35,93 → 37,55), khớp D0 vì test-dev thưa hơn và nhiều vật < 8 px hơn VAL. Hạn chế còn lại: bộ sinh Copy-Paste chưa tạo ngoại hình mới như diffusion; '
                'suy luận cắt lát chậm hơn ~2×; kết luận mới kiểm chứng trên họ GFL–ResNet50–FPN.')
     add_bullet(doc, 'Kết luận chốt TV1: ',
-               'Cấu hình cuối cùng DENS_SF + cắt lát 2×2 (lọc mép 2 px + NMS 0,6) nâng độ chính xác từ 21,38 / 12,52 lên 26,29 mAP / 18,90 APs (VAL @100; @500 đạt 29,66 / 22,41) '
-               'và từ 17,49 / 8,44 lên 21,31 mAP / 12,80 APs (test-dev @100; @500 đạt 22,94 / 14,40), hoàn toàn khả thi trên Kaggle 2×T4 miễn phí và đã vượt qua 48 bài kiểm thử tự động.')
+               'Hệ thống DENS_SF + cắt lát 2×2 (lọc mép 2 px + NMS 0,6) đạt 26,29 mAP / 18,90 APs trên VAL và 21,31 / 12,80 trên test-dev (@100, TB 2 seed), '
+               'so với 21,38 / 12,52 và 17,49 / 8,44 của C0. Cái giá: 1,5× số bước huấn luyện và khoảng 2× thời gian suy luận. '
+               'Phần lớn mức tăng là của SAHI và của việc train thêm (bảng phân rã mục 4.3-C); phần do TV1 tự thiết kế là +0,5…+0,9 mAP trên VAL và gần như bằng 0 trên test-dev. '
+               'Đóng góp đáng tin nhất của TV1 là quy trình thực nghiệm: giao thức chống rò rỉ, đối chứng cùng ngân sách, tiêu chí đăng ký trước, '
+               'chuỗi kết quả âm có cơ chế, và phát hiện khác biệt giao thức chấm khiến baseline thấp hơn bài báo 1,6 mAP.')
 
     # =================== SECTION 6: REFERENCES ===================
     add_heading_1(doc, '6. Tài liệu tham khảo')
@@ -642,6 +709,9 @@ def build_report(out_path: Path, figs_dir: Path):
         '[7] Ghiasi et al., "Simple Copy-Paste is a Strong Data Augmentation Method for Instance Segmentation", CVPR 2021.',
         '[8] Shrivastava et al., "Training Region-based Object Detectors with Online Hard Example Mining (OHEM)", CVPR 2016.',
         '[9] Nemhauser, Wolsey, Fisher, "An analysis of approximations for maximizing submodular set functions—I", Mathematical Programming, 1978; Minoux, "Accelerated greedy algorithms", 1978.',
+        '[10] Fisher, Nemhauser, Wolsey, "An analysis of approximations for maximizing submodular set functions—II", Mathematical Programming Study 8, 1978 (tham lam trên matroid: bảo đảm 1/2).',
+        '[11] Solovyev, Wang, Gabruseva, "Weighted boxes fusion: Ensembling boxes from different object detection models", Image and Vision Computing, 2021.',
+        '[12] VisDrone Team, "VisDrone2018-DET-toolkit" (evalDET.m, utils/calcAccuracy.m: AP với maxDets = 500), github.com/VisDrone/VisDrone2018-DET-toolkit.',
     ]
     for ref in refs:
         p = doc.add_paragraph()

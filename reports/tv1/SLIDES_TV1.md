@@ -32,7 +32,7 @@
 **Hình:** công thức ① (khớp `src/region_scfrs.py`):
 - `Score(r|S) = Σ_{i∈F(r)} w_i + λ_div·|lớp mới| − λ_ov·max_{s∈S} IoU(r,s) − λ_cut·cut(r)`
 - `w_i = 1 + λ_tiny·T(a_i) + λ_rare·R(c_i) + λ_ctx·ctx(i,r)`, với `T(a) = min(1, 16/√a)`, R theo effective number (β = 0,999)
-- A1-1 (≈ FRE-DP) là trường hợp riêng `w_i = 1`, không phạt.
+- A1-1 (theo ý tưởng FRE-DP) là trường hợp riêng `w_i = 1`, không phạt.
 
 **Lời nói.** Khung trình bày của nhóm là: cái có sẵn, hạn chế nhóm quan sát được, nhóm đổi chính xác cái gì, và đo được gì. UAVGen chọn vùng mẫu theo mật độ; TV1 thay bằng điểm có trọng số theo độ nhỏ và độ hiếm, giải bằng lazy greedy — phần phủ là submodular nên có bảo đảm 1 − 1/e, hai số hạng phạt phá bảo đảm này một cách có chủ ý. Biến đổi ③ cho bộ sinh nghe phản hồi từ lỗi của detector.
 
@@ -48,7 +48,7 @@
 |---|---|---|
 | C0 baseline | 21,4 | 12,5 |
 | R1 vùng ngẫu nhiên | 21,3 | 12,7 |
-| A1-1 vùng mật độ (≈ FRE-DP) | 21,8 | 13,1 |
+| A1-1 vùng mật độ (theo ý tưởng FRE-DP) | 21,8 | 13,1 |
 | A1-3 **①** | 21,7 | 13,0 |
 | COMB-A **① + ③** | 21,8 | 13,2 |
 

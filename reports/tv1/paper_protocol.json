@@ -1,0 +1,400 @@
+{
+ "repro_headers": [
+  "Cấu hình",
+  "Nguồn",
+  "mAP",
+  "AP50",
+  "APs",
+  "Ghi chú"
+ ],
+ "repro_rows": [
+  [
+   "UAVGen \"Real only\" (PAPER-REF)",
+   "bài báo",
+   "24,5",
+   "42,1",
+   "15,4",
+   "8×RTX 3080Ti, batch 16, LR 0,005, 12 epoch, 1333×800"
+  ],
+  [
+   "C0, giao thức nhóm (@100 chung 10 lớp)",
+   "E004",
+   "21,38",
+   "35,77",
+   "12,52",
+   "Cùng mô hình, chỉ khác cách chấm"
+  ],
+  [
+   "C0 s2026, giao thức bài báo",
+   "E027",
+   "23,03",
+   "39,93",
+   "14,00",
+   "Chấm lại đúng file dự đoán cũ"
+  ],
+  [
+   "C0 s2027, giao thức bài báo",
+   "E028 (K44)",
+   "23,09",
+   "40,12",
+   "14,01",
+   "Seed thứ hai của baseline"
+  ],
+  [
+   "C0_PLR: LR của bài báo (0,005 @ batch 16)",
+   "E028 (K43)",
+   "21,11",
+   "37,22",
+   "12,60",
+   "Khoảng cách tới 24,5: −3,39"
+  ]
+ ],
+ "repro_hi": [
+  0
+ ],
+ "repro_note": "Chỉ riêng việc chấm theo đúng giao thức của bài báo đã thu hẹp khoảng cách từ 3,12 xuống 1,47 mAP. Baseline tốt nhất nhóm đo được đạt 23,09 mAP, cách số công bố 1,41 mAP. Chưa tái lập được: đổi LR về đúng LR mỗi ảnh của bài báo (C0_PLR) còn làm giảm, nên LR không phải nguyên nhân. Phần chênh còn lại chưa giải thích được; ứng viên chưa kiểm: batch 16 trên 8 GPU so với batch 8 trên 2×T4, cách xử lý vùng ignore/crowd, và tập chấm của bài báo (bài ghi 1.580 ảnh test, trùng số ảnh test-challenge). Thêm NMS 0,5 như bài báo chỉ đổi −0,1; không ảnh nào chạm trần hộp, nên trần 3000 hộp/ảnh của bài báo không tạo khác biệt.",
+ "table1_headers": [
+  "Phương pháp (VAL, 1 lượt suy luận)",
+  "mAP",
+  "AP50",
+  "AP75",
+  "APs",
+  "Δ mAP",
+  "Ghi chú"
+ ],
+ "table1_rows": [
+  [
+   "Real only (PAPER-REF)",
+   "24,5",
+   "42,1",
+   "24,5",
+   "15,4",
+   "—",
+   "UAVGen, Bảng 1"
+  ],
+  [
+   "CopyPaste (PAPER-REF)",
+   "23,6",
+   "41,0",
+   "23,5",
+   "14,7",
+   "−0,9",
+   "UAVGen, Bảng 1"
+  ],
+  [
+   "GLIGEN (PAPER-REF)",
+   "24,8",
+   "43,0",
+   "24,6",
+   "15,6",
+   "+0,3",
+   "UAVGen, Bảng 1"
+  ],
+  [
+   "GeoDiffusion (PAPER-REF)",
+   "24,7",
+   "42,9",
+   "24,7",
+   "15,4",
+   "+0,2",
+   "UAVGen, Bảng 1"
+  ],
+  [
+   "AeroGen (PAPER-REF)",
+   "24,9",
+   "43,3",
+   "24,5",
+   "15,6",
+   "+0,4",
+   "UAVGen, Bảng 1"
+  ],
+  [
+   "UAVGen (PAPER-REF)",
+   "25,9",
+   "44,8",
+   "26,0",
+   "16,7",
+   "+1,4",
+   "UAVGen, Bảng 1"
+  ],
+  [
+   "C0 nhóm (ảnh thật, TB 2 seed)",
+   "23,06",
+   "40,02",
+   "23,22",
+   "14,00",
+   "+0,00",
+   "mốc so sánh của nhóm"
+  ],
+  [
+   "R1: Copy-Paste, vùng ngẫu nhiên",
+   "23,02",
+   "40,08",
+   "22,84",
+   "14,16",
+   "−0,04",
+   "750 mosaic, cùng 9.708 vòng"
+  ],
+  [
+   "A1-1: Copy-Paste, vùng mật độ theo ý tưởng FRE-DP (TB 2 seed)",
+   "23,45",
+   "40,73",
+   "23,70",
+   "14,57",
+   "+0,38",
+   "tái lập ý tưởng FRE-DP"
+  ],
+  [
+   "A1-3: ① SC-FRS",
+   "23,45",
+   "40,52",
+   "23,59",
+   "14,52",
+   "+0,39",
+   "cải tiến ① của TV1"
+  ],
+  [
+   "COMB-A: ① + ③",
+   "23,50",
+   "40,82",
+   "23,66",
+   "14,66",
+   "+0,44",
+   "cải tiến ①+③ của TV1"
+  ],
+  [
+   "LITE_DENS: mosaic mật độ + lát mật độ, train từ đầu",
+   "23,41",
+   "40,04",
+   "23,76",
+   "14,15",
+   "+0,35",
+   "cùng ngân sách 9.708 vòng, 1 lượt suy luận"
+  ]
+ ],
+ "table1_hi": [
+  5,
+  11
+ ],
+ "table1_note": "Các hàng của nhóm cùng giao thức chấm và cùng 1 lượt suy luận như bài báo; Δ của nhóm tính so với C0 của nhóm, Δ của bài báo tính so với \"Real only\" của bài báo. Chỉ nên so Δ (mức tăng tương đối), không so số tuyệt đối, vì baseline hai bên chưa trùng nhau và bài báo chỉ có 1 lần chạy. Hệ thống cắt lát (DENS_SF) không đưa vào bảng này vì tốn 1,5× bước train và ~2× thời gian suy luận, khác điều kiện của Bảng 1.",
+ "boot_headers": [
+  "Chênh lệch",
+  "Tập",
+  "Δ mAP [KTC 95 %]",
+  "Δ APs [KTC 95 %]",
+  "Kết luận"
+ ],
+ "boot_rows": [
+  [
+   "R1 − C0 (Copy-Paste vùng ngẫu nhiên)",
+   "VAL full",
+   "−0,01 [-0,30; 0,24]",
+   "+0,17 [-0,20; 0,50]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "A1-1 − C0 (mosaic mật độ, s2026)",
+   "VAL full",
+   "+0,55 [0,28; 0,77]",
+   "+0,53 [0,19; 0,87]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "A1-1 s2027 − C0",
+   "VAL full",
+   "+0,26 [-0,03; 0,60]",
+   "+0,62 [0,20; 1,02]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "A1-3 (① SC-FRS) − A1-1",
+   "VAL full",
+   "−0,14 [-0,33; 0,09]",
+   "−0,01 [-0,31; 0,19]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "C0 cắt lát − C0 toàn ảnh (SAHI)",
+   "VAL",
+   "+2,16 [1,80; 2,51]",
+   "+3,73 [3,25; 4,29]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "SF_T − SF_C (fine-tune trên lát), s2026",
+   "VAL sliced",
+   "+2,12 [1,80; 2,44]",
+   "+2,00 [1,61; 2,39]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "SF_T − SF_C, s2027",
+   "VAL sliced",
+   "+2,15 [1,84; 2,45]",
+   "+1,76 [1,31; 2,23]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "DENS_SF − SF_T (chọn lát mật độ), s2026",
+   "VAL sliced",
+   "+0,52 [0,29; 0,73]",
+   "+0,45 [0,15; 0,77]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "DENS_SF − SF_T, s2027",
+   "VAL sliced",
+   "+0,37 [0,14; 0,62]",
+   "+0,72 [0,39; 1,02]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "A1-1 − C0",
+   "test-dev full",
+   "+0,18 [-0,01; 0,35]",
+   "+0,39 [0,18; 0,54]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "SF_T − SF_C, s2026",
+   "test-dev sliced",
+   "+1,23 [1,04; 1,42]",
+   "+0,52 [0,33; 0,75]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "DENS_SF − SF_T, s2026",
+   "test-dev sliced",
+   "+0,14 [-0,02; 0,28]",
+   "+0,18 [-0,02; 0,33]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "DENS_SF − SF_T, s2027",
+   "test-dev sliced",
+   "+0,01 [-0,16; 0,14]",
+   "+0,04 [-0,16; 0,23]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "LITE_DENS − C0 (cùng ngân sách, 1 lượt)",
+   "VAL full",
+   "+0,38 [0,08; 0,65]",
+   "+0,16 [-0,20; 0,49]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "LITE_DENS − A1-1",
+   "VAL full",
+   "−0,17 [-0,43; 0,10]",
+   "−0,37 [-0,70; -0,10]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "LITE_DENS − C0",
+   "test-dev full",
+   "+0,11 [-0,10; 0,30]",
+   "−0,17 [-0,41; -0,01]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "C0 s2027 − C0 s2026 (nhiễu seed baseline)",
+   "VAL full",
+   "+0,06 [-0,26; 0,36]",
+   "+0,02 [-0,38; 0,39]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "C0_PLR (LR bài báo) − C0",
+   "VAL full",
+   "−1,93 [-2,21; -1,67]",
+   "−1,39 [-1,70; -1,08]",
+   "khác 0 (95 %)"
+  ],
+  [
+   "LITE_DENS − C0 s2027",
+   "VAL full",
+   "+0,32 [0,00; 0,60]",
+   "+0,14 [-0,20; 0,47]",
+   "chưa phân biệt được với 0"
+  ],
+  [
+   "LITE_DENS − C0, cả hai cắt lát (hậu kiểm)",
+   "VAL sliced",
+   "+2,80 [2,44; 3,18]",
+   "+3,09 [2,63; 3,61]",
+   "khác 0 (95 %)"
+  ]
+ ],
+ "boot_note": "Khoảng tin cậy 95 % theo phân vị bootstrap, lấy mẫu lại ảnh của tập đánh giá (cùng tập ảnh cho hai mô hình). Khoảng này chỉ phản ánh sai số do chọn ảnh, không phản ánh dao động do seed huấn luyện (đo riêng bằng 2 seed, khoảng ±0,2). Một chênh lệch được coi là có thật khi khoảng tin cậy không chứa 0 VÀ cùng chiều ở cả hai seed.",
+ "conclusion": "Cùng giao thức chấm, cùng detector và cùng ngân sách, chọn vùng theo mật độ với bộ sinh Copy-Paste cho +0,38 mAP so với C0, tốt hơn CopyPaste trong bài báo (−0,9) và ngang AeroGen (+0,4), nhưng thấp hơn UAVGen (+1,4) vốn dùng bộ sinh khuếch tán FLUX. Biến thể \"UAVGen-lite\" của nhóm (LITE_DENS: thay ảnh sinh bằng vùng trọng tâm phóng to lấy từ ảnh thật, train từ đầu cùng ngân sách) đạt +0,35 mAP , chưa đạt mức tăng của UAVGen (kết quả âm theo tiêu chí đăng ký trước E028). Quan sát hậu kiểm (không phải tiêu chí đăng ký): khi suy luận cắt lát 2×2, LITE_DENS đạt 28,00 so với 25,29 của C0 (+2,71), tức dữ liệu lát chỉ phát huy khi thang đo lúc suy luận khớp lúc train; đổi lại tốn 5 lượt suy luận. Baseline của nhóm theo giao thức bài báo đạt 23,09 so với 24,5 công bố.",
+ "slide_t1_headers": [
+  "Phương pháp (VAL, giao thức bài báo)",
+  "mAP",
+  "Δ",
+  "Nguồn"
+ ],
+ "slide_t1_rows": [
+  [
+   "UAVGen Real only → UAVGen (PAPER-REF)",
+   "24,5 → 25,9",
+   "+1,4",
+   "bài báo"
+  ],
+  [
+   "CopyPaste (PAPER-REF)",
+   "23,6",
+   "−0,9",
+   "bài báo"
+  ],
+  [
+   "AeroGen (PAPER-REF)",
+   "24,9",
+   "+0,4",
+   "bài báo"
+  ],
+  [
+   "C0 nhóm",
+   "23,06",
+   "—",
+   "nhóm"
+  ],
+  [
+   "R1 Copy-Paste ngẫu nhiên",
+   "23,02",
+   "−0,04",
+   "nhóm"
+  ],
+  [
+   "A1-1 Copy-Paste mật độ (2 seed)",
+   "23,45",
+   "+0,38",
+   "nhóm"
+  ],
+  [
+   "LITE_DENS (lát mật độ, cùng ngân sách)",
+   "23,41",
+   "+0,35",
+   "nhóm"
+  ]
+ ],
+ "slide_t1_hi": [
+  0,
+  6
+ ],
+ "slide_bullets": [
+  [
+   "Cùng giao thức với bài báo: ",
+   "C0 của nhóm 21,38 (cách chấm cũ) → 23,03 (cách chấm của bài báo); baseline tốt nhất 23,09 so với 24,5 công bố."
+  ],
+  [
+   "Mức tăng nhờ dữ liệu (1 lượt suy luận, cùng ngân sách): ",
+   "nhóm +0,38 (A1-1), +0,35 (LITE_DENS) so với UAVGen +1,4 dùng bộ sinh khuếch tán FLUX.1-dev."
+  ],
+  [
+   "Con số 26,29 / 21,31 là của cả hệ thống: ",
+   "phần lớn đến từ SAHI và train thêm 50 % bước; phần TV1 tự thiết kế +0,47 VAL / +0,07 test-dev."
+  ]
+ ],
+ "slide_notes": "Slide này trả lời câu hỏi công bằng. Bên trái là Bảng 1 của UAVGen đặt cạnh kết quả của nhóm, cùng giao thức chấm và cùng một lượt suy luận; chỉ nên so mức tăng. Bên phải là phân rã con số 4,91: phần lớn là SAHI và train thêm, phần em tự thiết kế là 0,47 trên VAL và gần như 0 trên test-dev."
+}

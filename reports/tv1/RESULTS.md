@@ -37,7 +37,7 @@ Box toàn ảnh nếu √(w·h) ≥ 32, box từ lát nếu nhỏ hơn, rồi NM
 | Test-dev cắt lát → gộp | 19,50 → 18,66 | 11,76 → 11,46 | 28,28 → 26,80 | 29,78 → 30,30 |
 
 - Trên VAL, 5/6 mô hình giảm nhẹ mAP; trên test-dev, cả 6 giảm 0,7–1,0 mAP ⇒ không chấp nhận.
-- Nguyên nhân đo được: trên test-dev, cắt lát *tăng* APm (vật bay cao hơn), nên ngưỡng cứng 32 px vứt bỏ các box vừa có ích.
+- Nguyên nhân đo được: trên test-dev, cắt lát *tăng* APm (test-dev nhiều vật nhỏ hơn), nên ngưỡng cứng 32 px vứt bỏ các box vừa có ích.
 
 ## Lưới 3×3 (E016, kết quả âm)
 
@@ -118,3 +118,46 @@ Cùng xuất phát `A1-1` (`k09` s2026 / `k13` s2027), +4.854 vòng, chấm `sli
 - Cắt lát không fine-tune (E014) tăng `APs` `+2,3` (VAL) / `+3,0` (test-dev) nhưng tụt `APl` 2–4 điểm; fine-tune trên lát gỡ đánh đổi `APm`/`APl` và giảm mạnh FP.
 - Phía train chọn vùng Copy-Paste 1× (750 mosaic) cộng dồn với cắt lát nhưng nhỏ (`+0,3 mAP / +0,5 APs` so với `C0`); các cách chọn vùng phức tạp hơn ở cả 1× lẫn 1,8× đều nằm trong nhiễu seed so với chọn theo mật độ (`A1-1`, `DENS_SF`).
 - Tái lập: `python -m kaggle.runner --stages env,infer --models NAME=glob --infer-splits val,testdev --infer-modes full,sliced`.
+
+## Đối chiếu giao thức bài báo UAVGen (E027, 07/12/2026)
+
+**Khác biệt giao thức chấm.**
+- Nhóm cắt top-K hộp mỗi ảnh *chung cho 10 lớp* rồi chấm (`src/eval_maxdets.py`).
+- UAVGen cho mô hình xuất tới 3000 hộp/ảnh (NMS 0,5, score 0,05) và chấm COCO mặc định, tức `maxDets = 100` *cho từng lớp*.
+- Chấm lại đúng các file dự đoán cũ (≤ 500 hộp/ảnh, không ảnh nào chạm trần) bằng COCOeval mặc định. Script: `eval_paper_protocol.py`, lưu ở scratchpad phiên 07/12.
+
+| VAL, toàn ảnh | Giao thức nhóm `@100` mAP / AP50 / APs | Giao thức bài báo mAP / AP50 / AP75 / APs / APm / APl |
+|---|---|---|
+| UAVGen "Real only" (PAPER-REF) | — | 24,5 / 42,1 / 24,5 / 15,4 / 36,1 / 37,9 |
+| C0 | 21,38 / 35,77 / 12,52 | 23,03 / 39,93 / 23,28 / 14,00 / 34,31 / 42,26 |
+| R1 | 21,32 / 35,87 / 12,69 | 23,02 / 40,08 / 22,84 / 14,16 / 34,19 / 38,65 |
+| A1-1 | 21,79 / 36,50 / 13,10 | 23,59 / 40,87 / 23,85 / 14,53 / 35,14 / 38,47 |
+| A1-1 s2027 | 21,59 / 36,40 / 13,09 | 23,30 / 40,59 / 23,56 / 14,61 / 34,59 / 40,60 |
+| A1-3 (①) | 21,70 / 36,31 / 12,99 | 23,45 / 40,52 / 23,59 / 14,52 / 34,85 / 37,84 |
+| COMB-A (①+③) | 21,77 / 36,48 / 13,20 | 23,50 / 40,82 / 23,66 / 14,66 / 34,91 / 41,26 |
+
+| Test-dev, toàn ảnh | Giao thức nhóm `@100` mAP / APs | Giao thức bài báo mAP / AP50 / APs |
+|---|---|---|
+| C0 | 17,49 / 8,44 | 18,28 / 32,54 / 9,13 |
+| R1 | 17,41 / 8,49 | 18,23 / 32,42 / 9,21 |
+| A1-1 | 17,65 / 8,81 | 18,45 / 32,77 / 9,52 |
+| A1-1 s2027 | 17,51 / 8,62 | 18,32 / 32,56 / 9,34 |
+| A1-3 | 17,64 / 8,66 | 18,47 / 32,84 / 9,39 |
+| COMB-A | 17,56 / 8,61 | 18,39 / 32,85 / 9,32 |
+
+- Thứ hạng 6 mô hình trên VAL giống hệt nhau ở hai giao thức. Chỉ mức tuyệt đối dịch lên khoảng +1,7.
+- Thêm NMS 0,5 như bài báo: C0 VAL 22,92 (−0,1).
+- **Mức tăng tương đối nhờ dữ liệu (giao thức bài báo, VAL):**
+  - Nhóm: R1 −0,01; A1-1 +0,42 (TB 2 seed); A1-3 +0,42; COMB-A +0,47.
+  - Bài báo: CopyPaste −0,9; GLIGEN +0,3; GeoDiffusion +0,2; AeroGen +0,4; UAVGen +1,4.
+
+## Phân rã mức tăng của hệ thống chốt (giao thức nhóm `@100`, TB 2 seed khi có)
+
+| Bước | VAL mAP / APs | Test-dev mAP / APs | Nguồn gốc |
+|---|---|---|---|
+| C0 → A1-1 | +0,31 / +0,58 | +0,09 / +0,28 | FRE-DP (UAVGen), bộ sinh Copy-Paste |
+| → cắt lát 2×2 khi suy luận | +0,80 / +2,33 | +1,90 / +2,98 | SAHI; lọc mép của nhóm đóng góp +0,46 (VAL, đo trên SF_T) |
+| → SF_C (+4.854 vòng ảnh toàn cảnh) | +1,36 / +1,22 | +0,59 / +0,59 | chỉ do train thêm |
+| → SF_T (fine-tune lát ngẫu nhiên) | +1,97 / +1,62 | +1,17 / +0,40 | SAHI-SF |
+| → DENS_SF (chọn lát mật độ) | +0,47 / +0,63 | +0,07 / +0,11 | TV1 |
+| **Tổng** | **+4,91 / +6,38** | **+3,82 / +4,36** | chi phí 1,5× bước train, ~2× suy luận |

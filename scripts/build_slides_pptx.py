@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 from PIL import Image
 
@@ -278,7 +279,7 @@ def build_deck(out_path: Path, figs_dir: Path):
     prs.slide_width = SLIDE_W
     prs.slide_height = SLIDE_H
     blank = prs.slide_layouts[6]
-    TOTAL = 10
+    TOTAL = 11
 
     # ================= SLIDE 1: COVER =================
     s1 = prs.slides.add_slide(blank)
@@ -320,9 +321,9 @@ def build_deck(out_path: Path, figs_dir: Path):
     r2.font.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
 
     # 3 summary KPI pills on cover
-    add_kpi_card(s1, 0.8, 4.25, 3.65, 1.35, '26,29 mAP / 18,90 APs', 'VAL @100 (TB 2 seed)', '+4,91 mAP / +6,38 APs so với C0', bg=TEAL)
-    add_kpi_card(s1, 4.8, 4.25, 3.65, 1.35, '21,31 mAP / 12,80 APs', 'Test-dev @100 (chạy 1 lần)', '+3,82 mAP / +4,36 APs so với C0', bg=NAVY)
-    add_kpi_card(s1, 8.8, 4.25, 3.7, 1.35, '21 Thực nghiệm · 2 Seed', 'Tách biến & Đăng ký trước', 'Chạy 100% trên Kaggle 2×T4 miễn phí', bg=NAVY)
+    add_kpi_card(s1, 0.8, 4.25, 3.65, 1.35, '26,29 mAP / 18,90 APs', 'Hệ thống chốt — VAL @100 (TB 2 seed)', '+4,91 vs C0, gồm SAHI và +50 % bước train', bg=TEAL)
+    add_kpi_card(s1, 4.8, 4.25, 3.65, 1.35, '21,31 mAP / 12,80 APs', 'Hệ thống chốt — Test-dev @100', '+3,82 vs C0; phần TV1 tự thiết kế: +0,07', bg=NAVY)
+    add_kpi_card(s1, 8.8, 4.25, 3.7, 1.35, 'C0: 21,38 → 23,03', 'Chấm theo giao thức UAVGen', 'cùng mô hình; bài báo báo 24,5 (slide 10)', bg=NAVY)
 
     # Author & Date footer on cover
     ab = s1.shapes.add_textbox(Inches(0.8), Inches(6.05), Inches(11.8), Inches(1.0))
@@ -338,7 +339,7 @@ def build_deck(out_path: Path, figs_dir: Path):
     ap2 = atf.add_paragraph()
     ap2.space_before = Pt(4)
     ar2 = ap2.add_run()
-    ar2.text = 'Dataset: VisDrone2019-DET (10 lớp)  •  Detector nền: GFL–ResNet50–FPN  •  Tháng 12/2026  •  Trang 1 / 10'
+    ar2.text = 'Dataset: VisDrone2019-DET (10 lớp)  •  Detector nền: GFL–ResNet50–FPN  •  Tháng 12/2026  •  Trang 1 / 11'
     ar2.font.name = FONT
     ar2.font.size = Pt(11.5)
     ar2.font.color.rgb = RGBColor(0x94, 0xA3, 0xB8)
@@ -383,7 +384,7 @@ def build_deck(out_path: Path, figs_dir: Path):
     add_header_footer(s4, '3. Kiến trúc bài báo gốc vs. Biến đổi của TV1 (SAGE-UAV)', 'Tiêu chí 3', 4, TOTAL,
                       'UAVGen (CVPR 2026); SAHI (ICIP 2022); GFL (NeurIPS 2020); quy trình cải tiến SAGE-UAV (TV1)')
     add_picture_fit(s4, figs_dir / 'fig_architecture_sage_uav.png', 0.25, 0.96, 12.83, 6.0)
-    add_notes(s4, 'Slide này tóm tắt rõ cái có sẵn và phần TV1 tự đổi. Phần trên là hai bài báo gốc: UAVGen (CVPR 2026) dùng FLUX 12 tỷ tham số cần A800 và chỉ chọn vùng theo mật độ; SAHI (ICIP 2022) dùng GreedyNMM dễ phình khung và fine-tune trên lát bốc ngẫu nhiên. Phần dưới là quy trình 2 chặng của TV1 chạy gọn trên Kaggle 2xT4: Chặng 1 kiểm chứng ①③ và chẩn đoán trần độ phân giải; Chặng 2 chuyển chọn lát mật độ vào SF (DENS_SF) kết hợp lọc mép trong và NMS 0,6.')
+    add_notes(s4, 'Slide này tóm tắt rõ cái có sẵn và phần TV1 tự đổi. Phần trên là hai bài báo gốc: UAVGen (CVPR 2026) dùng FLUX.1-dev + ControlNet train trên A800, chưa công bố mã, và chọn vùng theo mật độ (K-means tâm hộp); SAHI (ICIP 2022) fine-tune trên patch cỡ ngẫu nhiên, thư viện sahi gộp mặc định bằng GreedyNMM dễ phình khung. Phần dưới là quy trình 2 chặng của TV1 chạy gọn trên Kaggle 2xT4: Chặng 1 kiểm chứng ①③ và chẩn đoán trần độ phân giải; Chặng 2 chuyển chọn lát mật độ vào SF (DENS_SF) kết hợp lọc mép trong và NMS 0,6.')
 
     # ================= SLIDE 5: FORMULAS & MODULE ANALYSIS =================
     s5 = prs.slides.add_slide(blank)
@@ -394,7 +395,7 @@ def build_deck(out_path: Path, figs_dir: Path):
         ('Hàm điểm: ', 'Score(r|S) = Σ w_i + λ_div·|lớp mới| − λ_ov·IoU − λ_cut·cut(r)'),
         ('Trọng số vật: ', 'w_i = 1 + λ_tiny·min(1, 16/√a) + λ_rare·R(c) + λ_ctx·ctx'),
         ('Độ hiếm lớp: ', 'Effective Number (Cui 2019, β = 0,999) mượt hơn 1/n.'),
-        ('Lý thuyết tối ưu: ', 'phần phủ là monotone submodular → lazy greedy đạt ≥ (1−1/e) ≈ 63%; hai phạt trừ phá tính này có chủ ý để giảm 34% khung bị cắt.'),
+        ('Lý thuyết tối ưu: ', 'phần phủ là monotone submodular → tham lam ≥ (1−1/e) khi chỉ giới hạn số vùng; thêm trần 4 vùng/ảnh (matroid) → ≥ 1/2; hai phạt trừ phá tính này có chủ ý để giảm 34% khung bị cắt.'),
     ], bg=BLUE_LIGHT, border=RGBColor(0x93, 0xC5, 0xFD), fs=11)
 
     add_card(s5, 0.35, 3.92, 5.55, 2.95, '③ EADA (lỗi ngoài mẫu) → Nối sang DENS_SF / SAGE_SF', [
@@ -433,7 +434,7 @@ def build_deck(out_path: Path, figs_dir: Path):
     add_card(s6, 7.25, 4.05, 5.73, 2.82, 'Phát hiện quan trọng về giao thức @100 vs @500', [
         ('Trần recall @100: ', 'COCO mặc định chỉ chấm 100 box/ảnh, nhưng 107/548 ảnh VAL có > 100 vật (38,6 % tổng số vật)!'),
         ('Tác động giao thức: ', 'chỉ nâng trần 100 → 500 (chuẩn toolkit VisDrone) đã tăng +1,8 đến +3,4 mAP mà không đổi mô hình.'),
-        ('Minh bạch báo cáo: ', 'giữ @100 làm bảng chính (khớp mọi thí nghiệm đầu) và báo song song @500; không so thắng/thua trực tiếp với số UAVGen PAPER-REF (24,5 → 25,9).'),
+        ('Khác bài báo: ', 'nhóm cắt top-K chung 10 lớp; UAVGen/pycocotools tính 100 hộp MỖI LỚP. Chấm lại cùng file: C0 21,38 → 23,03 (bài báo 24,5). So với bài báo phải dùng giao thức này (slide 10).'),
     ], bg=RED_LIGHT, border=RGBColor(0xFC, 0xA5, 0xA5), title_col=RED_DARK, fs=11.5)
     add_notes(s6, 'Slide 6 mô tả dataset D0 và độ đo. Điểm đáng chú ý là hai phát hiện dữ liệu rất thực tế: thứ nhất test-dev có 13% vật dưới 8 px (gấp đôi VAL), thứ hai 107/548 ảnh VAL có trên 100 vật nên giao thức @100 của COCO bị nghẽn recall so với @500 của VisDrone. Nhóm giữ @100 làm bảng chính và báo @500 song song để hoàn toàn minh bạch.')
 
@@ -447,7 +448,7 @@ def build_deck(out_path: Path, figs_dir: Path):
               [
                   ['C0 (baseline ảnh thật)', '21,38', '12,52', 'Mốc tự chạy'],
                   ['R1 (vùng ngẫu nhiên)', '21,32', '12,69', 'Không giúp'],
-                  ['A1-1 (mật độ ≈ FRE-DP)', '21,79', '13,10', '+0,4 / +0,6 vs C0'],
+                  ['A1-1 (mật độ theo ý tưởng FRE-DP)', '21,79', '13,10', '+0,4 / +0,6 vs C0'],
                   ['A1-3 (① SC-FRS)', '21,70', '12,99', 'Ngang A1-1'],
                   ['COMB-A (① + ③ v1)', '21,77', '13,20', 'Ngang A1-1'],
                   ['NWD (trong ATSS, C=28)', '21,90', '13,00', 'Không đạt (+0,5)'],
@@ -456,7 +457,7 @@ def build_deck(out_path: Path, figs_dir: Path):
     add_card(s7, 0.35, 4.02, 5.55, 2.85, 'Chuỗi chẩn đoán dẫn tới Fine-tune trên lát', [
         ('Trần độ phân giải: ', '5 hướng 1× (①, ③, D1400, NWD) cùng kẹt APs ≈ 13.'),
         ('E014 (lưới 2×2 ~1,8×): ', 'không train lại đã tăng APs 13,1 → 15,4 (+2,3 VAL) và +3,0 (test-dev) ở 6/6 mô hình!'),
-        ('E015 (gộp 32 px — loại): ', 'hồi APl trên VAL nhưng test-dev giảm −0,8 mAP do lệch độ cao bay.'),
+        ('E015 (gộp 32 px — loại): ', 'hồi APl trên VAL nhưng test-dev giảm −0,8 mAP do phân bố kích thước khác.'),
         ('E016 (lưới 3×3 ~2,6× — loại): ', 'APs rớt 15,4 → 12,3 (cả 2 seed) vì lệch thang đo lúc train ⇒ cần SF!'),
     ], bg=WHITE, border=BORDER, fs=11)
 
@@ -465,14 +466,14 @@ def build_deck(out_path: Path, figs_dir: Path):
 
     # ================= SLIDE 8: STAGE 2 BREAKTHROUGH & ABLATIONS =================
     s8 = prs.slides.add_slide(blank)
-    add_header_footer(s8, '4. Đột phá DENS_SF & Tách biến đủ 2 seed (E017–E021, E019)', 'Tiêu chí 4.3', 8, TOTAL,
+    add_header_footer(s8, '4. Chặng 2: fine-tune trên lát, DENS_SF & tách biến 2 seed (E017–E021, E019)', 'Tiêu chí 4.3', 8, TOTAL,
                       'E017–E021 (K25–K32): trung bình 2 seed độc lập (2026 & 2027), test-dev chạy 1 lần')
 
     add_picture_fit(s8, figs_dir / 'sf_ablation_2seed.png', 0.25, 0.96, 12.83, 4.38)
 
-    add_kpi_card(s8, 0.35, 5.45, 3.05, 1.45, '26,29 / 18,90', 'DENS_SF★ — VAL @100', '+4,91/+6,38 vs C0 · +0,47/+0,63 vs SF_T', bg=TEAL)
-    add_kpi_card(s8, 3.55, 5.45, 3.05, 1.45, '21,31 / 12,80', 'DENS_SF★ — Test-dev @100', '+3,82/+4,36 vs C0 · APl 37,55 (+1,62)', bg=NAVY)
-    add_kpi_card(s8, 6.75, 5.45, 3.05, 1.45, '+0,46 & +3,10', 'E019 Hậu xử lý (2 seed)', 'Lọc mép cứu +0,46 · NMS thắng NMM +3,10', bg=NAVY)
+    add_kpi_card(s8, 0.35, 5.45, 3.05, 1.45, '26,29 / 18,90', 'DENS_SF★ — VAL @100', '+0,47 / +0,63 vs SF_T (phần TV1)', bg=TEAL)
+    add_kpi_card(s8, 3.55, 5.45, 3.05, 1.45, '21,31 / 12,80', 'DENS_SF★ — Test-dev @100', 'chỉ +0,07 / +0,11 vs SF_T (trong nhiễu)', bg=NAVY)
+    add_kpi_card(s8, 6.75, 5.45, 3.05, 1.45, '+0,46 & +3,10', 'E019 Hậu xử lý (2 seed)', 'Lọc mép +0,46 · NMM cài lại (IoU 0,6) −3,10', bg=NAVY)
     add_kpi_card(s8, 9.95, 5.45, 3.03, 1.45, 'DENS ≈ SAGE', 'Quy luật thống nhất', 'Trùng 87,2% lát; E021 bão hòa (26,23)', bg=RGBColor(0x37, 0x41, 0x51))
     add_notes(s8, 'Slide 8 là bảng tổng kết đẹp nhất của TV1 với đầy đủ thanh sai số 2 seed. Bên trái: từ C0 21,38/12,52, đối chứng SF_C đạt 23,85, SF_T đạt 25,82 (+1,97 ròng), và biến đổi chọn lát mật độ DENS_SF của TV1 đạt 26,29/18,90 (+0,47 mAP / +0,63 APs miễn phí thời gian train). SAGE_SF đạt 26,26/18,87 ngang DENS_SF vì trùng 87,2% góc lát, nên chọn DENS_SF tinh giản hơn. Ghép thêm naive ở E021 bão hòa 26,23 nên khóa thí nghiệm. Bên phải: tắt lọc mép trong tụt -0,46 mAP, GreedyNMM tụt -3,10 mAP (AP75 -4,95).')
 
@@ -498,31 +499,51 @@ def build_deck(out_path: Path, figs_dir: Path):
     ], bg=BLUE_LIGHT, border=RGBColor(0x93, 0xC5, 0xFD), fs=10.5)
     add_notes(s9, 'Slide 9 đối chiếu trực quan 3 mô hình trên ảnh thật. Hàng trên là ca thắng: SAHI tìm thêm vật nhưng sinh rất nhiều khung đỏ FP (136), còn DENS_SF vừa tìm nhiều hơn (TP 102) vừa cắt giảm 32% FP xuống còn 92. Hàng dưới là ca hạn chế trung thực khi ảnh bay quá cao (49 vật dưới 8 px) vẫn còn 63 FN. Sau phần này em sẽ mở Demo Gradio 5 tab chạy trực tiếp trên laptop.')
 
-    # ================= SLIDE 10: CONCLUSION & LESSONS =================
+    # ================= SLIDE 10: PAPER-PROTOCOL COMPARISON & WATERFALL =================
+    s10b = prs.slides.add_slide(blank)
+    add_header_footer(s10b, '4. Đối chiếu UAVGen cùng giao thức & Phân rã mức tăng', 'Tiêu chí 4.3 & 5', 10, TOTAL,
+                      'UAVGen Bảng 1 (CVPR 2026, PAPER-REF); số nhóm chấm lại bằng COCOeval mặc định; bootstrap 1.000 lần theo ảnh')
+    pp = json.loads((figs_dir.parent / 'paper_protocol.json').read_text(encoding='utf-8'))
+    add_table(s10b, 0.35, 1.05, 6.55, 3.3, pp['slide_t1_headers'], pp['slide_t1_rows'],
+              [0.40, 0.15, 0.15, 0.30], hi_rows=pp.get('slide_t1_hi', []), fs=9.5)
+    add_table(s10b, 7.05, 1.05, 5.93, 3.3,
+              ['Bước (VAL / test-dev, mAP)', 'VAL', 'Test-dev', 'Của ai'],
+              [
+                  ['C0 → A1-1 (mosaic mật độ)', '+0,31', '+0,09', 'FRE-DP'],
+                  ['→ cắt lát 2×2 khi suy luận', '+0,80', '+1,90', 'SAHI'],
+                  ['→ train thêm 4.854 vòng (SF_C)', '+1,36', '+0,59', 'thêm bước'],
+                  ['→ fine-tune trên lát (SF_T)', '+1,97', '+1,17', 'SAHI-SF'],
+                  ['→ chọn lát mật độ (DENS_SF)', '+0,47', '+0,07', 'TV1'],
+                  ['Tổng so với C0', '+4,91', '+3,82', ''],
+              ], [0.50, 0.14, 0.16, 0.20], hi_rows=[4], fs=9.5)
+    add_card(s10b, 0.35, 4.5, 12.63, 2.38, 'Đọc kết quả đúng cách', [tuple(x) for x in pp['slide_bullets']],
+             bg=RED_LIGHT, border=RGBColor(0xFC, 0xA5, 0xA5), title_col=RED_DARK, fs=11)
+    add_notes(s10b, pp['slide_notes'])
+
+    # ================= SLIDE 11: CONCLUSION & LESSONS =================
     s10 = prs.slides.add_slide(blank)
-    add_header_footer(s10, '5. Nhận xét, Kết luận & Bài học khoa học (TV1)', 'Tiêu chí 5', 10, TOTAL,
-                      'RESULTS.md, BAO_CAO_SAGE_UAV_TV1.docx, HOI_DAP.md (45 câu), 48/48 unit test đạt')
+    add_header_footer(s10, '5. Nhận xét, Kết luận & Bài học khoa học (TV1)', 'Tiêu chí 5', 11, TOTAL,
+                      'RESULTS.md, BAO_CAO_SAGE_UAV_TV1.docx, HOI_DAP.md, 48/48 unit test đạt')
 
     add_card(s10, 0.35, 1.08, 6.15, 3.55, 'Đóng góp chốt & Kết quả thắng (2 seed VAL + test-dev)', [
-        ('Cấu hình chốt TV1: ', 'DENS_SF + cắt lát 2×2 (lọc mép 2 px + NMS 0,6), chạy hoàn toàn trên Kaggle 2×T4 miễn phí.'),
-        ('VAL @100: ', '26,29 mAP / 18,90 APs (+4,91 / +6,38 vs C0; @500: 29,66 / 22,41).'),
-        ('Test-dev @100: ', '21,31 mAP / 12,80 APs / 37,55 APl (+3,82 / +4,36 vs C0; @500: 22,94 / 14,40).'),
-        ('Quy luật thống nhất (1× & 1,8×): ', 'chọn vùng/lát hướng mật độ luôn thắng ngẫu nhiên (A1-1 > R1; DENS_SF > SF_T +0,47/+0,63 VAL, +1,62 APl test-dev).'),
-        ('Lọc mép trong + NMS: ', 'cứu +0,46 mAP và vượt GreedyNMM của SAHI tới +3,10 mAP.'),
+        ('Hệ thống chốt: ', 'DENS_SF + cắt lát 2×2: VAL 26,29 / 18,90, test-dev 21,31 / 12,80 (TB 2 seed, @100). Cái giá: 1,5× bước train, ~2× thời gian suy luận.'),
+        ('Phần của TV1 (đo được): ', 'chọn lát mật độ +0,47 mAP VAL (cả 2 seed) nhưng +0,07 test-dev; lọc mép +0,46 VAL. Phần lớn mức tăng còn lại là SAHI và train thêm.'),
+        ('Đối chiếu bài báo: ', 'phát hiện giao thức chấm khiến C0 thấp hơn bài báo 1,6 mAP; chấm cùng giao thức thì mức tăng nhờ dữ liệu của nhóm nhỏ hơn UAVGen (slide 10).'),
+        ('Quy trình thực nghiệm: ', 'chia theo chuỗi video, đối chứng cùng ngân sách (C0, R1, SF_C), tiêu chí ghi trước, 2 seed, test-dev 1 lần, bootstrap.'),
     ], bg=TEAL_LIGHT, border=RGBColor(0x6E, 0xE7, 0xB7), title_col=TEAL, fs=11.5)
 
     add_card(s10, 6.72, 1.08, 6.26, 3.55, 'Kết quả âm, Hạn chế & Tính trung thực khoa học', [
-        ('Kết quả âm có giá trị chẩn đoán: ', '① SC-FRS, ③ EADA, NWD ở 1× không vượt A1-1 (cùng kẹt APs ≈ 13) → chỉ đúng nút thắt độ phân giải.'),
+        ('① và ③ KHÔNG vượt cái có sẵn: ', 'ngang chọn theo mật độ (theo ý tưởng FRE-DP) ở 1× và trên lát (trùng 87,2 % lát) → chẩn đoán nút thắt là độ phân giải, không phải dữ liệu.'),
         ('Giới hạn đã đo: ', 'lưới 3×3 tụt −3,1 APs; gộp cứng 32 px hại test-dev −0,8 mAP; DENS_NAIVE bão hòa ở 26,23.'),
-        ('Chênh lệch VAL vs test-dev: ', 'DENS_SF vượt SF_T +0,47 trên VAL (đông 70,7 vật/ảnh) nhưng +0,07 mAP / +1,62 APl trên test-dev (thưa 46,7 vật/ảnh, bay cao hơn).'),
+        ('Chênh lệch VAL vs test-dev: ', 'DENS_SF vượt SF_T +0,47 trên VAL (đông 70,7 vật/ảnh) nhưng chỉ +0,07 mAP trên test-dev (thưa hơn, nhiều vật < 8 px hơn).'),
         ('Hạn chế: ', 'Copy-Paste chưa tạo ngoại hình mới như diffusion; cắt lát chậm ~2×; mới kiểm trên GFL-R50.'),
     ], bg=RED_LIGHT, border=RGBColor(0xFC, 0xA5, 0xA5), title_col=RED_DARK, fs=11.5)
 
     add_card(s10, 0.35, 4.82, 12.63, 2.02, 'Bài học rút ra & Hướng phát triển', [
         ('Phương pháp luận: ', 'mọi cải tiến phải qua đối chứng cùng chi phí (C0, R1, SF_C, DENS_SF), đăng ký tiêu chí trước khi chạy, lặp 2 seed và kiểm 1 lần trên test-dev.'),
-        ('Hướng mở rộng: ', 'kết hợp mô-đun ②④ của TV2 khi chốt GPU thật; thử bộ sinh khuếch tán nhẹ cho ①③; chọn hệ số cắt lát thích nghi theo độ cao bay của từng ảnh.'),
+        ('Hướng mở rộng: ', 'thay Copy-Paste bằng bộ sinh khuếch tán khi UAVGen công bố mã, để kiểm lại ①③ với ảnh sinh thật; chọn hệ số cắt lát thích nghi theo độ cao bay của từng ảnh.'),
     ], bg=BLUE_LIGHT, border=RGBColor(0x93, 0xC5, 0xFD), title_col=NAVY, fs=11.5)
-    add_notes(s10, 'Tổng kết lại, chuỗi kết quả âm ở Chặng 1 không phải thất bại mà giúp định vị chính xác nút thắt độ phân giải và thang đo. Với cấu hình chốt DENS_SF + cắt lát 2x2 có lọc mép trong, TV1 nâng tổng cộng +4,91 mAP / +6,38 APs trên VAL và +3,82 / +4,36 trên test-dev chỉ bằng Kaggle T4 miễn phí, có đủ tách biến, 2 seed và báo cáo trung thực mọi ca thắng lẫn ca thua. Em xin cảm ơn thầy và sẵn sàng trả lời câu hỏi ạ.')
+    add_notes(s10, 'Tổng kết: hai cải tiến chính ① và ③ không vượt cách chọn theo mật độ của bài báo, em báo cáo đúng như vậy và dùng kết quả âm đó để chẩn đoán nút thắt độ phân giải. Hệ thống chốt đạt 26,29 trên VAL và 21,31 trên test-dev, nhưng phần lớn mức tăng là của SAHI và của việc train thêm; phần em tự thiết kế đo được khoảng +0,5 đến +0,9 trên VAL. Đóng góp em tin chắc nhất là quy trình thực nghiệm công bằng và việc tìm ra khác biệt giao thức chấm so với bài báo. Em xin cảm ơn thầy ạ.')
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_path))

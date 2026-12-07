@@ -80,7 +80,7 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
         ['Thành viên 1 (TV1)', 'Nguyễn Võ An Vi — ① SC-FRS, ③ EADA, Copy-Paste 3×5, Cắt lát & DENS_SF + lọc mép 2 px'],
         ['Thành viên 2 (TV2)', 'Nguyễn Minh Triết — ② Hiệu chỉnh nhãn Scale+Flip (B1-v1/v2), ④ Lịch phối trộn MMEngine (B2-v1/v2) & COMB-B'],
         ['Mô hình nền & Dữ liệu', 'GFL–ResNet50–FPN (MMDetection 3.3.0) · VisDrone2019-DET (10 lớp, 6.471 train / 548 val / 1.610 test-dev)'],
-        ['Hạ tầng & Kỷ luật', 'Kaggle 2× Tesla T4 (42 thực nghiệm GPU thật, 62 unit tests pass) · Tiêu chí đăng ký trước · Test-dev 1 lần duy nhất'],
+        ['Hạ tầng & Kỷ luật', 'Kaggle 2× Tesla T4 (42 thực nghiệm GPU thật, 64 unit test: 61 qua, 2 bỏ qua, 1 cần quyền symlink trên Windows) · Tiêu chí đăng ký trước · Test-dev 1 lần duy nhất'],
         ['Kho mã nguồn', 'https://github.com/trietnguyeminh/SAGE-UAV (nhánh tích hợp feat/tv1-tv2-integration-20261204)'],
         ['Thời gian báo cáo', '08/12/2026 (khóa toàn bộ thực nghiệm cả nhóm ngày 05/12/2026)'],
     ]
@@ -91,13 +91,13 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
     add_callout(
         doc,
         'TÓM TẮT KẾT QUẢ CHỐT TOÀN NHÓM (TV1 + TV2 + HỆ HỢP NHẤT)',
-        '• TV1 (DENS_SF ★ + cắt lát 2×2, TB 2 seed): Nâng GFL–ResNet50–FPN từ C0 21,38 mAP / 12,52 APs lên 26,29 mAP / 18,90 APs (+4,91 / +6,38) '
+        '• TV1 (DENS_SF ★ + cắt lát 2×2, TB 2 seed): Nâng GFL–ResNet50–FPN từ C0 21,38 mAP / 12,52 APs lên 26,29 mAP / 18,90 APs (+4,91 / +6,38, gồm SAHI và +50 % bước train; phần chọn lát của TV1 +0,47) '
         'trên VAL @100 (@500: 29,66 / 22,41) và từ 17,49 / 8,44 lên 21,31 mAP / 12,80 APs (+3,82 / +4,36) trên test-dev @100; giảm 20,3 % FP so với SAHI thường.\n'
         '• TV2 (② B1-v2 & ④ B2-v2 → COMB-B ★ trên TRAIN-FIT + R1): Sau khi trung thực phân tích thất bại vòng 1 (B1-v1 0/750; B2-v1 −0,82..−3,02 mAP), '
         'B1-v2 full đạt +0,49 APs / +0,46 AP75 (6/6 chỉ số tăng so với K34), và kết hợp ②+④ B2-v2 cooloff 12% thành TV2_COMB_B đạt 19,95 mAP / 11,64 APs / 34,53 APl — '
         'vượt R0_fit thuần ảnh thật (19,80 / 11,40 / 34,40) đồng thời trên cả 6/6 chỉ số COCO và +0,97 mAP / +4,47 APl so với B2-v1 fixed.\n'
         f'• Tích hợp trọn vẹn TV1 + TV2 (SAGE_FINAL_SF ★, K40/K42b): Ghép TV1 A1-1 + TV2 ④ B2-v2 cooloff → TV1 DENS_SF đạt 26,29 mAP / 27,92 AP75 / 18,77 APs (VAL @100), '
-        f'lập kỷ lục cao nhất toàn dự án ở chuẩn VisDrone @500 là 29,92 mAP / 50,93 AP50 / 22,61 APs (+6,86 / +8,59 vs C0), và test-dev sliced @100 đạt {td_str(td, "SAGE_FINAL_SF", "sliced")} (@500: {td_str(td, "SAGE_FINAL_SF", "sliced", "@500")}).'
+        f'(1 seed; ngang DENS_SF, @500 29,92 / 22,61), và test-dev sliced @100 đạt {td_str(td, "SAGE_FINAL_SF", "sliced")} (@500: {td_str(td, "SAGE_FINAL_SF", "sliced", "@500")}).'
     )
     doc.add_page_break()
 
@@ -122,7 +122,7 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
          'K01–K32 (E001–E021), đủ 2 seed VAL + test-dev'],
         ['TV2 — Nguyễn Minh Triết', '② Hiệu chỉnh nhãn bảo thủ theo kích thước + cổng ổn định lật ngang (B1-v1 → B1-v2), ④ Điểm chất lượng & bộ lấy mẫu lịch MMEngine TV2ScheduleSampler (B2-v1 → B2-v2 cooloff), kiểm toán SHA256 chống rò rỉ & COMB-B.',
          '00B R0_fit, 01 B1 (tv3ddd), K33–K39, K41, K42a/b (E022–E026)'],
-        ['Tích hợp chung (TV1+TV2)', 'Gộp sạch codebase (62 unit tests pass), ghép TV1 A1-1 + TV2 ④ B2-v2 cooloff → TV1 DENS_SF thành SAGE_FINAL_SF, chấm test-dev 1 lần duy nhất, báo cáo & slide hợp nhất.',
+        ['Tích hợp chung (TV1+TV2)', 'Gộp sạch codebase (64 unit test: 61 qua, 2 bỏ qua, 1 cần quyền symlink trên Windows), ghép TV1 A1-1 + TV2 ④ B2-v2 cooloff → TV1 DENS_SF thành SAGE_FINAL_SF, chấm test-dev 1 lần duy nhất, báo cáo & slide hợp nhất.',
          'K40, K42b, nhánh feat/tv1-tv2-integration-20261204'],
     ]
     add_styled_table(doc, ['Thành viên', 'Phạm vi trách nhiệm kỹ thuật & sản phẩm', 'Thực nghiệm GPU'],
@@ -156,11 +156,11 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
         'lúc suy luận/fine-tune. Bảng dưới đối chiếu rõ điểm kế thừa và phần tự thiết kế của từng thành viên.'
     )
     cmp_rows = [
-        ['Bộ sinh ảnh', 'UAVGen: FLUX + ControlNet (A100, không có code/weights gốc)', 'TV1: Bộ sinh Copy-Paste 3×5 (1280×768) trên TRAIN-FIT, giữ nhãn GT thật, 0 ảo giác', 'Chạy được trên 2×T4 miễn phí, tách sạch ảnh hưởng chọn vùng'],
+        ['Bộ sinh ảnh', 'UAVGen: FLUX.1-dev + ControlNet (1 GPU A800, chưa công bố code/weights)', 'TV1: Bộ sinh Copy-Paste 3×5 (1280×768) trên TRAIN-FIT, giữ tọa độ nhãn GT thật (hộp bị cắt → iscrowd)', 'Chạy được trên 2×T4 miễn phí, tách sạch ảnh hưởng chọn vùng'],
         ['Chọn vùng ① & ③', 'UAVGen: K-means tâm hộp (FRE-DP), chưa ưu tiên vật nhỏ/lỗi', 'TV1: ① SC-FRS (Lazy Greedy, T(a)+R(c)+ctx−cut) & ③ EADA (40 ô lỗi TRAIN-MONITOR, k=10, cap=0,15, ρ=0,25)', 'Cải thiện hình học rõ (Cov_tiny 85,3 %, +2,6 điểm vs density, −34 % cắt khung); khẳng định quy luật mật độ'],
         ['Hiệu chỉnh nhãn ②', 'UAVGen LR: IoU thuần, dễ xóa nhầm/thêm hộp ảo ở vật nhỏ', 'TV2: So khớp kết hợp IoU + tâm chuẩn hóa kích thước + cổng ổn định lật ngang; B1-v2 chỉ sửa tọa độ hộp ADJUST bảo thủ', 'Chặn 52 % lệch cực biên; B1-v2 full đạt +0,49 APs / +0,46 AP75 trên GPU thật'],
         ['Lịch phối trộn ④', 'Nối dataset tĩnh không kiểm soát phân bố theo giai đoạn LR', 'TV2: TV2ScheduleSampler gắn MMEngine; chẩn đoán lỗi B2-v1 (bias top-100 + quá liều 30 %) → B2-v2 cooloff (18 % → 0 %, cân bằng)', 'Khôi phục +4,47 APl, COMB-B vượt R0_fit đồng thời cả 6/6 chỉ số COCO'],
-        ['Suy luận & SF', 'SAHI gốc: cắt lát ngẫu nhiên + gộp GreedyNMM (union box)', 'TV1: Chọn lát hướng mật độ DENS_SF (ρ=0,25, iscrowd 0,5) + lọc mép trong 2 px + NMS 0,6', 'Vượt GreedyNMM +3,10 mAP; nâng DENS_SF +4,91 mAP VAL / +3,82 test-dev'],
+        ['Suy luận & SF', 'SAHI: SF dùng patch cỡ ngẫu nhiên, không ưu tiên lát; thư viện sahi gộp mặc định GreedyNMM (union box)', 'TV1: Chọn lát hướng mật độ DENS_SF (ρ=0,25, iscrowd 0,5) + lọc mép trong 2 px + NMS 0,6', 'Vượt GreedyNMM +3,10 mAP; nâng DENS_SF +4,91 mAP VAL / +3,82 test-dev'],
     ]
     add_styled_table(doc, ['Thành phần', 'Phương pháp bài báo gốc', 'Biến đổi riêng của nhóm (SAGE-UAV)', 'Hiệu quả thực chứng'],
                      cmp_rows, col_widths=[2.5, 4.3, 5.6, 4.4], font_size=8.6)
@@ -207,7 +207,7 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
         ['TRAIN-MONITOR', '997', '72.465', '72,7', '6,3 %', '67,9 %', 'Đo lỗi ③ EADA (tách theo chuỗi video, 0 rò rỉ)'],
         ['TRAIN (gộp)', '6.471', '343.204', '53,0', '5,3 %', '60,5 %', 'Train C0, A1-1, DENS_SF và SAGE_FINAL_SF'],
         ['VAL (chính thức)', '548', '38.759', '70,7', '6,0 %', '68,6 %', 'Chọn cấu hình (107/548 ảnh > 100 vật)'],
-        ['Test-dev (chính thức)', '1.610', '75.102', '46,7', '13,0 %', '67,7 %', 'Đánh giá cuối 1 lần duy nhất (bay cao hơn VAL)'],
+        ['Test-dev (chính thức)', '1.610', '75.102', '46,7', '13,0 %', '67,7 %', 'Đánh giá cuối 1 lần duy nhất (vật < 8 px gấp đôi VAL)'],
     ]
     add_styled_table(doc, ['Split', 'Ảnh', 'Vật thể', 'Vật/ảnh', '< 8 px', '< 32 px', 'Vai trò'],
                      d0_rows, col_widths=[2.8, 1.3, 1.7, 1.4, 1.3, 1.4, 6.9], highlight_rows=[3, 4], font_size=8.6)
@@ -317,7 +317,7 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
         'cho thấy khi drone bay quá cao (49 vật < 8 px), detector vẫn bỏ sót đáng kể.'
     )
     add_figure(doc, tv1_figs / 'fig_qualitative_compare.png',
-               'Hình 9. Minh họa trực quan dự đoán trên ảnh VAL thật: ca thắng (trên, giảm 32 % FP) và ca hạn chế ở độ cao bay lớn (dưới).',
+               'Hình 9. Minh họa trực quan dự đoán trên ảnh VAL thật: ca thắng (trên, giảm 32 % FP) và ca hạn chế ở ảnh có vật rất nhỏ (dưới).',
                width_cm=16.0)
 
     add_heading_2(doc, '4.6. Chương trình Demo CPU Offline & Thực nghiệm mở rộng (Tiêu chí 4.4 — 5 điểm)')
@@ -329,7 +329,8 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
     add_bullet(doc, 'Tổng hợp quy luật khoa học của cả hai thành viên: ',
                '(1) Ở phía TV1, độ phân giải là nút cổ chai số 1 — khớp thang đo bằng DENS_SF + lọc mép 2 px mang lại bước nhảy lớn nhất (+4,91 mAP VAL / +3,82 test-dev), và chọn lát mật độ tối giản ngang bằng ①+③ phức tạp (Occam\'s razor). '
                '(2) Ở phía TV2, kiểm định bảo thủ mức hộp B1-v2 (+0,49 APs / +0,46 AP75) và lịch hạ nhiệt cân bằng B2-v2 cooloff giải quyết tận gốc các lỗi thất bại của vòng 1 (B1-v1 0/750; B2-v1 bias & quá liều 30 %), đưa TV2_COMB_B vượt mốc thuần thật R0_fit cả 6/6 chỉ số. '
-               '(3) Khi tích hợp vào cùng một hệ thống SAGE_FINAL_SF, nhóm lập kỷ lục cao nhất toàn dự án ở chuẩn VisDrone @500 (29,92 mAP / 50,93 AP50 / 22,61 APs).')
+               '(3) Khi tích hợp vào cùng một hệ thống SAGE_FINAL_SF (1 seed), kết quả ngang DENS_SF (VAL 26,29; test-dev 21,19 so với 21,31): ghép ④ không cộng thêm độ chính xác. '
+               '(4) So với bài báo UAVGen dưới cùng giao thức chấm, C0 của nhóm đạt 23,03 (bài báo 24,5); mức tăng nhờ dữ liệu của nhóm (+0,4) thấp hơn UAVGen (+1,4) do không có bộ sinh khuếch tán.')
     add_bullet(doc, 'Hạn chế trung thực & Hướng mở rộng: ',
                'Bộ sinh Copy-Paste 3×5 chưa tạo ngoại hình mới như diffusion; suy luận cắt lát 2×2 chậm hơn ~2×; chênh lệch độ cao giữa VAL và test-dev còn lớn; '
                'các thử nghiệm TV2 (E022–E025) và SAGE_FINAL_SF hiện chạy 1 seed do quỹ GPU, cần bổ sung seed thứ 2 và áp dụng đồng thời hộp chỉnh B1-v2 lên tập mật độ A1-1 trong bước phát triển tiếp theo.')

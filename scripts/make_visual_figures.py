@@ -272,7 +272,7 @@ def make_eada_and_regions(art, out_path: Path):
 
     ax_bar = fig.add_subplot(gs[1, 1])
     ax_bar.set_facecolor(SURF)
-    labels = ['Ngẫu nhiên\n(R1)', 'Mật độ\n(A1-1 ≈ FRE-DP)', '① SC-FRS\n(A1-3)']
+    labels = ['Ngẫu nhiên\n(R1)', 'Mật độ\n(A1-1, ý tưởng FRE-DP)', '① SC-FRS\n(A1-3)']
     keys = ['random', 'density', 'scfrs']
     cov_tiny = [reg[k]['cov_tiny'] * 100 for k in keys]
     cuts = [reg[k]['cut_boxes_per_region'] for k in keys]
@@ -341,16 +341,16 @@ def make_architecture_diagram(out_path: Path):
             ha='left', va='center', fontsize=9.4, fontweight='bold', color='#475569')
 
     _box(ax, 0.03, 0.72, 0.145, 0.15, 'VisDrone2019-DET', '6.471 ảnh huấn luyện\n60–68% vật < 32 px', '#ffffff', '#94a3b8')
-    _box(ax, 0.21, 0.72, 0.16, 0.15, 'FRE-DP (UAVGen)', 'Chỉ đếm mật độ vật\nKhông phạt cắt / không lỗi', '#f1f5f9', '#94a3b8')
-    _box(ax, 0.405, 0.72, 0.165, 0.15, 'VPC-DM (FLUX)', 'Mô hình sinh ~12 tỷ tham số\nĐòi hỏi GPU A800', '#fef2f2', '#fca5a5', '#991b1b')
+    _box(ax, 0.21, 0.72, 0.16, 0.15, 'FRE-DP (UAVGen)', 'K-means tâm hộp, đếm hộp\nKhông phạt cắt / không lỗi', '#f1f5f9', '#94a3b8')
+    _box(ax, 0.405, 0.72, 0.165, 0.15, 'VPC-DM (FLUX.1-dev)', 'Train trên GPU A800\nChưa công bố mã/trọng số', '#fef2f2', '#fca5a5', '#991b1b')
     _box(ax, 0.605, 0.72, 0.155, 0.15, 'GFL–ResNet50–FPN', 'Học ở cỡ ảnh 1×\nVật <16px còn ~1 ô P3', '#f1f5f9', '#94a3b8')
-    _box(ax, 0.795, 0.72, 0.175, 0.15, 'SAHI gốc (ICIP 2022)', 'SF chọn lát ngẫu nhiên\nGộp GreedyNMM (phình box)', '#fef2f2', '#fca5a5', '#991b1b')
+    _box(ax, 0.795, 0.72, 0.175, 0.15, 'SAHI (ICIP 2022)', 'SF: patch cỡ ngẫu nhiên\nThư viện gộp GreedyNMM', '#fef2f2', '#fca5a5', '#991b1b')
 
     for x1, x2 in ((0.175, 0.21), (0.37, 0.405), (0.57, 0.605), (0.76, 0.795)):
         _arrow(ax, x1, 0.795, x2, 0.795, '#64748b')
 
     ax.text(0.5, 0.682,
-            'Hạn chế quan sát được:   (1) FLUX quá nặng cho T4   •   (2) Dữ liệu 1× kẹt trần độ phân giải (APs ≈ 13)   •   (3) GreedyNMM tụt −3,1 mAP & SF ngẫu nhiên dính góc trống',
+            'Hạn chế quan sát được:   (1) VPC-DM chưa công bố mã, train trên A800   •   (2) Dữ liệu 1× kẹt trần độ phân giải (APs ≈ 13)   •   (3) GreedyNMM (bản cài lại) tụt −3,1 mAP & SF ngẫu nhiên dính góc trống',
             ha='center', va='center', fontsize=8.2, color='#b91c1c', fontweight='bold')
 
     # Transition arrow A -> B
@@ -387,11 +387,11 @@ def make_architecture_diagram(out_path: Path):
             bbox=dict(boxstyle='round,pad=0.16', facecolor='#f0fdf4', edgecolor='none'))
 
     # Stage 2 (1.8x Scale Alignment & TV1 SF)
-    ax.text(0.03, 0.272, 'Chặng 2 (đột phá thang đo ~1,8×, E014–E021 — CẤU HÌNH CHỐT CUỐI TV1):',
+    ax.text(0.03, 0.272, 'Chặng 2 (thang đo ~1,8×, E014–E021 — CẤU HÌNH CHỐT CUỐI TV1):',
             ha='left', va='center', fontsize=8.2, style='italic', color='#065f46', fontweight='bold')
 
     _box(ax, 0.03, 0.06, 0.255, 0.175, 'DENS_SF — Chọn lát mật độ [TV1 ★]',
-         '1 lát 2×2/ảnh: 75% đông nhất + 25% ngẫu nhiên\n+65% nhãn dương, +86% vật < 16 px\nVượt SAHI-SF ngẫu nhiên +0,47 / +0,63 APs',
+         '1 lát 2×2/ảnh: 75% đông nhất + 25% ngẫu nhiên\n+65% nhãn dương, +86% vật < 16 px\nHơn SF_T (1 lát ngẫu nhiên) +0,47 / +0,63 APs',
          '#dcfce7', '#10b981', '#065f46', lw=2.0, title_fs=8.6, sub_fs=7.1, title_y=0.81, sub_y=0.35)
     _box(ax, 0.315, 0.06, 0.19, 0.175, 'Fine-tune GFL (+4.854)',
          'Khởi tạo từ A1-1 (2 seed)\nĐối chứng SF_C cùng số bước\nRòng +2,44 mAP / +2,25 APs',

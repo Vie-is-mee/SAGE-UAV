@@ -15,13 +15,13 @@
   - độ hiếm lớp R(c), tính theo *effective number* (Cui et al. 2019);
   - lề ngữ cảnh.
 
-  Hàm mục tiêu là phủ có trọng số, thưởng lớp mới, phạt trùng lặp và phạt cắt ngang khung. Lời giải bằng *lazy greedy*. Phần phủ thuần là hàm monotone submodular nên có bảo đảm (1 − 1/e). Hai số hạng phạt phá tính chất này; đây là đánh đổi có chủ ý và được đo bằng ablation.
+  Hàm mục tiêu là phủ có trọng số, thưởng lớp mới, phạt trùng lặp và phạt cắt ngang khung. Lời giải bằng *lazy greedy*. Phần phủ thuần là hàm monotone submodular: chỉ giới hạn tổng số vùng thì tham lam bảo đảm (1 − 1/e); code còn trần 4 vùng/ảnh (matroid laminar) nên bảo đảm đúng là ≥ 1/2. Hai số hạng phạt phá tính chất này; đây là đánh đổi có chủ ý và được đo bằng ablation.
 - **③ EADA (phân bổ theo lỗi).**
   - Huấn luyện R0_fit trên TRAIN-FIT, đo lỗi ngoài mẫu trên TRAIN-MONITOR (chia theo chuỗi video để tránh rò rỉ).
   - Làm mượt tỷ lệ lỗi theo ô (lớp × kích thước) bằng tiên nghiệm Beta.
   - Phân bổ ngân sách ảnh sinh theo lỗi, có giữ ρ = 25 % phân bố tự nhiên và có trần cho mỗi ô.
 
-**Bộ sinh.** Không đủ tài nguyên cho FLUX/ControlNet (~12 tỷ tham số, T4 16 GB), nên nhóm dùng Copy-Paste có kiểm soát trên mosaic 3×5 ô 256 px. Đây là bộ sinh thay thế; đóng góp của TV1 nằm ở bước chọn và phân bổ, độc lập với loại bộ sinh.
+**Bộ sinh.** VPC-DM của UAVGen (FLUX.1-dev + ControlNet, train trên A800) chưa công bố mã/trọng số và không vừa T4 16 GB, nên nhóm dùng Copy-Paste có kiểm soát trên mosaic 3×5 ô 256 px. Đây là bộ sinh thay thế; đóng góp của TV1 nằm ở bước chọn và phân bổ, độc lập với loại bộ sinh.
 
 ## 2. Giao thức thực nghiệm
 
@@ -31,7 +31,7 @@
 | Dữ liệu | TRAIN 6.471 ảnh (FIT 5.474 / MONITOR 997 theo chuỗi), VAL 548 ảnh, test-dev 1.610 ảnh |
 | Ignore / others | Ghi thành `iscrowd = 1` cho cả 10 lớp, gần bộ chấm VisDrone |
 | Dữ liệu sinh | 750 mosaic **thay** lượt xem ảnh thật (tổng số bước giữ nguyên, chi phí tính toán như nhau) |
-| Đối chứng | C0 (chỉ ảnh thật), R1 (vùng ngẫu nhiên), A1-1 (vùng theo mật độ ≈ FRE-DP) |
+| Đối chứng | C0 (chỉ ảnh thật), R1 (vùng ngẫu nhiên), A1-1 (vùng theo mật độ theo ý tưởng FRE-DP) |
 | Chấm | COCO @100 (bảng chính) và @500 (giao thức toolkit VisDrone) |
 | Chọn cấu hình | Chỉ trên VAL. Test-dev chạy một lần ở cuối, báo cáo cho mọi mô hình |
 | Tiêu chí thắng | Ghi vào nhật ký **trước** khi chạy. Chênh < 0,5 thì bắt buộc lặp seed |
@@ -44,7 +44,7 @@ Nhiễu seed đo được khoảng 0,2 mAP/APs (A1-1: 21,8 và 21,6; A1-3: 21,7 
 |---|---|---|---|---|---|
 | C0 | baseline | 21,4 | 35,8 | 12,5 | — |
 | R1 | vùng ngẫu nhiên | 21,3 | 35,9 | 12,7 | dữ liệu sinh chọn bừa không giúp |
-| A1-1 | vùng theo mật độ (≈ FRE-DP) | 21,8 | 36,5 | 13,1 | +0,4 mAP / +0,6 APs so với C0 |
+| A1-1 | vùng theo mật độ (theo ý tưởng FRE-DP) | 21,8 | 36,5 | 13,1 | +0,4 mAP / +0,6 APs so với C0 |
 | A1-3 | **① SC-FRS** | 21,7 | 36,3 | 13,0 | ngang A1-1 trong nhiễu seed |
 | A2-2 | ③ v1 | 21,2 | 35,8 | 12,6 | kém R1 |
 | COMB-A | ① + ③ v1 | 21,8 | 36,5 | 13,2 | ngang A1-1 |
@@ -143,7 +143,7 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 - Trên VAL, APl hồi phục, nhưng 5/6 mô hình giảm nhẹ mAP (tiêu chí yêu cầu mAP không thấp hơn).
 - Test-dev, chỉ dùng để báo cáo, giảm 0,7–1,0 mAP ở cả 6 mô hình.
 
-**Nguyên nhân đo được.** Trên test-dev, cắt lát *tăng* APm (27,6 → 28,3), còn trên VAL thì giảm. Test-dev chụp cao hơn, nên vật "vừa" theo chuẩn COCO vẫn được lợi khi phóng. Một ngưỡng cứng theo pixel vì thế không chuyển được giữa hai tập có phân bố độ cao khác nhau.
+**Nguyên nhân đo được.** Trên test-dev, cắt lát *tăng* APm (27,6 → 28,3), còn trên VAL thì giảm. Test-dev có nhiều vật rất nhỏ hơn (13,0 % < 8 px so với 6,0 %), nên cả vật "vừa" theo chuẩn COCO vẫn được lợi khi phóng (cách hiểu của nhóm). Một ngưỡng cứng theo pixel vì thế không chuyển được giữa hai tập có phân bố độ cao khác nhau.
 
 **Ý nghĩa.**
 - Giới hạn này cũng giải thích vì sao test-dev được lợi từ cắt lát nhiều hơn VAL.
@@ -232,7 +232,7 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 - `SAGE_SF` tăng **`+0,44 mAP / +0,61 APs`** (s2026 `+0,42 APs`, s2027 `+0,79 APs`), còn `DENS_SF` tăng **`+0,47 mAP / +0,63 APs`** (s2026 `+0,57 APs`, s2027 `+0,69 APs`), mà **không tốn thêm bước học hay giây GPU nào** (vẫn 4.854 vòng, ~2.830 s) nhờ bỏ ~273 lát rỗng và tăng `+65 %` lượng box dương (`+86–93 %` vật tiny `< 16 px`). Trên 11 ảnh demo (`score ≥ 0,3`, `IoU ≥ 0,5`), `DENS_SF` cắt lát đạt `TP 1.122 / FP 1.363 / FN 770` — vừa **giảm `20,3 %` FP** so với `A1-1` cắt lát (`1.711 → 1.363`) vừa **gỡ lại `+16 TP`** (`1.106 → 1.122`, giảm FN nhóm `8–16 px` từ `359 → 347`) và giảm tiếp FP vật `≥ 32 px` (`182 → 162`) so với `SF_T`.
 - **Tách biến mật độ (E020) khẳng định quy luật thống nhất xuyên suốt toàn đồ án:** `SAGE_SF` và `DENS_SF` ngang nhau trên cả VAL (`26,26` vs `26,29`) lẫn `test-dev` (`21,28` vs `21,31`) vì trong lưới 2×2 chỉ có 4 góc nên 2 cách chọn trùng nhau `87,2 %` số ảnh — song song hoàn toàn với vòng 1× (`A1-1 ≈ A1-3 > R1`). Theo nguyên lý tinh giản (*Occam's razor*), **`DENS_SF`** được chốt vì không cần bảng lỗi phụ `R0_fit`.
 - **Ablation nhãn biên `iscrowd` (E018a) và điểm bão hòa (E021):** trên lát ngẫu nhiên, `SF_NAIVE` (`min_vis=0,1`) thắng `SF_T` trên cả 2 seed VAL (`+0,36 mAP / +0,37 APs`) vì bộ lọc mép trong `keep_mask_internal_edge` (E019a, `+0,46 mAP`) đã chặn box cụt lúc suy luận; tuy nhiên trên `test-dev`, `SF_NAIVE` bị tụt `APl` (`35,26` vs `37,55` của `DENS_SF`). Khi ghép `density` + `naive` (E021 `DENS_NAIVE`), VAL đạt `26,23 / 18,83` — bão hòa vì mật độ nhãn dương đã đạt `193,2k` box/lượt và tỷ lệ box cắt biên chỉ còn `4,2 %`.
-- **Nhận xét trung thực về độ chênh VAL vs `test-dev`:** trên `test-dev`, lợi ích ròng của `DENS_SF` trên `SF_T` thu hẹp về `mAP`/`APs` (`+0,07 / +0,11`) nhưng vẫn tăng mạnh **`+1,62 APl`** (`35,93 → 37,55`, cả 2 seed `37,39` & `37,71`). Lý do khớp D0: `VAL` đông vật (`70,7` vật/ảnh) gần phân bố lát dày đặc hơn `test-dev` (`46,6` vật/ảnh, bay cao hơn, 13 % vật `< 8 px`).
+- **Nhận xét trung thực về độ chênh VAL vs `test-dev`:** trên `test-dev`, lợi ích ròng của `DENS_SF` trên `SF_T` thu hẹp về `mAP`/`APs` (`+0,07 / +0,11`) nhưng vẫn tăng mạnh **`+1,62 APl`** (`35,93 → 37,55`, cả 2 seed `37,39` & `37,71`). Lý do khớp D0: `VAL` đông vật (`70,7` vật/ảnh) gần phân bố lát dày đặc hơn `test-dev` (`46,6` vật/ảnh, 13 % vật `< 8 px`).
 
 ## 6. Hạn chế, nhận xét và kết luận
 
@@ -244,9 +244,17 @@ Bảng đầy đủ 6 mô hình × 2 tập × 2 chế độ × 2 giao thức n�
 **Nhận xét và kết luận (phần TV1 — ĐÃ KHÓA THÍ NGHIỆM).**
 - **Quy luật thống nhất ở cả hai thang đo (1× và 1,8×):** trong cùng số bước học, chọn vùng/lát hướng mật độ (`A1-1` ở 1×, `DENS_SF` ở 1,8× có `ρ=0,25`) luôn vượt chọn ngẫu nhiên (`R1`, `SF_T`), còn các trọng số phức tạp hơn (① SC-FRS, ③ EADA) nằm trong nhiễu seed so với mật độ thuần.
 - **Chuỗi kết quả âm giàu tính chẩn đoán:** ①/③/NWD ở 1× chạm trần `APs ≈ 13`; E015 (ngưỡng kích thước cứng hại test-dev `−0,8`); E016 (lưới 3×3 tụt `−3,1 APs`); E019 (SAHI `GreedyNMM` tụt `−3,10 mAP`, `−4,95 AP75`); E018a (bác giả thuyết `iscrowd` biên lát khi có lọc mép lúc test); và E021 (`DENS_NAIVE` bão hòa ở `~193k` box/lượt) — mọi kết quả âm đều có cơ chế định lượng rõ ràng.
-- **Cấu hình chốt cuối cùng của TV1 (Kaggle 2×T4 miễn phí, không cần FLUX/A800):** **`DENS_SF + cắt lát 2×2` (NMS 0,6 + lọc mép trong 2 px)** — TB 2 seed đạt:
-  - **VAL `@100`:** **`26,29 mAP / 18,90 APs`** (`+4,91 / +6,38` vs `C0`; `+2,44 / +2,25` ròng vs `SF_C`; `+0,47 / +0,63` vs `SF_T`); **`@500`:** **`29,66 mAP / 50,65 AP50 / 22,41 APs`**.
-  - **Test-dev `@100`:** **`21,31 mAP / 12,80 APs / 37,55 APl`** (`+3,82 / +4,36` vs `C0`; `+1,24 / +0,51` ròng vs `SF_C`, `APl +6,19`); **`@500`:** **`22,94 mAP / 40,67 AP50 / 14,40 APs`**.
+- **Cấu hình chốt của TV1:** `DENS_SF + cắt lát 2×2` (NMS 0,6 + lọc mép trong 2 px), TB 2 seed:
+  - VAL `@100`: `26,29 mAP / 18,90 APs` (`@500`: `29,66 / 22,41`).
+  - Test-dev `@100`: `21,31 mAP / 12,80 APs` (`@500`: `22,94 / 14,40`).
+- **Phải đọc kèm bảng phân rã (`RESULTS.md`).** Mức `+4,91 / +3,82` so với `C0` gồm:
+  - dữ liệu mật độ (FRE-DP);
+  - SAHI cắt lát khi suy luận và khi fine-tune;
+  - train thêm 50 % bước;
+  - và chỉ `+0,47` (VAL) / `+0,07` (test-dev) từ phần chọn lát của TV1.
+  Chi phí: 1,5× bước train, khoảng 2× suy luận.
+- **① và ③ không vượt cái có sẵn** (chọn theo mật độ theo ý tưởng FRE-DP). Đây là kết quả âm, dùng để chẩn đoán.
+- **Đối chiếu bài báo (E027–E028):** chấm cùng giao thức với UAVGen thì C0 = `23,03` (bài báo `24,5`). Baseline 2 seed `23,06`; thử LR của bài báo còn giảm (`21,11`), nên chưa tái lập được `24,5`. Mức tăng nhờ dữ liệu của nhóm (A1-1 +0,4; UAVGen-lite `LITE_DENS` +0,35, kết quả âm theo tiêu chí E028) thấp hơn UAVGen (+1,4). Chi tiết ở `RESULTS.md` và mục 4.5 bản Word.
 
 ## 7. Tái lập
 
