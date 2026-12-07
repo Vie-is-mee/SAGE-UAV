@@ -1,12 +1,28 @@
 # SAGE-UAV — Nghiên cứu cải thiện dữ liệu huấn luyện để phát hiện vật thể nhỏ từ ảnh drone
 
-> **CẬP NHẬT 02/12/2026:** PR #1 (TV2) và PR #2 (TV1) **đã gộp vào main**. TV1 đã đăng kết quả GFL trên VisDrone tại [reports/tv1/RESULTS.md](reports/tv1/RESULTS.md) (số liệu nhóm báo cáo, chưa kiểm chứng độc lập checkpoint trong kho). Phần TV2 **B1/B2 hiện mới có kiểm thử nguyên mẫu CPU, chưa có APs/mAP riêng**. Nhánh tiếp tục tích hợp B1/B2: [hướng dẫn 02/12](docs/TV2_INTEGRATION_20261202.md). Các mô tả có ngày 21/11 bên dưới là **lịch sử**, không phải trạng thái GitHub mới nhất.
+> **CẬP NHẬT 07/12/2026 — CHỐT THỰC NGHIỆM TV2:** Đã hoàn thành 8 lượt huấn luyện/đánh giá Validation, COMB-B và kiểm định ưu tiên nhãn 50 ca. [Bảng kết quả TV2](reports/tv2/RESULTS.md) · [Kết quả TV1](reports/tv1/RESULTS.md) · [Nhật ký nghiên cứu](PROJECT_NOTES.txt).
+>
+> **Phạm vi:** Nhánh TV2 đang được hoàn thiện qua [PR #3](https://github.com/trietnguyeminh/SAGE-UAV/pull/3); chưa gộp nhánh này vào main. PR #1 và #2 đã được gộp trước đó. Dùng Copy-Paste Mosaic thay cho VPC-DM; không phải bản tái lập UAVGen đầy đủ. Test-dev TV2 và FINAL tích hợp TV1+TV2 chưa đo. Các mục lịch sử 21/11 và đề cương bên dưới không phản ánh trạng thái hiện tại.
+>
+> **Quy tắc:** Mọi quyết định và bằng chứng thực nghiệm được lưu trong [PROJECT_NOTES.txt](PROJECT_NOTES.txt), không xóa kết quả âm.
 
-> **Đồ án CS331 / thị giác máy tính • Tài liệu cập nhật: 21/11/2026**
->
-> **Tình trạng minh bạch:** Đây là kho nghiên cứu của nhóm, không phải bản phát hành UAVGen chính thức. Hiện trên nhánh main mới có tài liệu; **bộ mã nguyên mẫu SAGE-UAV đã được tạo trong gói ZIP riêng nhưng CHƯA được đưa lên kho này**. Gói nguyên mẫu đã qua **12/12 kiểm thử CPU với dữ liệu mô phỏng**, không có nghĩa đã huấn luyện GFL, đã tái hiện UAVGen hoặc đã tăng mAP/APs trên VisDrone.
->
-> **Quy tắc lưu trữ từ 21/11/2026:** Mọi quyết định, kết quả, liên kết bằng chứng, vấn đề và ý tưởng làm slide được ghi vào **[PROJECT_NOTES.txt](PROJECT_NOTES.txt)** theo dạng nhật ký có ngày; không thay kết quả cũ bằng giả định mới.
+## Kết quả chốt TV2 — Validation 548 ảnh, seed 2026
+
+| Thí nghiệm | mAP (%) | APs (%) |
+|---|---:|---:|
+| R0 | 19,8 | 11,4 |
+| Fixed | 19,0 | 11,4 |
+| B2 cũ | 16,8 | 9,5 |
+| E1 | 16,9 | 9,7 |
+| E2 | 18,4 | 11,3 |
+| E3 — B1-v2 | 19,2 | 11,7 |
+| E4 — SN-SCS | 19,0 | **11,8** |
+| COMB-B | 18,9 | 11,5 |
+
+- **B1-v2:** giữ 750 ảnh, sửa bảo thủ 6.874 khung; E3 tăng 0,5 điểm AP75 và 0,3 điểm APs so với Fixed. Kiểm định 50 ca: 24 ưu tiên khung sửa, 19 ưu tiên khung gốc, 3 ngang nhau, 4 không chắc; tỷ lệ ưu tiên có trọng số 52,98%. Không phải độ chính xác nhãn chuẩn.
+- **B2-v2:** E4 tăng 2,3 điểm APs so với B2 cũ và 0,4 điểm so với Fixed, giữ nguyên mAP so với Fixed. Mã [SN-SCS](src/sage_uav/mixing_v2.py). E4 được chọn theo APs trên Validation.
+- **COMB-B:** chưa quan sát cộng hưởng dương tại seed 2026; trọng số đã được kiểm tra SHA256 trực tiếp.
+- **Bàn giao:** báo cáo 5 chương, 14 slide và PDF XeLaTeX 15 trang đã xuất ngoài kho; chưa tải các tệp nhị phân lên GitHub. Khóa huấn luyện; chỉ còn đánh giá Test-dev nếu có tài nguyên. Không cộng dồn kết quả TV1 và TV2.
 
 ## 1. Đề tài trong một phút
 
