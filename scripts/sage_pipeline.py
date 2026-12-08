@@ -15,6 +15,12 @@ PROTOCOL = ['--infer-splits','val','--infer-modes','full,sliced','--infer-model-
 PROFILES = {
     'prepare': ['-m','kaggle.runner','--stages','prep,gen','--gen-sets','R1:random:static,A1_1:density:static,A1_3:scfrs:static'],
     'teacher': ['-m','kaggle.runner','--stages','env,train','--run-name','R0_fit','--train-split','train_fit','--max-iters','9708','--batch','4','--gpus','2','--seed','2026'],
+    'predict-monitor': ['-m','kaggle.runner','--stages','predict','--predict-split','train_monitor'],
+    'predict-flip': ['scripts/tv2_predict_flip.py'],
+    'refine': ['scripts/materialize_b1_v2.py'],
+    'mix': ['-m','src.sage_uav.tv2_cli','mix'],
+    'tiles': ['-m','kaggle.runner','--stages','tiles'],
+    'tv2prep': ['-m','kaggle.runner','--stages','tv2prep'],
     'audit': ['-m','src.sage_uav.tv2_coco'],
     'schedule': ['-m','src.sage_uav.interop'],
     'train': ['-m','kaggle.runner','--stages','train','--train-split','train_fit','--max-iters','9708','--batch','4','--gpus','2','--seed','2026'],
@@ -47,7 +53,8 @@ def command(profile, args):
                 raise ValueError('evaluate requires explicit existing checkpoint paths')
         if any(x.startswith('--infer-') or x=='--stages' for x in args):
             raise ValueError('E030 protocol is locked; use legacy runner for other protocols')
-    return [sys.executable, *PROFILES[profile], *args]
+    executable = '/tmp/mmvenv/bin/python' if profile in ('predict-flip','collect') else sys.executable
+    return [executable, *PROFILES[profile], *args]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
