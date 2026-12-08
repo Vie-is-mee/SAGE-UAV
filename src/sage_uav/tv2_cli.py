@@ -70,7 +70,7 @@ def main():
     a.set_defaults(run=run_refine)
     b=subs.add_parser("mix")
     b.add_argument("--input",required=True);b.add_argument("--out",required=True)
-    b.add_argument("--mode",choices=["all","real_only","fixed","quality_only","curriculum_only","full"],default="all")
+    b.add_argument("--mode",choices=["all","real_only","fixed","quality_only","curriculum_only","full","cooloff"],default="all")
     b.add_argument("--epochs",type=int,default=12);b.add_argument("--steps",type=int,default=100)
     b.add_argument("--batch-size",type=int,default=2);b.add_argument("--seed",type=int,default=42)
     b.add_argument("--fixed-ratio",type=float,default=.3);b.add_argument("--min-quality",type=float,default=.65)

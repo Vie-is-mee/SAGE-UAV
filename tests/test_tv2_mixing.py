@@ -53,3 +53,23 @@ def test_100_percent_budget():
 
 def test_invalid_budget():
     with pytest.raises(ValueError):build_schedule(["r"],S,epochs=0)
+
+
+def test_cooloff_b2v2_schedule_and_balanced_sampling():
+    real_ids = [f"r{i}" for i in range(20)]
+    syn = [dict(image_id=f"s{i}", origin="synthetic", source_split="train",
+                source_image_ids=[f"r{i % 20}"], label_quality=1.0, consistency=1.0, class_balance=1.0)
+           for i in range(6)]
+    out = build_schedule(real_ids, syn, epochs=12, steps_per_epoch=10, batch_size=8,
+                         mode="cooloff", fixed_ratio=0.12, seed=2026)
+    assert out["total_optimizer_steps"] == 120
+    assert out["synthetic_sample_budget"] == round(12 * 80 * 0.12)
+    # First 8 epochs enriched (~18%), last 4 epochs 0% synthetic (100% clean real)
+    for ep in out["epoch_summary"][:8]:
+        assert ep["synthetic_fraction"] > 0.15
+    for ep in out["epoch_summary"][8:]:
+        assert ep["synthetic_samples"] == 0
+    # Balanced sampling: every real image used evenly (diff <= 1)
+    from collections import Counter
+    rc = Counter(row["image_id"] for st in out["schedule"] for row in st["samples"] if row["kind"] == "real")
+    assert len(rc) == 20 and max(rc.values()) - min(rc.values()) <= 1

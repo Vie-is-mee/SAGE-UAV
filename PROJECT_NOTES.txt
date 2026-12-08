@@ -328,3 +328,263 @@ wire data sampler, run B1/B2 ablation then report negatives honestly.
 - Next decision gate: install/execute code from PR, run tests,
   connect R0/R1 weights and actual VisDrone data, obtain human-verified
   label references before claiming B1/B2 improved detection.
+
+======================================================================
+[2026-12-02 08:29 +07] [TEAM_REAL/DECISION] GitHub audit and TV2 continuation
+======================================================================
+[TEAM_REAL] GitHub repo trietnguyeminh/SAGE-UAV main now contains
+both merged PR #1 (TV2, 2026-11-24) and PR #2 (TV1, 2026-11-25).
+Old statements that the repo is empty/no GFL are HISTORICAL.
+[REFERENCE] TV1 reports VisDrone VAL full@100 C0 mAP=21.38 APs=12.52;
+A1-1 density mAP=21.79 APs=13.10; A1-1 sliced@100
+mAP=22.51 APs=15.40. Source: reports/tv1/RESULTS.md.
+These are TV1-reported measurements, not independently
+recomputed from full checkpoint/GPU logs in this session.
+Do NOT reuse as B1/B2 gains.
+
+[ISSUE] GitHub Actions run 45571602518 (2026-11-25)
+failed during test collection: ModuleNotFoundError PIL / numpy
+after TV1 code merged. Earlier TV2 branch CI runs PASSED.
+Proposed patch in pyproject optional [test] installs
+pytest, numpy, Pillow, pycocotools; verify new PR CI.
+
+[DECISION] Create feat/tv2-coco-sampler-20261202 from latest main,
+without pushing directly to main. New TV2 scope:
+- src/sage_uav/tv2_coco.py: reads actual TV1 Mosaic COCO,
+  source manifest and detector predictions original/flipped;
+  checks source file names belong to TRAIN-FIT, emits
+  label_decisions.csv + audited B2 quality manifest.
+  Any REVIEW => entire synthetic image withheld;
+  iscrowd ignored regions preserved when making optional pseudo COCO.
+  No automatic training COCO export unless --allow-pseudo explicit.
+- scripts/tv2_predict_flip.py: original and horizontally flipped
+  GFL detection outputs in COCO format (requires GPU checkpoint);
+  NOT executed on actual GFL/VisDrone yet.
+- src/sage_uav/tv2_sampler_core.py: maps generated B2 schedule
+  to actual COCO filtered ConcatDataset sample indices;
+  explicit DDP rank+global batch contract; fails on missing IDs.
+- src/sage_uav/tv2_mmengine.py: registers TV2ScheduleSampler for
+  MMEngine; imported only by the GPU config.
+- kaggle/make_config.py and kaggle/runner.py: optional
+  --tv2-schedule route for iteration-based training.
+- docs/TV2_INTEGRATION_20261202.md contains commands/gates.
+- tests/test_tv2_coco_bridge.py, tests/test_tv2_config.py.
+- src/sage_uav/mixing.py allows source_split=train_fit.
+
+[TOY] CPU tests in local TV2 source package:
+23 legacy + 8 new bridge/sampler tests = 31 passed.
+Note this local package was modified to mirror GitHub API naming
+for this run. The official PR CI MUST be checked independently.
+[PLAN] Important remaining work: obtain the real Kaggle
+GFL config+checkpoint and TV1 synthetic mosaics, run
+original/flip teacher predictions, manually verify
+100 synthetic images, compare B1 methods, run B2 four
+GFL schedules under same 9708-iteration budget.
+APs/mAP for B1/B2 = NOT MEASURED.
+[SLIDE] TV2 adds a real-data data contract and an exact
+batch sampler, but these engineering artifacts must still
+be verified by training before claiming scientific improvement.
+
+
+======================================================================
+[2026-12-02 08:40 +07] [TEAM_REAL] TV2 PR #3 CI GATE PASSED
+======================================================================
+[REFERENCE] GitHub PR #3: https://github.com/trietnguyeminh/SAGE-UAV/pull/3
+Branch: feat/tv2-coco-sampler-20261202, based on main.
+CI run on CODE COMMIT e0cc841f2637b6310e7030a6f4b7c38d06b83a6f:
+https://github.com/trietnguyeminh/SAGE-UAV/actions/runs/46789295121
+Workflow "TV2 CPU unit tests": SUCCESS.
+Python test suite: 57 passed, 1 skipped (twice: unit tests and
+B1/B2 shell demo step); no failed test.
+This resolves previously observed missing Pillow/numpy on PR #2.
+The skipped case uses an optional runtime dependency; it did NOT
+produce an actual Kaggle GFL result.
+
+[TEAM_REAL] Newly committed scripts/tv2_prepare_training_set.py
+packages B1-approved image IDs + pseudo_coco with source image
+symlink into Kaggle syn/B2 folder, refuses missing images and
+unreviewed manifest mismatches. It requires explicit --allow-pseudo
+and does not by itself verify synthetic labels are correct.
+Regression tests in tests/test_tv2_prepare.py are covered by CI.
+The pipeline additionally handles TV1 NWD + B2 sampler together;
+tested GFL config generation in tests/test_tv2_config.py.
+
+[DECISION] Keep PR #3 as DRAFT (no merge to main from this run).
+No VisDrone B1/B2 mAP/APs or new real detector training happened.
+GFL train+validation evidence in reports/tv1/RESULTS.md belongs
+to TV1, not TV2. Full TV2 GPU adapter is CPU-contract-tested
+and must still be smoke-tested with actual MMDetection.
+NEXT: locate stable C0/R0 checkpoint and fit-split metadata;
+generate B1 original/flipped detections on TRAIN-FIT-derived
+synthetics, manually audit >=100 synthetic images, run fixed vs
+quality-only vs curriculum-only vs full GFL with matched budgets
+and report VAL APs/mAP and both successes/failures.
+[SLIDE] Engineering milestone: end-to-end data contract and
+sampler integration pass CI (57 passed, 1 skipped); model
+accuracy benefit is not yet established. Cite CI run + PR.
+
+
+======================================================================
+[2026-12-03] [TEAM_REAL] Export TV2 Kaggle/Jupyter notebook package
+======================================================================
+Exported 5 ipynb files + README_START_HERE.md + local notes as
+SAGE-UAV-TV2-Kaggle-Notebooks.zip (delivered in ChatGPT, not committed
+as notebook binaries/text to this GitHub branch).
+Pinned experiment code to commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3.
+00_TV2_Prepare_VisDrone.ipynb
+01_TV2_B1_Label_Refinement.ipynb
+02_TV2_B1_GFL_Ablation.ipynb
+03_TV2_B2_Curriculum_GFL.ipynb
+04_TV2_Results_and_Slides.ipynb
+
+[DECISION] 02 compares original vs 4 label-refinement modes on
+the common accepted image IDs and identical fixed schedule.
+03 keeps B1 label policy fixed across B2 schedule ablations;
+optional original-pool policy is a separately declared experiment.
+Smoke 60 steps; full proposal 9708 steps, 2 GPUs x 4 images, seed 2026,
+30 percent synthetic slots, quality threshold .65. These settings
+are not validated optima. Verify actual TV1 initialization before
+comparing to TV1 C0/R1. Default RUN_TRAIN=False protects GPU budget.
+Source checkout uses Kaggle Secret (no credential in notebook).
+[TEAM_REAL] All 5 notebook structures and Python ASTs validated.
+Report notebook tested on temporary empty and mock input; missing
+results remain blank. Mock data not shipped as experiment results.
+Prior repository CI: 57 passed, 1 skipped at run 46789295121.
+[ISSUE] Notebooks 00-03 not executed on actual Kaggle GPU/VisDrone.
+Real checkpoint, input artifact paths and human review still required.
+Mosaic manifest tracks tile sources, not every pasted donor, so
+verify TRAIN-FIT donor bank provenance before training.
+No new TV2 APs/mAP. Do not claim measured improvements.
+[SLIDE] Notebooks separate label accuracy (B1), detector effects of
+label changes (B1 downstream), and schedule effects (B2).
+
+
+======================================================================
+[2026-12-03] [ISSUE/FIX] Kaggle notebook 00 failed during source bootstrap
+======================================================================
+[ISSUE] User uploaded executed notebookd5fca9806c.ipynb. Cell 2
+raised Kaggle BackendError: missing SAGE_GITHUB_TOKEN (kernel did
+not have that secret). Metadata: dataSources=[], accelerator=none.
+No D0, R1 or GFL training executed in that failed session.
+[FIX] Packaged exact source commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3
+as notebooks/tv2/TV2_SOURCE_SNAPSHOT.json (34 Python files,
+165181 decoded bytes). All 34 decoded Git blob SHA-1 hashes verified.
+Private source stays within the same GitHub repo; attach snapshot
+as a private Kaggle Dataset or reuse verified source from notebook
+00 output. No GitHub token required by revised notebooks.
+[TEAM_REAL] Exported SAGE-UAV-TV2-Kaggle-Notebooks-FIXED.zip
+via chat. All five notebooks validated with nbformat + Python AST.
+Source bootstrap fixture tested: extraction, recovering altered
+file and rejecting corrupted bytes PASS. Snapshot actual blob
+hashes checked separately. Notebook 00 auto chooses existing
+TRAIN-FIT/VAL or rebuilds from VisDrone; R1 auto uses existing
+mosaics or generates 100-image pilot if no R1 is attached.
+[DECISION] Pilot 100 images is not matched to original TV1 750
+image budget. Teacher training remains off by default; no provenance
+or pseudo-label approval flags bypassed. User must attach actual
+VisDrone and teacher/checkpoint as applicable.
+[ISSUE] Revised notebooks not yet executed on Kaggle; no new APs/mAP.
+
+[2026-12-04] [ISSUE/DECISION] TV2 Kaggle notebook git fetch failed HTTP 403 even after Kaggle Secret retrieval succeeded. Re-exported all five notebooks as SAGE-UAV-TV2-NoToken.zip with new primary dataset nguyenminhtric/tv2cv. No GitHub Secret, git fetch or git clone at runtime. Source read from attached private snapshot (TV2_SOURCE_SNAPSHOT.json or parts 1+2), pinned ZIP, or exact source folder; verifies 34 Git blob SHA-1 hashes from commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3. Existing repo snapshots in notebooks/tv2 use base64; new notebooks/tv2_source_snapshot.json uses text. Notebook 00 defaults to auto reuse/rebuild COCO and reuse/generate R1; no GPU teacher training by default. 5/5 notebook format and Python syntax validation passed; offline bootstrap tested with simulated mount, base64 snapshot, parts and hash mismatch rejection. Actual contents of tv2cv not accessible from this session; if it contains only source, attach VisDrone separately. No real Kaggle training or new APs/mAP. Notebook files delivered via ChatGPT, not committed to main.
+
+[2026-12-04] [TEAM_REAL] Notebook 00 completed on Kaggle (user-supplied executed notebook and results (6).zip, UTC evidence 2026-12-03T17:50:29.703675Z). Verified SHA256 of TRAIN-FIT/VAL/R1 COCO and manifest against evidence and all 34 source Git blob hashes. VisDrone train 6471, 343204 valid objects; FIT 5474 images/270739 objects, MONITOR 997/72465, VAL 548/38759. No FIT/MONITOR filename overlap. Generated R1 Copy-Paste Mosaic: 750 images, 11250 source regions, all tile-source names in FIT; 101956 positive boxes, 35712 crowd boxes, 7469 successful pastes/7500 attempts, 31 failed. Generator uses FIT-only instance bank by code inspection; per-paste donor filenames not logged, so independent donor-level provenance remains limited. Coverage tiny=42.3%, not APs. Preparation 931s, generation 311.5s. No checkpoint in ZIP, trained_teacher=false. [DECISION] Exported 00B teacher notebook (full 9708 steps or 60-step smoke, no re-generation) and tailored 01 B1 notebook pinned to exact completed data hashes. Both notebook schema and Python syntax validated, not GPU-executed. Reuse existing verified TRAIN-FIT teacher if available; otherwise 00B first. No B1/B2 detection results yet.
+
+[2026-12-04] [ISSUE/FIX] User 00B notebook84851b1886.ipynb: offline source verification PASSED, data selection FAILED before GPU because two instances_train_fit.json files exist (toy fixture under tv2cv source tree and real notebook29352dbed4 output). Exported 00B_TV2_Train_Teacher_FIXED.ipynb and 01_TV2_B1_Label_Refinement_FIXED.ipynb. Select FIT/VAL/R1 by pinned SHA256, reject nonmatching files and overrides, allow identical copies deterministically. Prefer sibling output paths. Existing source commit and training parameters unchanged. Reproduced duplicate-name scenario using actual COCO files extracted from results (6).zip and mock decoys; checked real FIT/VAL/R1, identical copies, invalid override and no matching hash; all passed. Both notebooks nbformat and Python AST validated. No GPU execution, no new APs/mAP. Files delivered via ChatGPT; no code merge.
+
+[2026-12-04] [ISSUE/FIX] Executed notebook84851b1886 (1).ipynb: pinned source and FIT/VAL SHA256 verification passed, env installed PyTorch 2.1.2+cu121, MMCV 2.1.0, MMDetection 3.3.0, MMEngine 0.10.4, two Tesla T4. R0_fit training failed during imports after 7.1s: inherited MPLBACKEND=module://matplotlib_inline.backend_inline is invalid in isolated Python, causing both DDP workers to exit. Exported 00B_TV2_Train_Teacher_FIXED_V2.ipynb and 01_TV2_B1_Label_Refinement_FIXED_V2.ipynb. Force MPLBACKEND=Agg in child process environment only; add actual isolated Python import/registry preflight and GPU count check. 00B defaults to 60-step smoke (64 FIT/16 VAL) before independent 9708-step full run. Smoke checkpoint not reused as full initialization. Pinned source/data unchanged. Both files validated by nbformat/AST; real local Python child with inherited inline setting successfully selects Agg; mock preflight success/failure gates verified. Actual Kaggle MMDetection/DDP/GPU execution still unverified; no APs/mAP or new trained checkpoint. Notebook exports delivered via chat, no merge.
+
+[2026-12-04] [TEAM_REAL] User supplied executed notebook84851b1886 (2)(1).ipynb: 00B V2 SUCCESS. Headless Agg preflight passed, 2x Tesla T4, smoke 60 steps passed, fresh full R0_fit (TRAIN-FIT only, 5474 images, seed 2026, global batch 8, 9708 steps, no synthetic/no detector checkpoint initialization) completed. VAL 548: COCO mAP=.198, AP50=.333, AP75=.204, APs=.114, APm=.299, APl=.344. Train/eval seconds 5347.3, median iteration .54122699s, max logged GPU memory 4605 MB. Per-class AP pedestrian .178, people .076, bicycle .054, car .515, van .274, truck .210, tricycle .121, awning-tricycle .065, bus .324, motor .160. Notebook confirmed iter_9708.pth and 00B_teacher.json eligible_for_B1=True. Browser tab confirmed https://www.kaggle.com/datasets/nguyenminhtric/tv2cv1 v1, 577.68 MB/65 files, derived from notebook84851b1886. Checkpoint bytes not accessible independently from ChatGPT browser. Exported 01_TV2_B1_tv2cv1_READY.ipynb with primary tv2cv1, pinned source, exact FIT/VAL/R1/manifest and aggregate byte digest for all 750 R1 images from results (6).zip; verify 00B evidence + checkpoint SHA256 + training log and reject smoke/wrong run. Reuse prior notebook00 output + raw VisDrone; no token/no retraining. Verified schema/AST and simulated teacher selection/hash rejection/smoke rejection locally. GPU inference not yet run for B1; no new B1/B2 metric and no human verified F1. Donor bank is FIT-only by source inspection, individual pasted donor IDs not logged. B1 confidence .7 unchanged; report even if all images rejected. Export via chat; no merge.
+
+
+[2026-12-04] [TEAM_REAL/NEGATIVE_RESULT] Notebook 01 tv3ddd.ipynb + results (8).zip completed, UTC evidence 2026-12-04T10:38:50.598839Z. GFL teacher on 750 exact R1 mosaics, 75000 predictions per view (100/image), original+horizontal flip, 204.86s. Confidence .7. All 4 original B1 modes accepted 0/750 due to entire-image rejection policy. lr_proxy KEEP 6149 ADJUST 8508 REVIEW 91028; scale_only 6149/8558/90928; stability_only 5605/6849/93231; full 5605/6874/93156. Full REVIEW reasons: no_same_class_match 87249, unmatched_prediction_not_added 3679, missing_or_unstable_flip 2228. R1 has 101956 positive labels (135.94/image average), teacher top-100 cap is a limitation, not sole proven cause. No independent human references; 100-image review template exists but F1 not measured. No pseudo COCO exported. All rejected image quality proxies min .284134 median .4558675 max .578632, none >=.65.
+[DECISION] Preserve negative result; exploratory B1-v2 box-only editing retains all original images, categories, crowd and unconfirmed boxes; applies only valid ADJUST geometry, no additions/deletions. On actual CSV/COCO locally, applied 8508/8558/6849/6874 across 4 modes; all 750 images and annotation counts preserved. These are proposals, not confirmed improvements. New B2 original-pool experiment uses original R1 labels for all modes, no B1 pseudo labels. Quality policy changed explicitly from failed absolute .65 to top-quartile TRAIN-only proxy cutoff .480178, 188/750 eligible. Four full schedules verified 9708 steps, global batch 8, 23299 synthetic slots each; fixed and curriculum_only use 750 unique synthetic IDs, quality_only/full 188; repeat exposure differs. Need report over-repetition and no validation tuning. CPU-tested label preparation and actual schedule generation, two notebooks nbformat/AST validated; GPU integration preflight and DDP smoke still pending. Exported 02_TV2_B1v2_Conservative_GFL.ipynb and 03_TV2_B2_OriginalPool_Rank_GFL.ipynb, package SAGE-UAV-TV2-B1-B2-next.zip. One selected mode/session, smoke 60 updates then independent full 9708. Run 02 original first, then full; B2 fixed may reuse 02 original only if exact schedule/label hash and training config match. No new detection APs/mAP, no human F1, no merge. Source pinned 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3.
+
+
+======================================================================
+[2026-12-05 09:52 +07] [TEAM_REAL] Hoan tat toan bo GPU TV2 (E022-E026: K33-K42b) & Tich hop TV1+TV2 (SAGE_FINAL_SF)
+======================================================================
+- Muc tieu / Gia thuyet: Hoan thien toan bo thuc nghiem GPU that cho ② B1-v2, ④ B2-v1/B2-v2, COMB-B va he hop nhat TV1+TV2 truoc moc khoa 05/12/2026 (khong dung nhanh feat/tv2-coco-sampler-20261202 va tai khoan nguyenminhtric cua Triet; chay tren 4 tai khoan ranh nguyenky2k6, namle90, khiemvn, trichh).
+- Da lam:
+  1. Gop sach nhanh TV1 + TV2 vao feat/tv1-tv2-integration-20261204 (commit 85cf647, 62 pytest pass), bo sung tv2prep va che do cooloff (B2-v2).
+  2. Chay smoke test DDP 2xT4 (K33) xac minh TV2ScheduleSampler + ConcatDataset + B1-v2 tren GPU that.
+  3. Chay du 4 che do E022 B2-v1 (K34-K37, TRAIN-FIT + R1, 9708 iters, 23299 syn slots = 30%, seed 2026):
+     - K34 fixed: VAL full@100 = 18.98/32.78/19.26/11.38/28.68/30.06 (test-dev 15.52/7.53; sliced 17.02/10.10).
+     - K35 curriculum_only: VAL 18.37/11.33/APl 30.94 (-0.61 mAP nhung hoi APl +0.88).
+     - K36 quality_only (top-25% 188 anh): VAL 16.85/9.68 (-2.13 mAP / -1.70 APs — xac nhan 100% du doan thien lech chon mau top-100 + lap 154x).
+     - K37 full (top-25% + leu): VAL 16.78/9.46/APl 30.71 (-2.20 mAP / -1.92 APs).
+  4. Chay E023 ② B1-v2 tren cung lich fixed K34 (K38, K39):
+     - K38 B1-v2 full (6874 hop Scale+Flip): VAL full@100 = 19.23 (+0.25) / AP75 19.72 (+0.46) / APs 11.87 (+0.49) / APl 31.24 (+1.18); test-dev full@100 = 15.71 / AP75 16.13 / APs 7.68 / APl 29.57 (tang 6/6 chi so!).
+     - K39 B1-v2 lr_proxy (8508 hop IoU): VAL full@100 = 19.35 (+0.37) / APs 11.71 (+0.33); test-dev full@100 = 15.71 / AP75 15.97 / APs 7.65 / APl 28.64.
+  5. Chay E024 TV2_COMB_B (K41: ② B1-v2 full + ④ B2-v2 cooloff 12% can bang 18%->0%):
+     - VAL full@100 = 19.95 / 33.86 / 20.44 / 11.64 / 30.41 / 34.53 (vuot R0_fit thuan that 19.80/11.40/34.40 CA 6/6 chi so COCO; +0.97 mAP / +4.47 APl vs K34!); sliced@100 = 20.63 / 13.85.
+     - test-dev full@100 = 16.83 / 29.52 / 17.29 / 8.32 / 26.19 / 30.45 (+1.31 mAP / +0.79 APs / +2.38 APl vs K34!); sliced@100 = 18.57 / 11.02 / 30.25 (+1.55 mAP / +4.41 APl vs K34!).
+  6. Chay E025 Tich hop TV1+TV2 (K40 -> K42b, train 6471 anh + A1_1 + ④ B2-v2 cooloff -> DENS_SF):
+     - SAGE_FINAL_SF VAL sliced@100 = 26.29 / 42.67 / 27.92 / 18.77; VAL sliced@500 = 29.92 / 50.93 / 22.61 (KY LUC TOAN DU AN!);
+     - SAGE_FINAL_SF test-dev full@100 = 18.49 / 9.03 / 41.03 (+6.86 APl vs C0); sliced@100 = 21.19 / 12.76 / 38.85 (+1.30 APl vs DENS_SF!); sliced@500 = 22.84 / 40.41 / 14.46 (+0.06 APs vs DENS_SF!).
+- Ket qua am tinh / gioi han: B1-v1 (0/750) va B2-v1 (16.78-18.98) duoc bao cao day du cung chan doan goc re; cac run TV2/Tich hop hien chay 1 seed 2026 do quy thoi gian truoc han 08/12.
+- [SLIDE] TV2 ② B1-v2 tang +0.49 APs / +0.46 AP75; ghep ②+④ B2-v2 cooloff thanh TV2_COMB_B vuot R0_fit ca 6/6 chi so (VAL 19.95, test-dev +1.31 mAP vs K34); he hop nhat TV1+TV2 SAGE_FINAL_SF dat ky luc 29.92 mAP / 22.61 APs (@500) va APl 38.85 tren test-dev!
+- Trang thai: KHOA TOAN BO THUC NGHIEM CA NHOM NGAY 05/12/2026.
+
+
+===== TV2 continuation (independent branch, retained verbatim) =====
+
+
+[2026-12-05] [TEAM_REAL/NEGATIVE_RESULT] Acceptance review: executed notebooks 02cvaa.ipynb and 03cvt.ipynb, completed 2026-12-04 UTC. Browser verified Kaggle datasets v1: https://www.kaggle.com/datasets/nguyenminhtric/02cvaaa (620.09 MB, 73 files, source 02cvaa); https://www.kaggle.com/datasets/nguyenminhtric/03cvttttt (620.08 MB, 72 files, source 03cvt). Both logs status done; 60-step smoke and independent full 9708-step training passed. Both source commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3, same FIT/VAL/R1 and label hash ecd040a2067c65840187ada907ae50a5ed97469ded891fd2930b8c128f55cf1b, seed 2026, 2 GPU x4 images, LR per image .000625, empty load_from, IoU assigner. Full VAL only (548), 77664 total sample slots, 23299 synthetic / 54365 real.
+02 B1v2_original_full (RUN_MODE original, fixed schedule): mAP .190, AP50 .328, AP75 .193, APs .114, APm .287, APl .301. Train/eval 5777.7 s; median iter .585727 s; max logged GPU memory 4598 MB. Per-class AP pedestrian .175, people .077, bicycle .058, car .501, van .256, truck .191, tricycle .115, awning-tricycle .063, bus .311, motor .153. Reported checkpoint SHA256 a5ff9b3befe6ffd476c3c533f3734781d714e227dbba6e119b4225598e20606c.
+03 B2_rank_full_full (RUN_MODE full, original labels): mAP .168, AP50 .297, AP75 .166, APs .095, APm .259, APl .307. Train/eval 5637.6 s; median iter .570459 s; max logged GPU memory 4598 MB. Per-class AP pedestrian .149, people .067, bicycle .040, car .477, van .242, truck .162, tricycle .091, awning-tricycle .056, bus .268, motor .127. Reported checkpoint SHA256 59e0b238c060cb741766399cf5f112e81432fd1e97cb95ea955f7c89b8f293f2. Actual checkpoint bytes not independently read from browser.
+[VERIFIED] Recomputed schedules locally from exact B1 manifest and mixing.py in results (8).zip. Fixed hash 0d0ecb0865eb769681d18d4d1aa1036a608b14a55d5a3b762a20667993b64685; full hash 3ceafd72831f495fabf7e8f344fe03f3229d7c4b114adb5255782ef30c0fd2b1; both exact matches notebook evidence. Fixed 750 unique synthetic images, 16-51 repeats, mean 31.065; full 188 unique, 91-160 repeats, mean 123.931. Both schedules cover all 5474 real IDs. Full per-phase synthetic slots 863,1295,1726,2157,2589,3020,3020,2589,2157,1726,1294,863. Four B2 plans created but only full trained in 03; 02 qualifies as fixed counterpart (same original labels, fixed schedule generation, config and budgets). B2 full minus fixed: -2.2 mAP points / -1.9 APs points; all 10 class APs lower; APl +0.6 points. R0 real-only .198/.114; fixed .190/.114; full .168/.095. R0 sampler differs (ordinary training vs scheduled sampling), so comparison to R0 descriptive, not isolated causal effect of synthetic data.
+[DECISION] ACCEPT engineering execution and logged negative results, NOT successful accuracy improvement or full research completion. 02 only original baseline, no B1v2 edited-label GFL run. Need 02 RUN_MODE=full next (same fixed schedule, 6874 proposed edits), then 03 quality_only/curriculum_only to separate quality filtering and schedule effects; human-verified 100-image audit still missing, no new test-dev, only one seed. Over-repetition and unverified teacher proxy plausible explanations, not proven causes. Do not claim all four B2 methods trained, F1, or UAVGen reproduction. Keep existing runs; no merge. 
+
+
+[2026-12-05] [EXTERNAL_REVIEW/VERIFIED] Gemini research audit received in Pasted text.txt; independently recomputed from results (6).zip R1 COCO and results (8).zip B1 manifest/decisions. 608/750 R1 images contain >100 positive objects; maximum 281. Pearson q vs frac_small=-.542384, q vs mean sqrt(area)=+.545351; top188 tiny objects/image 32.6489 vs bottom562 60.7117 (-46.2%). B1 full ADJUST by original annotation sqrt(area): tiny107, small2795, medium3807, large165; original-linked REVIEW tiny40140/small33860/medium14802/large675; extra unmatched predictions REVIEW3679. Distinguish from Gemini counts which include unmatched predictions. R0 actual train args lr_per_img=.000625, batch=4,gpus=2, max_iters=9708 => generated training LR=.005 via runner/make_config; Gemini cited .0025 from teacher_config.py built for inference with --gpus 1, not training. Actual R0 training config bytes not separately downloaded. R0 uses IterBasedTrainLoop and InfiniteSampler; cannot isolate synthetic effect against scheduled runs. sample_weight metadata not loss weighting. No causal attribution of AP loss to individual factors yet.
+[DECISION] Exported SAGE-UAV-TV2-Final-Runs-20261205.zip (4 notebooks + standalone mixing_v2.py, CPU schedule comparison, blind 50-case human audit). E1 quality_only and E2 curriculum_only and E3 B1v2 full preselected; preserve previous exact training protocol and original B1/B2 results. E4 B2v2 soft_decay uses original R1 labels, all 750 images, 3 equal-size strata by frac_small (sqrt(area)<32), exact proportional stratum budgets, within-stratum zscore + softmax tau=1 mixed uniform epsilon=.5, guaranteed coverage in full, cap ceil(1.5*23299/750)=47, linear 40%->20% average 30%, same ordered real-image draws as reproduced Fixed. This deliberately does NOT change real sampler to no-replacement (extra confound). Optional soft_fixed preserves exact Fixed real/synthetic flags; only changes synthetic draws. Multiple changes in soft_decay; no isolated causal attribution without additional ablations. New source embedded in notebook, not altering pinned 34-file code. CPU test actual schedules (9708 steps, 77664 slots, 23299 synthetic, 54365 real): Fixed unique750, repeats16-51, 53.7124 tiny/draw; old Full unique188 repeats91-160, 32.1352 tiny/draw; soft_decay and soft_fixed unique750 repeats12-47, 51.9145 tiny/draw and 101.5439 small/draw. Both new schedules deterministic and preserve exact real stream; full Fixed and old Full SHA256 reproduced. New soft_decay SHA256 a6326f2c6e2716c6cdc2791d86ff2c8b968a65f993272efffa95c870af568dc7. Smoke 60 steps 144 synthetic draws, unique144 cap1. E3 actual CSV/COCO preparation verified 6874 edits, no labels deleted. Blind audit 50 stratified proposed corrections: 10 tiny/15 small/20 medium/5 large, A/B randomized; answer key separate, review results not yet filled. Not F1 or 100-image independent GT. 4 notebooks AST/nbformat checked; no new GPU executions, AP or human results. Deliver via chat, no merge.
+
+
+[2026-12-05] [TEAM_REAL/ACCEPTANCE] E2 and E3 GPU runs accepted from executed notebooks e2note.ipynb and e3notee.ipynb, both completed 2026-12-05 UTC. Browser checked Kaggle dataset v1 E2 https://www.kaggle.com/datasets/nguyenminhtric/e2netoe (620.09 MB, 72 files, source nguyenminhtric/e2note) and E3 https://www.kaggle.com/datasets/trichh/e3netoe (620.51 MB, 73 files, source trichh/e3notee). Run IDs B2_rank_curriculum_only_full and B1v2_full_full; status done, separate 60-step smoke passed, 9708 full steps, 485 logged iterations, 2x4 global batch8, seed2026, lr=.005, no detector checkpoint initialization, GFL-R50-FPN, val548, actual MMDetection preflight children [5474,750], rank-local 38832 sample slots. Same pinned source commit 7bb7d0193ed5a2c7306eb0de06987ba6d5056cc3, verified FIT/VAL/R1 hashes and exact R1 images; 23299 synthetic/54365 real draws each.
+E2: original R1 label hash ecd040a2067c65840187ada907ae50a5ed97469ded891fd2930b8c128f55cf1b identical to Fixed and old B2 Full. Curriculum-only schedule hash 66e2fd95b70335c9db1801f13eae9862918293c2f6593efd87001edf5bf97868. mAP .184, AP50 .319, AP75 .187, APs .113, APm .277, APl .309; per-class AP .171/.075/.050/.496/.255/.168/.111/.054/.308/.148 (pedestrian/people/bicycle/car/van/truck/tricycle/awning-tricycle/bus/motor). Train+eval 5392.3s, 4598MB max logged GPU memory. Reported checkpoint SHA256 e3e5c467e0fbaec7c7de50bc362fdb8c002d65659c5b8245272a8f17dc2188b7.
+E3: conservative box-only edits applied exactly 6874 valid ADJUST, 5605 KEEP, 93156 REVIEW decisions; retains 750 images, annotation counts, IDs/categories/crowd; updated bbox and area only. Edited label hash 78baea3a526db4aea3b8abadb104030319985d379ee81503fdc7b414d24682ca. Full schedule SHA256 0d0ecb0865eb769681d18d4d1aa1036a608b14a55d5a3b762a20667993b64685 exactly matches Fixed evidence; mAP .192, AP50 .330, AP75 .198, APs .117, APm .288, APl .294; per-class AP .178/.081/.054/.503/.258/.191/.118/.066/.312/.156. Train+eval 5392.8s, 4598MB max logged GPU memory. Reported checkpoint SHA256 f9c274f40b577ea12638317da79b939d59fe64233ad66a447279bb631a46962b. Actual checkpoint bytes not independently read from browser. E3 vs Fixed +0.2 mAP/+0.3 APs/+0.5 AP75/-0.7 APl percentage points; vs real-only R0 -0.6 mAP/+0.3 APs (descriptive, sampler differs). Positive single-seed signal, not statistical significance, no human-verified F1 or proof all edits correct. E2 vs Fixed -0.6 mAP/-0.1 APs; old B2 Full vs E2 -1.6 mAP/-1.8 APs when adding quality selection/quality-weighted sampling conditional on tent curriculum. These contrasts do not prove over-repetition or size bias independently causal.
+[DECISION/RECOMMENDATION] Accept E2/E3; prioritize E3 as TV2 validation candidate for APs (R0 still best mAP), preserve negative B2. Recommend E1 quality_only as last full training if GPU/time permits: completes 2x2 factorial and measures quality selection under fixed schedule; if deliberately omitted report missing cell and no interaction claim. E4 SN-SCS soft_decay optional, can be deferred/pass as a CPU-validated proposed direction with no GPU metric, not implemented accuracy success. If only E2/E3 available, scoped conclusions sufficient for descriptive course report, not completion of original full ablations or FINAL integration. Still require independent human audit (or explicitly document omission), lock evaluation protocol/candidate on VAL, test-dev evaluation if permitted, and final documentation; no test-dev or combined TV1+TV2 results inferred. No merge.
+
+
+[2026-12-06] [TEAM_REAL/ACCEPTANCE] E1 and E4 accepted from executed e1noteeeeee (1).ipynb and e4noteeee.ipynb. Browser checked v1 datasets https://www.kaggle.com/datasets/tricnm123nmtric231/e1netoe (620.09 MB, 72 files, source tricnm123nmtric231/e1noteeeeee) and https://www.kaggle.com/datasets/tnmtric/e4netoe (619.97 MB,72 files, source tnmtric/e4noteeee). Both completed 2026-12-05 UTC (2026-12-06 Vietnam time), smoke 60 steps and full 9708 steps status done, preflight actual filtered datasets [5474,750], rank-local 38832 indices, 485 logged iterations, seed2026, 2xT4 batch4/GPU, lr .005, load_from empty, original R1 label hash ecd040a2067c65840187ada907ae50a5ed97469ded891fd2930b8c128f55cf1b, same FIT/VAL/R1 hashes and pinned source fingerprint as Fixed, E2/E3. Full VAL548. Both 23299 synthetic/54365 real slots.
+E1 B2_rank_quality_only_full: mAP .169, AP50 .300, AP75 .168, APs .097, APm .258, APl .283; per-class AP .152/.067/.040/.479/.235/.158/.101/.050/.277/.126 (pedestrian/people/bicycle/car/van/truck/tricycle/awning-tricycle/bus/motor). Train+eval 5477.3s, median iter .55516117s, max logged memory4598MB. Reported checkpoint SHA256 b7a45c33eb2b3ef2b01cb222cecd7f76a10d5d08906004bc7eb86a0b10f59b9c. Schedule SHA256 15a5b7e3605f3f52793999f798f00ddb224563ab50ef6a22d9c8bbf62c4e7791.
+E4 B2v2_soft_decay_full: mAP .190, AP50 .331, AP75 .192, APs .118, APm .281, APl .320; per-class AP .175/.079/.050/.502/.259/.192/.123/.056/.310/.155. Train+eval 5442.2s, median iter .55004252s, max logged memory4598MB. Reported checkpoint SHA256 9c4609d9fdd81a07f882bb8cf888bf35114be8a4ca08a3e72d808af84eb0db73; schedule SHA256 a6326f2c6e2716c6cdc2791d86ff2c8b968a65f993272efffa95c870af568dc7. Actual checkpoint bytes not independently downloaded. E4 embedded soft-coverage code supplements pinned source; not part of original commit.
+[VERIFIED] Independently reconstructed all five full schedules from actual R1 COCO in results (6).zip, manifest/mixing.py in results (8).zip, and E4 embedded function. All hashes exact match executed notebook evidence: Fixed 0d0ecb...; E1 15a5b7...; E2 66e2fd...; old Full 3ceafd...; E4 a6326f.... Unique synthetic images/repeat min-max: Fixed 750/16-51; E1 188/95-154; E2 750/17-50; old Full 188/91-160; E4 750/12-47. E1 5473 unique real IDs, others 5474. E4 preserves exact ordered real stream of Fixed, full coverage, strata quotas 7767/7766/7766, tiny per synthetic draw 51.9145 vs old Full 32.1352 and Fixed 53.7124. E4 not claimed better than Fixed in tiny coverage.
+[ANALYSIS] B2 2x2 factorial complete: Fixed 19.0/11.4, E1 16.9/9.7, E2 18.4/11.3, old Full 16.8/9.5 (mAP/APs %). Quality policy conditional effects fixed -2.1/-1.7, tent -1.6/-1.8 percentage points. Curriculum conditional effects all pool -0.6/-0.1, hard quality pool -0.1/-0.2. Interaction contrast +0.5/-0.1 from rounded metrics; no significance claim. Quality policy combines hard pruning and weighted draws, cannot independently attribute to size bias, over-repetition or weighting. E4 vs old Full +2.2 mAP/+2.3 APs/+1.3 APl; vs Fixed 0.0 mAP/+0.4 APs/+1.9 APl/-0.1 AP75/-0.6 APm. E3 vs Fixed +0.2 mAP/+0.3 APs/+0.5 AP75. E4 highest TV2 APs, E3 highest among synthetic runs mAP, R0 highest overall mAP. E4 vs R0 descriptive -0.8 mAP/+0.4 APs; no significance or full UAVGen replication. E3 and E4 separate, no COMB-B or FINAL experiment. 
+[DECISION] Accept all TV2 E1-E4 engineering and measured validation results. Recommend lock E4 as APs-priority TV2 candidate (E3 alternative for balanced localization); no further broad training required for scoped course report. Remaining before complete original scope: human audit (50-case blind comparison prepared but not completed, not 100-image GT/F1), final evaluation test-dev with predeclared protocol, combined TV1+TV2 and COMB-B not measured, multi-seed confidence absent. TV1 reported results separate protocol; do not claim full project completion or statistically proven improvement. Retain negative results; no merge.
+
+
+[2026-12-06] [EXTERNAL_REVIEW/DECISION] Gemini follow-up in Pasted text(1).txt: confirms E1-E4 audit and correction of R0 LR; recommends one final COMB-B train, human audit and locked Test-dev, defer TV1+TV2 FINAL and multiple seeds. Adopt scoped plan; start report in parallel. Do not present planned audit/COMB-B/Test-dev as already performed. E4 retains exact relative real-image sequence, not identical real sample iteration positions; residual size/density effects and trade-off vs R0 remain hypotheses, not proven isolated causes.
+[TEAM_REAL/REPRODUCIBILITY] Published src/sage_uav/mixing_v2.py to TV2 branch commit aff10e50183b6b30c38330d5a3bb4170cdb8efe5; fetched Git blob e3300d2c154613b1881c3a8dd1f615ea6ea123e4 matches exact local E4 module. Pinned original source untouched; no merge, CI of new commit not checked.
+[PLAN/VERIFIED_CPU] Exported SAGE-UAV-TV2-Closeout-20261206.zip, 05_COMB_B_E3_LABELS_E4_SCHEDULE.ipynb and 06_TV2_TESTDEV_LOCKED_EVAL.ipynb, audit50 and README. CPU reproduced E3 label SHA256 78baea3a526db4aea3b8abadb104030319985d379ee81503fdc7b414d24682ca (6874 edits) and E4 schedule SHA256 a6326f2c6e2716c6cdc2791d86ff2c8b968a65f993272efffa95c870af568dc7 from actual R1/B1 inputs, full image ID coverage. COMB-B uses exact schedule calculated from original R1, NOT recalculated with edited boxes; fresh full 9708 after smoke, no warm start. Test notebook predeclares Fixed/E3/E4/COMB-B, verifies checkpoint hashes and locks candidate by VAL APs then mAP before reading TEST. Test-dev labeled 1610 images required; original notebook00 archive has no testdev COCO, attach official labeled raw split separately if absent. Uses pinned TV1 sliced_infer/eval_maxdets, full and sliced 2x2 overlap .2 @100/@500, raw cap1000 and score/box rounding; not identical to training VAL evaluator or official VisDrone toolkit. Both notebooks schema and syntax validated, GPU execution not yet verified. No COMB-B/Test-dev metrics or human labels invented. 
+
+
+[2026-12-06] [ISSUE/FIX] COMB-B notebook 05 fails before GPU: FIT/VAL pinned hashes and raw train/val paths found, but INPUT.rglob('syn/R1/instances.json') has zero candidates. Original R1 output missing or not mounted at expected structure; exact cause (attachment/version) not independently established. Recovered exact 750 R1 images + instances.json + synthetic_manifest.json + 00_preparation.json from user results (6).zip, and 01_B1.json + full manifest/label_decisions.csv from results (8).zip. All six file hashes and aggregate 750 image bytes verified against original pinned notebook. Export SAGE-UAV_COMB-B_Inputs.zip (221314751 bytes, 757 members, SHA256 9f401ec8f6b5e1915d212a5a218d5da06e2211fc7fb57afe34bae40093939adf) and 05_COMB_B_FIXED_R1_INPUT.ipynb. New input discovery accepts unpacked mounted files or exact recovery ZIP extracted into WORK/comb_b_recovered_inputs; no changes to E3 label generation, E4 schedule, seed or training budget. Local tests both mount layouts and all six file hashes passed; notebook nbformat/AST and ZIP CRC validated. Attach tv2cv1 + VisDrone + private recovery dataset; no need original notebook00/01 outputs if using recovery dataset. No GPU run or new APs/mAP. No merge.
+
+
+[2026-12-06] [ISSUE/FIX] Executed comp5c.ipynb: source, FIT/VAL and raw train/val succeeded; previous recovery cell printed "No packed recovery ZIP", followed by zero candidates for syn/R1/instances.json. Cannot establish whether private recovery dataset absent, ZIP renamed, or folder layout flattened from this log (notebook metadata has no input listing). Exported 05_COMB_B_FIXED_V3.ipynb. Recovery scans mounted dataset/notebook roots, finds expected basenames and validates individual SHA256 for all 756 required files (750 R1 images + six metadata files) from original SAGE-UAV_COMB-B_Inputs.zip. Accepts renamed ZIPs, alternate member paths, loose/flattened files; reconstructs canonical working paths, rejects incomplete or altered inputs before GPU. Actual original recovery archive locally tested under renamed.ZIP mount and flattened layout with decoy instances.json; 756/756 correct bytes in both; absent-input rejection passed. Notebook schema/AST validated; source bootstrap and all training/label/schedule cells byte-for-byte unchanged from previous fixed notebook. No re-upload needed if existing private dataset contains exact files and is actually attached. GPU still not run; no COMB-B APs/mAP. No merge.
+
+[2026-12-07] [ISSUE/DIAGNOSIS] Executed comp5c (1).ipynb V3: source verification passed. Mounted roots are tv2cv1, VisDrone, notebook29352dbed4, tv3ddd. Recovery dataset absent from mounted roots; 3/756 exact files recovered, missing all 750 R1 images plus R1 instances.json, synthetic_manifest.json and 00_preparation.json. Only detected ZIP is notebook29352dbed4/NomAR_EXP03_v1_2_BUILD_LM.zip, unrelated to SAGE-UAV. This establishes input attachment/output-version issue, not a new algorithm failure. Recovery archive SAGE-UAV_COMB-B_Inputs.zip rechecked locally: 757 members, CRC PASS. Reuse existing V3, attach private Kaggle dataset containing exact recovery archive, remove unrelated notebook output. Do not relax hash checks or regenerate R1. No GPU training or new metrics.
+
+[2026-12-07] [TEAM_REAL/ACCEPTANCE] COMB-B successfully completed, user uploaded New folder.zip (comp5c (2).ipynb, full/smoke evidence, policy, preflight, schedule and run_log). Source commit/fingerprint verified as pinned, recovery 756/756, 750 original R1 images, E3 exact label hash 78baea3a526db4aea3b8abadb104030319985d379ee81503fdc7b414d24682ca (6874 ADJUST applied), actual supplied schedule.json SHA256 a6326f2c6e2716c6cdc2791d86ff2c8b968a65f993272efffa95c870af568dc7 matches E4 exactly. Log status done, full 9708 steps, 2 GPUs x4, seed2026, train_fit, lr_per_img .000625, no load_from, 23299 synthetic slots. VAL mAP .189, AP50 .327, AP75 .193, APs .115, APm .285, APl .300. Class APs .176/.080/.055/.501/.253/.189/.113/.056/.311/.154. Train+eval 5662.6s, max memory 4601MB, median iteration .5730875s. Reported checkpoint SHA256 9566acb38169c16803f2b1c88324ec3d7fc72396138b65ec62c974e195cfbfec (checkpoint bytes not supplied). COMB-B vs Fixed -0.1 mAP/+0.1 APs; vs E3 -0.3/-0.2; vs E4 -0.1/-0.3 points. E4 remains locked VAL APs-priority candidate. No measured positive synergy at this seed. Need preserve runs/COMB_B_full/work/iter_9708.pth and tv2_evidence/COMB_B_full.json in private Kaggle dataset for 06; existing Fixed/E3/E4 checkpoints also required by predeclared evaluation. Test-dev and human audit remain pending. User reports queued; recommend downloading existing checkpoint from completed output/active session, not re-running train. No merge.
+
+
+[2026-12-07] [VERIFIED_CHECKPOINT] User supplied iter_9708.pth, config.py, last_checkpoint. Independently hashed the actual checkpoint bytes: SHA256 9566acb38169c16803f2b1c88324ec3d7fc72396138b65ec62c974e195cfbfec matches COMB_B_full.json. PyTorch archive integrity test CRC PASS (547 members), no unpickling or model execution performed. last_checkpoint points to /kaggle/working/runs/COMB_B_full/work/iter_9708.pth. Uploaded config.py SHA256 4f27e96d683081c8703b41fe2fa92a44cff43e32b36115c613ed0343242c5c49, parsed as Python syntax; confirms GFL-R50-FPN, 10 classes, TRAIN-FIT + COMB_B, TV2ScheduleSampler, max_iters9708, local batch4, SGD lr=.005, milestones6472/8899, seed2026, no load_from, ImageNet pretrained backbone initialization. Actual schedule from New folder.zip independently hashes to E4 a6326f2c6e2716c6cdc2791d86ff2c8b968a65f993272efffa95c870af568dc7, 9708 steps. COMB-B metrics unchanged; E4 remains VAL APs-priority candidate. Package verified checkpoint separately for Kaggle; Gemini receives evidence and digest, not necessarily binary. No GPU inference/test-dev or human audit performed; no new dataset URL asserted. Other checkpoint bytes not independently verified in this session. No merge.
+
+
+[2026-12-07] [EXTERNAL_REVIEW/DECISION] Gemini follow-up accepts COMB-B arithmetic and E4 VAL selection based on supplied report; reviewer did not receive raw checkpoint/archive in that review. COMB-B interaction contrast from rounded metrics: -0.3 mAP/-0.6 APs points; no positive synergy at seed2026, not universal antagonism. Stop new training. Prepared VAL-only submission fallback SAGE-UAV_Ready_20261207.zip (19 files) with updated Markdown Ch3/4 and Q&A, editable Word Ch3/4 (8 pages) and 14-slide PowerPoint, localized mAP/APs chart, class AP delta heatmap derived from actual CSV. No blank Test-dev result table; explicitly disclose unmeasured TV2 Test-dev and human audit, separate TV1 report. Source links updated through checkpoint verification commit 41124c3a. COMB-B is the only directly byte-verified checkpoint in latest exchange; others have reported hashes only. Generated self-contained offline SAGE-UAV_Human_Audit_50.html from exact 50 existing randomized pairs, empty choices, no answer key, CSV export matching original review schema. JS syntax and image/case count checked, actual browser interaction not tested. Word/PPT rendered and reviewed; ZIP integrity passed. User still needs to complete genuine blind review and optionally inference-only locked Test-dev when GPU available. No new measurements, no simulated human scores, no merge.
+
+
+[2026-12-07] [TEAM_REAL/HUMAN_AUDIT] Received user-completed REVIEW_BLIND.csv; all 50 unique case IDs, scale groups and image filenames match pre-existing randomized audit template and key from Closeout archive. Choices A/B/TIE/UNSURE 25/18/3/4. Decoded preferences: adjusted better 24/50 (48%), original better 19/50 (38%), tie 3/50 (6%), unsure 4/50 (8%); 24/43 (55.81%) among decisive A/B. Tiny 5/4/1/0 (n10), small 7/6/1/1 (n15), medium 12/5/1/2 (n20), large 0/4/0/1 (n5), in better/worse/tie/unsure order. Weighted descriptive estimates using N_h/n_h for populations 107/2795/3807/165 (6874 ADJUST): 52.9827% adjusted preferred, 32.6527% original preferred, 5.6355% tie, 8.7290% unsure. Not objective accuracy, F1, multiple-rater agreement, or representative evaluation of all R1 labels. One user-submitted review; cannot independently verify blinding conditions. Case 37 marked TIE with note both wrong; preserve choices and notes, no posthoc relabeling. SHA256 review 157b63d2fc2f918936f44f1531ed3f4f7851132309521191893739fff8c455c4; original key e8337f324cd01bd1194da9c94b9d9cef832c855a2789b884d0be585e28ab500f. B1-v2 has modest preference advantage, meaningful remaining correction errors; large subgroup warning n=5, no generalization. E4 remains VAL candidate; no retraining, no selection on audit. Updated Ch3/4, Q&A, Word and 14-slide PowerPoint in SAGE-UAV_Ready_20261207_Audit; decoded CSV, stratified outcomes, weighted summary and selected case examples preserved in AUDIT50. Test-dev TV2 not yet measured, no invented scores. Report remains limited to Ch3/4 and VAL fallback, no merge.
+
+
+[2026-12-07] [EXTERNAL_REVIEW/DELIVERY] Gemini accepted human audit counts and stratified weighting, reviewed the Ch3/4 draft and 14 slides, recommended final submission without further training. Five-chapter Word report, 14-slide defense deck and 15-page XeLaTeX report (with source ZIP) exported in conversation. Formula typesetting revised and PDF visually checked in preceding work. Names/student IDs/supervisor remain unfilled; TV2 Test-dev remains unmeasured, no FINAL integration, no multi-seed significance claim. Teaching notes explain UAVGen vs Copy-Paste Mosaic, TV1 vs TV2, R0/Fixed, B1 failure and conservative v2, B2 factorial and SN-SCS, COMB-B non-positive interaction, and human preference audit. No new measured metrics.
+[2026-12-07] [GITHUB/STATUS] Added reports/tv2/RESULTS.md consolidating eight real validation runs, B1 audit, B2 factorial, E4 choice, COMB-B and evidence locations (commit 419d71a65a35c271a238b7607c67b8451ee14fc2). Updated README.md current-status section (commit 27e0159aadee1e1cf22b805bd415de889b85d599), preserving historical proposal sections. Report/slide/PDF binaries remain conversation artifacts, not uploaded to repo. Changes limited to TV2 branch, no merge to main, no additional training.
+
+
+[2026-12-08] [REVIEW/INTEGRATION] Read PR #4 TV1 integration head 648b59d51bd8844002adc4a85b921d195b7cce6b, PR #3 TV2 head e55614a22ec35444973b91719f0e1b20dfe16579, main c5074c35d3578da8aa60d69e170bf98ad0715fb0. GitHub PR4 mergeable clean; PR3 dirty; branches diverged 23/16 commits from 31a130c. PR4 CI success run 47859893358. Compared file blobs: make_config.py, tv2_coco.py, tv2_sampler_core.py identical; mixing.py and runner.py differ; mixing_v2.py (SN-SCS) only TV2. TV1 adds cooloff 12% (18%->0%) with balanced draws, distinct from E4 30% scale-normalized soft coverage and 40%->20%. Preserve separate run IDs; K41 COMB_B vs TV2 COMB-B are not same experiments. TV1 reported DENS_SF sliced@100 mean two seeds VAL 26.29/18.90, test-dev 21.31/12.80 (mAP/APs); SAGE_FINAL_SF K40/K42b (A1-1+density SF+cooloff, not all four methods) VAL 26.29/18.77, test-dev 21.19/12.76, test-dev APl38.85 vs37.55; additional 4854 fine-tuning steps and sliced inference confound comparisons with original 9708 full-image baseline. TV1 reports K41 B1-v2+cooloff VAL19.95/11.64, test-dev16.83/8.32. Treat as TV1-reported until raw logs/checkpoints verified; no new independent GPU measurement. stage_tv2prep auto_coco sets quality components to 1 and source_image_ids to synthetic IDs, not actual donor provenance; cannot count this as Teacher-derived quality assessment. Need retain actual provenance and exact run labels, merge docs append-only, preserve both scheduling variants, reconcile shared runner and add integration test. Strict original FINAL not established. No merge performed. Provisional assessment against original proposal v2: score available written/technical criteria out of 90, excluding live demo and oral Q&A (10); TV1 80/90, TV2 79/90; no official grade claim. 
+
+
+[2026-12-08] [INTEGRATION] Prepared joint branch from TV1 648b59d51bd8844002adc4a85b921d195b7cce6b and TV2 edf38c95ad26dfbb1b41cdba555105340864fa3b; both parents retained. Exact original SN-SCS and TV2 results blobs carried over; TV1 cooloff, fine-tune, inference and reported results retained. Added interop adapter, CPU contract tests, neutral-placeholder quality gate and CLI cooloff option. Preserved historical snapshots and both journals. Added final rubric copied from user's image (100 points), explicit run namespaces and source status. New code not yet GPU-trained; no new metric claims. Old group docx/pptx remain historical until reconciled against rubric. CI pending on joint PR. Main unchanged.
+
+[2026-12-08] [INTEGRATION/VERIFIED] PR #5 https://github.com/trietnguyeminh/SAGE-UAV/pull/5. Code commit 6350db882c1a82388f8aa44a761d1b06b87eb6aa, GitHub Actions 47882758005/job 146851596646 SUCCESS; pytest 68 passed, 2 skipped (unit tests and B1/B2 demo script). Independently recreated exact Git blobs of joint mixing.py (39576df3...), mixing_v2.py (e3300d2c...), interop.py (83a49bbc...) and tv2_sampler_core.py (e9223221...) locally. Actual 5474 TRAIN-FIT + 750 R1 COCO/provenance + B1 audit quality from archived real runs: Fixed schedule SHA256 0d0ecb0865eb769681d18d4d1aa1036a608b14a55d5a3b762a20667993b64685 and SN-SCS E4 SHA256 a6326f2c6e2716c6cdc2791d86ff2c8b968a65f993272efffa95c870af568dc7 exact match. Simulated two-rank CPU dataset interface using actual COCO IDs: each rank 38832 indices, 9708 updates; SN-SCS 23299 synthetic slots / all 750 IDs, cooloff 9320 slots / all 750 IDs. This is not an actual distributed GPU run or a reproduction of TV1 K40/K41 metrics. No new APs/mAP. Rubric image reviewed directly: 11 criteria totaling 100; stored docs/FINAL_SUBMISSION_RUBRIC.md. PR5 mergeable; main and original branches untouched. Existing group report/slide and full demo on actual defense machine require separate final review.

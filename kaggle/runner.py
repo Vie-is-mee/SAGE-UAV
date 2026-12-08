@@ -144,11 +144,15 @@ def find_ann_dir():
     return cands[0]
 
 
+SCRATCH = Path('/tmp/sage_scratch')  # in-job generated sets (not copied to the kernel output)
+
+
 def find_input_file(pattern: str) -> Path:
-    hits = sorted(Path(INPUT).rglob(pattern))
-    if not hits:
-        raise FileNotFoundError(f'{pattern} not found under {INPUT}')
-    return hits[0]
+    for root in (Path(INPUT), SCRATCH, WORK):
+        hits = sorted(root.rglob(pattern)) if root.exists() else []
+        if hits:
+            return hits[0]
+    raise FileNotFoundError(f'{pattern} not found under {INPUT}, {SCRATCH} or {WORK}')
 
 
 def mm_tools():
@@ -175,9 +179,20 @@ def stage_train(args):
         train_anns.append(str(f))
         train_imgs.append(imgs['train'])
     for name in filter(None, args.synthetic.split(',')):  # synthetic sets from a gen kernel
-        f = find_input_file(f'syn/{name}/instances.json')
+        local_syn = WORK / 'syn' / name / 'instances.json'
+        f = local_syn if local_syn.is_file() else find_input_file(f'syn/{name}/instances.json')
         train_anns.append(str(f))
         train_imgs.append(str(f.parent / 'images'))
+    tv2_schedule_path = ''
+    if args.tv2_schedule:
+        if args.max_iters <= 0 or args.train_split not in ('train_fit', 'train') or len(train_anns) != 2:
+            raise ValueError('B2 schedule requires --train-split train_fit|train, exactly one synthetic set, --max-iters > 0')
+        cand = Path(args.tv2_schedule)
+        schedule_path = cand if cand.is_file() else find_input_file(args.tv2_schedule)
+        plan = json.loads(schedule_path.read_text(encoding='utf-8'))
+        if plan['total_optimizer_steps'] != args.max_iters or plan['batch_size'] != args.batch * args.gpus:
+            raise ValueError('B2 schedule step count/global batch mismatch with GFL run')
+        tv2_schedule_path = str(schedule_path)
     val_ann = ann / 'instances_val.json'
     if args.subset_val:
         val_ann = subset_coco(val_ann, run_dir / 'val_subset.json', args.subset_val)
@@ -186,15 +201,18 @@ def stage_train(args):
         load_from = str(find_input_file(args.ckpt_glob))
     key = f'train:{args.run_name}'
     LOG['stages'][key] = {'status': 'running', 'train_anns': train_anns, 'load_from': load_from}
+    if tv2_schedule_path:
+        LOG['stages'][key]['tv2_schedule'] = tv2_schedule_path
     cfg = run_dir / 'config.py'
     sh(f'{VPY} {CODE}/kaggle/make_config.py --out {cfg} --train-ann {",".join(train_anns)} '
        f'--train-img {",".join(train_imgs)} --val-ann {val_ann} --val-img {imgs["val"]} --epochs {args.epochs} '
        f'--max-iters {args.max_iters} --batch {args.batch} --workers {args.workers} --lr-per-img {args.lr_per_img} '
        f'--seed {args.seed} --gpus {args.gpus} --load-from "{load_from}" --val-interval {args.val_interval} '
-       f'--assigner-iou {args.assigner_iou} --nwd-c {args.nwd_c}', 'config')
+       f'--assigner-iou {args.assigner_iou} --nwd-c {args.nwd_c} '
+        + (f'--tv2-schedule "{tv2_schedule_path}"' if tv2_schedule_path else ''), 'config')
     tools = mm_tools()
     amp = '--amp' if args.gpus > 0 else ''
-    env = dict(os.environ, PYTHONPATH=str(CODE), OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
+    env = dict(os.environ, PYTHONPATH=str(CODE), OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', MPLBACKEND='Agg')
     wd = run_dir / 'work'
     t0 = time.time()
     if args.gpus > 1:
@@ -307,6 +325,48 @@ def stage_gen(args):
         save_log()
 
 
+def stage_tiles(args):
+    """Slicing-aided fine-tuning data: 2x2/20% tiles per TRAIN image (random or SAGE-guided, src.tiles). CPU only."""
+    ann = find_ann_dir()
+    imgs = image_dirs()
+    anns = ','.join(str(ann / f'instances_{sp}.json') for sp in args.train_split.split('+'))
+    out = SCRATCH / 'syn' / args.tiles_name
+    if out.exists():
+        shutil.rmtree(out)
+    err_flag = ''
+    if args.tiles_select == 'sage':
+        ep = Path(args.errors_json) if args.errors_json and Path(args.errors_json).exists() else (
+            CODE / 'experiments' / 'tv1' / 'eada_errors_r0fit.json'
+            if (CODE / 'experiments' / 'tv1' / 'eada_errors_r0fit.json').exists()
+            else find_input_file(args.errors_json or '*eada_errors*.json'))
+        err_flag = f'--errors "{ep}"'
+    sh(f'cd {CODE} && "{sys.executable}" -m src.tiles --ann {anns} --img-dir {imgs["train"]} --out {out} '
+       f'--per-image {args.tiles_per_image} --min-vis {args.tiles_min_vis} --seed {args.seed} '
+       f'--select {args.tiles_select} --cut-policy {args.tiles_cut_policy} --rho {args.tiles_rho} {err_flag}',
+       f'tiles_{args.tiles_name}', env=dict(os.environ, PYTHONPATH=str(CODE)))
+    d = json.loads((out / 'instances.json').read_text())
+    LOG['stages'][f'tiles:{args.tiles_name}'] = {
+        'images': len(d['images']), 'annotations': len(d['annotations']),
+        'positives': sum(1 for a in d['annotations'] if not a['iscrowd']),
+        'select': args.tiles_select, 'cut_policy': args.tiles_cut_policy,
+        'min_vis': args.tiles_min_vis, 'rho': args.tiles_rho}
+
+
+def _parse_infer_mode(mode_spec: str):
+    """Map mode aliases like 'sliced_noedge', 'sliced_wbf', 'sliced_nmm' to (mode, edge_margin, merge)."""
+    if mode_spec == 'full':
+        return 'full', 2.0, 'nms'
+    if mode_spec == 'sliced':
+        return 'sliced', 2.0, 'nms'
+    if mode_spec == 'sliced_noedge':
+        return 'sliced', -1.0, 'nms'
+    if mode_spec == 'sliced_nmm':
+        return 'sliced', 2.0, 'nmm'
+    if mode_spec == 'sliced_wbf':
+        return 'sliced', 2.0, 'wbf'
+    raise ValueError(f'unknown infer mode: {mode_spec}')
+
+
 def stage_infer(args):
     """Inference-only evaluation of finished checkpoints (attached kernel outputs): full image vs sliced (SAHI-style),
     each scored at 100 and 500 detections per image. Two GPUs = two image shards in parallel."""
@@ -328,39 +388,143 @@ def stage_infer(args):
             sh(f'{VPY} {CODE}/kaggle/make_config.py --out {cfg} --train-ann {ann}/instances_train_fit.json '
                f'--train-img {imgs["train"]} --val-ann {ann}/instances_{sp}.json --val-img {imgs[sp]} '
                f'--gpus 1 --workers 0', 'config')
-            for mode in args.infer_modes.split(','):
+            for mode_spec in args.infer_modes.split(','):
+                base_mode, edge_margin, merge_mode = _parse_infer_mode(mode_spec)
                 t0 = time.time()
                 procs = []
                 for g in range(n_gpu):
-                    env = dict(os.environ, PYTHONPATH=str(CODE), CUDA_VISIBLE_DEVICES=str(g))
+                    env = dict(os.environ, PYTHONPATH=str(CODE), CUDA_VISIBLE_DEVICES=str(g), MPLBACKEND='Agg')
                     cmd = [str(VPY), '-m', 'src.sliced_infer', '--config', str(cfg), '--checkpoint', str(ckpt),
                            '--ann', f'{ann}/instances_{sp}.json', '--img-dir', imgs[sp],
-                           '--out', str(rdir / f'{mode}.part{g}.json'), '--mode', mode, '--shard', f'{g}/{n_gpu}',
-                           '--grid', str(args.slice_grid), '--overlap', str(args.slice_overlap)]
-                    logf = open(WORK / 'logs' / f'infer_{name}_{sp}_{mode}_{g}.log', 'w')
+                           '--out', str(rdir / f'{mode_spec}.part{g}.json'), '--mode', base_mode,
+                           '--shard', f'{g}/{n_gpu}', '--grid', str(args.slice_grid),
+                           '--overlap', str(args.slice_overlap), '--edge-margin', str(edge_margin),
+                           '--merge', merge_mode]
+                    logf = open(WORK / 'logs' / f'infer_{name}_{sp}_{mode_spec}_{g}.log', 'w')
                     procs.append((subprocess.Popen(cmd, env=env, cwd=str(CODE), stdout=logf,
                                                    stderr=subprocess.STDOUT), logf))
                 codes = [p.wait() for p, _ in procs]
                 for _, f in procs:
                     f.close()
                 if any(codes):
-                    raise RuntimeError(f'sliced_infer failed {name}/{sp}/{mode}: exit codes {codes}')
+                    raise RuntimeError(f'sliced_infer failed {name}/{sp}/{mode_spec}: exit codes {codes}')
                 dets = []
                 for g in range(n_gpu):
-                    dets += json.loads((rdir / f'{mode}.part{g}.json').read_text())
-                    (rdir / f'{mode}.part{g}.json').unlink()
-                (rdir / f'{mode}.bbox.json').write_text(json.dumps(dets))
+                    dets += json.loads((rdir / f'{mode_spec}.part{g}.json').read_text())
+                    (rdir / f'{mode_spec}.part{g}.json').unlink()
+                (rdir / f'{mode_spec}.bbox.json').write_text(json.dumps(dets))
                 sh(f'cd {CODE} && {VPY} -m src.eval_maxdets --ann {ann}/instances_{sp}.json '
-                   f'--dets {rdir}/{mode}.bbox.json --k 100,500 --out {rdir}/{mode}.metrics.json', 'eval',
+                   f'--dets {rdir}/{mode_spec}.bbox.json --k 100,500 --out {rdir}/{mode_spec}.metrics.json', 'eval',
                    env=dict(os.environ, PYTHONPATH=str(CODE)))
-                out_all[f'{name}/{sp}/{mode}'] = {
+                out_all[f'{name}/{sp}/{mode_spec}'] = {
                     'checkpoint': str(ckpt), 'seconds': round(time.time() - t0, 1),
-                    'metrics': json.loads((rdir / f'{mode}.metrics.json').read_text())}
+                    'metrics': json.loads((rdir / f'{mode_spec}.metrics.json').read_text())}
                 save_log()
 
 
+def stage_tv2prep(args):
+    """Build deterministic TV2 B2 schedule and/or B1-v2 box-only synthetic COCO on Kaggle."""
+    import hashlib
+    sys.path.insert(0, str(CODE / 'src'))
+    from sage_uav.mixing import build_schedule
+    out = {}
+    if args.tv2_prep_mode:
+        if args.tv2_manifest == 'auto_coco':
+            if args.tv2_prep_mode not in ('fixed', 'curriculum_only', 'cooloff', 'real_only'):
+                raise ValueError('auto_coco uses neutral placeholders, not measured quality; attach an audited manifest')
+            ann = find_ann_dir()
+            real_coco = json.loads((ann / f'instances_{args.train_split}.json').read_text(encoding='utf-8'))
+            syn_name = args.synthetic.split(',')[0]
+            syn_path = find_input_file(f'syn/{syn_name}/instances.json')
+            syn_coco = json.loads(syn_path.read_text(encoding='utf-8'))
+            m = {
+                'real_image_ids': [str(im['id']) for im in real_coco['images']],
+                'synthetic': [
+                    dict(image_id=str(im['id']), origin='synthetic', source_split=args.train_split,
+                         source_image_ids=[str(im['id'])], label_quality=1.0, consistency=1.0, class_balance=1.0)
+                    for im in syn_coco['images']
+                ],
+            }
+        else:
+            try:
+                mpath = find_input_file(args.tv2_manifest)
+            except FileNotFoundError:
+                mpath = find_input_file(Path(args.tv2_manifest).name)
+            m = json.loads(mpath.read_text(encoding='utf-8'))
+        syn = m.get('synthetic') or []
+        if not syn:
+            raise ValueError(f'No synthetic entries for {args.tv2_manifest}')
+        sched = build_schedule(
+            m['real_image_ids'], syn,
+            epochs=args.tv2_epochs, steps_per_epoch=args.tv2_steps,
+            batch_size=args.tv2_batch_size, mode=args.tv2_prep_mode,
+            min_quality=args.tv2_min_quality, fixed_ratio=args.tv2_fixed_ratio,
+            seed=args.seed,
+        )
+        sdir = WORK / 'tv2' / 'schedules' / args.tv2_prep_mode
+        sdir.mkdir(parents=True, exist_ok=True)
+        spath = sdir / 'schedule.json'
+        raw = json.dumps(sched, ensure_ascii=False).encode('utf-8')
+        spath.write_bytes(raw)
+        used = {r['image_id']: r['times_selected'] for r in sched['quality_weights'] if r['times_selected'] > 0}
+        out['schedule'] = {
+            'path': str(spath), 'mode': args.tv2_prep_mode, 'sha256': hashlib.sha256(raw).hexdigest(),
+            'quality_origin': 'neutral_placeholder_not_teacher_audit' if args.tv2_manifest == 'auto_coco' else 'provided_manifest_not_independently_verified',
+            'total_optimizer_steps': sched['total_optimizer_steps'],
+            'synthetic_sample_budget': sched['synthetic_sample_budget'],
+            'quality_eligible': sched['quality_eligible'],
+            'unique_synthetic_used': len(used),
+            'max_repeat': max(used.values()) if used else 0,
+            'epoch_summary': sched['epoch_summary'],
+        }
+    if args.tv2_b1_mode:
+        r1_path = find_input_file(f'syn/{args.tv2_b1_source}/instances.json')
+        r1_raw = r1_path.read_bytes()
+        r1_sha = hashlib.sha256(r1_raw).hexdigest()
+        try:
+            adj_path = find_input_file(f'tv2_assets/b1v2_adjust_{args.tv2_b1_mode}.json')
+        except FileNotFoundError:
+            adj_path = find_input_file(f'b1v2_adjust_{args.tv2_b1_mode}.json')
+        adj = json.loads(adj_path.read_text(encoding='utf-8'))
+        if adj.get('expected_r1_sha256') and adj['expected_r1_sha256'] != r1_sha:
+            raise ValueError(f'R1 SHA256 mismatch: got {r1_sha}, expected {adj["expected_r1_sha256"]}')
+        coco = json.loads(r1_raw.decode('utf-8'))
+        edits = adj['edits']
+        applied = 0
+        for ann in coco['annotations']:
+            k = str(ann['id'])
+            if k in edits:
+                if ann.get('iscrowd'):
+                    raise ValueError(f'Refuse to edit crowd annotation {k}')
+                x, y, w, h = map(float, edits[k])
+                if w <= 0 or h <= 0 or x < 0 or y < 0:
+                    raise ValueError(f'Invalid adjusted bbox for {k}: {edits[k]}')
+                ann['bbox'] = [x, y, w, h]
+                ann['area'] = round(w * h, 4)
+                applied += 1
+        if applied != int(adj['adjusted_count']):
+            raise ValueError(f'Applied {applied} != expected {adj["adjusted_count"]}')
+        syn_name = args.tv2_b1_out or f'{args.tv2_b1_source}_b1v2_{args.tv2_b1_mode}'
+        odir = SCRATCH / 'syn' / syn_name
+        odir.mkdir(parents=True, exist_ok=True)
+        out_raw = json.dumps(coco, ensure_ascii=False).encode('utf-8')
+        (odir / 'instances.json').write_bytes(out_raw)
+        img_link = odir / 'images'
+        if not img_link.exists():
+            img_link.symlink_to((r1_path.parent / 'images').resolve(), target_is_directory=True)
+        out['b1v2'] = {
+            'syn_name': syn_name, 'mode': args.tv2_b1_mode, 'applied': applied,
+            'images': len(coco['images']), 'annotations': len(coco['annotations']),
+            'r1_sha256': r1_sha, 'out_sha256': hashlib.sha256(out_raw).hexdigest(),
+        }
+        (WORK / 'tv2').mkdir(parents=True, exist_ok=True)
+        (WORK / 'tv2' / f'b1v2_{args.tv2_b1_mode}_summary.json').write_text(
+            json.dumps(out['b1v2'], indent=2), encoding='utf-8')
+    LOG['stages']['tv2prep'] = out
+
+
 STAGES = {'prep': stage_prep, 'env': stage_env, 'train': stage_train, 'predict': stage_predict, 'gen': stage_gen,
-          'infer': stage_infer}
+          'infer': stage_infer, 'tiles': stage_tiles, 'tv2prep': stage_tv2prep}
 
 
 def main():
@@ -381,6 +545,17 @@ def main():
     ap.add_argument('--load-from', default='', help="'' | path | auto (search --ckpt-glob under input)")
     ap.add_argument('--ckpt-glob', default='runs/R0_fit/work/*.pth')
     ap.add_argument('--synthetic', default='', help='comma list of synthetic set names (syn/<name>)')
+    ap.add_argument('--tv2-schedule', default='', help='Exact B2 schedule.json (requires max-iters)')
+    ap.add_argument('--tv2-prep-mode', default='', help='tv2prep: fixed|quality_only|curriculum_only|full|cooloff; SN-SCS via explicit --tv2-schedule')
+    ap.add_argument('--tv2-manifest', default='tv2_assets/manifest_r1_full.json')
+    ap.add_argument('--tv2-epochs', type=int, default=12)
+    ap.add_argument('--tv2-steps', type=int, default=809)
+    ap.add_argument('--tv2-batch-size', type=int, default=8)
+    ap.add_argument('--tv2-min-quality', type=float, default=0.480178)
+    ap.add_argument('--tv2-fixed-ratio', type=float, default=0.30)
+    ap.add_argument('--tv2-b1-mode', default='', help='tv2prep: full|lr_proxy|scale_only|stability_only')
+    ap.add_argument('--tv2-b1-source', default='R1')
+    ap.add_argument('--tv2-b1-out', default='')
     ap.add_argument('--checkpoint', default='last', help='last | auto | path (predict stage)')
     ap.add_argument('--predict-split', default='train_monitor,val')
     ap.add_argument('--region-methods', default='random,density,tiny,scfrs')
@@ -396,8 +571,19 @@ def main():
     ap.add_argument('--infer-modes', default='full,sliced')
     ap.add_argument('--slice-grid', type=int, default=2)
     ap.add_argument('--slice-overlap', type=float, default=0.2)
+    ap.add_argument('--tiles-per-image', type=int, default=1)
+    ap.add_argument('--tiles-min-vis', type=float, default=0.5)
+    ap.add_argument('--tiles-name', default='TILES')
+    ap.add_argument('--tiles-select', choices=['random', 'density', 'sage'], default='random')
+    ap.add_argument('--tiles-cut-policy', choices=['iscrowd', 'naive'], default='iscrowd')
+    ap.add_argument('--tiles-rho', type=float, default=0.25)
     args = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
+    prev = WORK / 'run_log.json'
+    if prev.exists():  # several runner invocations in one kernel: keep earlier stages
+        old = json.loads(prev.read_text(encoding='utf-8'))
+        LOG['stages'].update(old.get('stages', {}))
+        LOG['previous_args'] = old.get('previous_args', []) + [old.get('args')]
     LOG['args'] = vars(args)
     failed = set()
     for st in args.stages.split(','):

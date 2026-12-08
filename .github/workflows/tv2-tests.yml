@@ -1,12 +1,16 @@
-name: TV2 CPU unit tests
+name: CPU unit tests (TV1 + TV2)
 on:
+  workflow_dispatch:
   push:
-    branches: [feat/tv2-b1-b2-20261121]
+    branches: [main]
   pull_request:
     paths:
       - 'src/sage_uav/**'
       - 'tests/**'
       - 'pyproject.toml'
+      - 'kaggle/**'
+      - 'demo/**'
+      - 'scripts/**'
       - '.github/workflows/tv2-tests.yml'
 jobs:
   tests:

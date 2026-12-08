@@ -15,7 +15,9 @@ cutting through boxes (cut boxes become broken labels after cropping).
 
 Selection is a global lazy greedy over all images (each image keeps its own S),
 under a total budget of regions. Without the penalty terms the objective is monotone
-submodular, so greedy has the (1-1/e) guarantee (Nemhauser et al. 1978); the overlap
+submodular (density/tiny only: ctx(i,r) also depends on the covering region). Under a pure cardinality
+budget greedy is (1-1/e)-optimal (Nemhauser et al. 1978); with the extra per-image cap the constraint is a
+laminar matroid and the greedy guarantee is 1/2 (Fisher et al. 1978, part II); the overlap
 and cut penalties break that guarantee on purpose (ablation A1-2 vs A1-3 measures them).
 
 Methods (ablation ids in KE_HOACH_THUC_HIEN.md 5.1):

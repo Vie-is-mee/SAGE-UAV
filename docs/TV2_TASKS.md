@@ -1,3 +1,5 @@
+> **CẬP NHẬT 02/12/2026:** Các câu “chưa có GFL” bên dưới mô tả mốc TV2 ngày 21/11, không phản ánh toàn kho. TV1 đã có [báo cáo GFL trên VisDrone](../reports/tv1/RESULTS.md). **TV2 vẫn chưa có kết quả B1/B2 trên VisDrone**. Mã kết nối COCO + bộ lấy mẫu GFL được mô tả trong [TV2_INTEGRATION_20261202.md](TV2_INTEGRATION_20261202.md), nhánh chưa gộp.
+ 
 # Thành viên 2 — B1 (②) và B2 (④)
 
 **Trạng thái:** Mã nguyên mẫu được kiểm thử với **dữ liệu mô phỏng**; chưa huấn luyện GFL, chưa có mAP/APs, chưa kiểm định trên VisDrone. Bản đối chứng `lr_proxy` **không phải** bản tái hiện chính xác thuật toán LR trong UAVGen.

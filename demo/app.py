@@ -5,16 +5,20 @@ Tabs
   2. Chọn vùng (①)    : geometric coverage of the four region-selection methods on real TRAIN-FIT labels.
   3. Lỗi theo ô (③)   : smoothed out-of-sample error per (class x size) cell on TRAIN-MONITOR.
   4. Ảnh tổng hợp     : copy-paste mosaics produced by the generator, with their labels.
-  5. Dự đoán          : detections of C0 / A1-1 / A1-1 + sliced inference vs ground truth, with TP/FP/FN counts.
+  5. Dự đoán          : side-by-side comparison of C0 / A1-1 / A1-1 + SAHI / SF_T / DENS_SF (E020) vs ground truth, with TP/FP/FN counts.
 
 Usage:  python demo/app.py --artefacts demo/artefacts.json
 `artefacts.json` lists local paths (see demo/README.md); nothing is downloaded at run time.
 """
 import argparse
 import json
+import os
 import random
+import re
 from collections import defaultdict
 from pathlib import Path
+
+os.environ.setdefault('GRADIO_ANALYTICS_ENABLED', 'False')
 
 import gradio as gr
 import matplotlib
@@ -36,7 +40,7 @@ def size_colour(w, h):
 
 def load(a):
     art = json.loads(Path(a).read_text(encoding='utf-8'))
-    gt = json.loads(Path(art['val_ann']).read_text())
+    gt = json.loads(Path(art['val_ann']).read_text(encoding='utf-8'))
     img_dir = Path(art['img_dir'])
     files = sorted(p.name for p in img_dir.glob('*.jpg'))
     by_name = {im['file_name']: im for im in gt['images'] if im['file_name'] in set(files)}
@@ -49,7 +53,7 @@ def load(a):
         p = Path(path)
         if p.exists():
             d = defaultdict(list)
-            for x in json.loads(p.read_text()):
+            for x in json.loads(p.read_text(encoding='utf-8')):
                 d[x['image_id']].append(x)
             preds[name] = d
     return art, img_dir, files, by_name, cats, anns, preds
@@ -133,16 +137,16 @@ def main():
 
     # ---------- tab 2
     def regions_view():
-        s = json.loads(Path(art['regions_summary']).read_text())['methods']
+        s = json.loads(Path(art['regions_summary']).read_text(encoding='utf-8'))['methods']
         names = {'random': 'Ngẫu nhiên (R1)', 'density': 'Mật độ (A1-1 ≈ FRE-DP)', 'tiny': 'Mật độ + nhỏ (A1-2)',
                  'scfrs': '① SC-FRS (A1-3)'}
-        rows = [[names.get(k, k), v['cov_all'], v['cov_tiny'], v['objects_per_region'], v['cut_boxes_per_region'],
-                 v['mean_pairwise_iou_same_image']] for k, v in s.items()]
-        fig, ax = plt.subplots(figsize=(6, 3))
+        rows = [[names.get(k, k), round(v['cov_all'], 4), round(v['cov_tiny'], 4), round(v['objects_per_region'], 2),
+                 round(v['cut_boxes_per_region'], 3), round(v['mean_pairwise_iou_same_image'], 4)] for k, v in s.items()]
+        fig, ax = plt.subplots(figsize=(6.4, 3.2))
         ax.bar([r[0] for r in rows], [r[2] for r in rows], color='#4c72b0', label='Cov_tiny')
         ax.bar([r[0] for r in rows], [r[1] for r in rows], color='#dd8452', alpha=.8, label='Cov_all')
         ax.set_ylim(0, 1)
-        ax.tick_params(axis='x', labelsize=7)
+        ax.tick_params(axis='x', labelsize=7.5)
         ax.legend()
         ax.set_title('Độ phủ hình học (GEOMETRY, không phải AP)')
         fig.tight_layout()
@@ -150,19 +154,20 @@ def main():
 
     # ---------- tab 3
     def error_view():
-        d = json.loads(Path(art['eada_errors']).read_text())
+        d = json.loads(Path(art['eada_errors']).read_text(encoding='utf-8'))
         M = np.full((10, 4), np.nan)
         for k, v in d['e_smoothed'].items():
             c, b = map(int, k.split('_'))
             M[c - 1, b] = v
-        fig, ax = plt.subplots(figsize=(5, 5))
-        im = ax.imshow(M, cmap='Reds', vmin=0, vmax=1)
+        fig, ax = plt.subplots(figsize=(5.4, 5.0))
+        im = ax.imshow(M, cmap='YlOrRd', vmin=0, vmax=1)
         ax.set_xticks(range(4), SIZE_BINS)
         ax.set_yticks(range(10), CLASSES)
         for i in range(10):
             for j in range(4):
                 if not np.isnan(M[i, j]):
-                    ax.text(j, i, f'{M[i, j]:.2f}', ha='center', va='center', fontsize=7)
+                    ax.text(j, i, f'{M[i, j]:.2f}', ha='center', va='center', fontsize=7.5,
+                            color='white' if M[i, j] >= 0.62 else 'black')
         ax.set_title(f"Lỗi làm mượt e_g trên MONITOR (ē = {d['e_bar']:.2f})")
         fig.colorbar(im, ax=ax, fraction=.046)
         fig.tight_layout()
@@ -172,9 +177,11 @@ def main():
     syn_sets = {k: Path(v) for k, v in art.get('synthetic_sets', {}).items()}
 
     def syn_view(set_name, seed):
+        if not set_name or set_name not in syn_sets:
+            return None, 'Không tìm thấy tập tổng hợp.'
         root = syn_sets[set_name]
-        coco = json.loads((root / 'instances.json').read_text())
-        im = random.Random(int(seed)).choice(coco['images'])
+        coco = json.loads((root / 'instances.json').read_text(encoding='utf-8'))
+        im = random.Random(int(seed or 0)).choice(coco['images'])
         img = Image.open(root / 'images' / Path(im['file_name']).name).convert('RGB')
         dr = ImageDraw.Draw(img)
         n = 0
@@ -186,7 +193,7 @@ def main():
         return img, f"{im['file_name']} — {n} nhãn, {img.size[0]}×{img.size[1]} px"
 
     # ---------- tab 5
-    def pred_view(fname, model, thr):
+    def _draw_model(fname, model, thr):
         im = by_name[fname]
         img = Image.open(img_dir / fname).convert('RGB')
         dr = ImageDraw.Draw(img)
@@ -197,21 +204,33 @@ def main():
                 x, y, w, h = o['bbox']
                 dr.rectangle((x, y, x + w, y + h), outline=col, width=wd)
         small_fn = sum((g['bbox'][2] * g['bbox'][3]) ** 0.5 < 16 for g in fn)
-        return img, (f"{model}: {len(dets)} box ≥ {thr:.2f} — TP {len(tp)} (xanh lá), FP {len(fp)} (đỏ), "
-                     f"FN {len(fn)} (xanh dương; trong đó {small_fn} vật < 16 px). Khớp IoU ≥ 0,5 cùng lớp.")
+        txt = (f"**{model}** ({len(dets)} box ≥ {thr:.2f}): **TP {len(tp)}** (xanh lá) · **FP {len(fp)}** (đỏ) · "
+               f"**FN {len(fn)}** (xanh dương; trong đó {small_fn} vật < 16 px).")
+        return img, txt, tp, fp, fn
+
+    def pred_compare(fname, model_a, model_b, thr):
+        img_a, txt_a, _, _, _ = _draw_model(fname, model_a, thr)
+        img_b, txt_b, _, _, _ = _draw_model(fname, model_b, thr)
+        return img_a, img_b, f"{txt_a}\n\n{txt_b}\n\n*Khớp IoU ≥ 0,5 cùng lớp; vùng ignore không tính FP.*"
 
     def export(fname, model, thr):
-        im = by_name[fname]
-        dets = [d for d in preds[model][im['id']] if d['score'] >= thr]
-        tp, fp, fn = match(anns[im['id']], dets)
-        out = Path(art.get('export_dir', '.')) / f"demo_{Path(fname).stem}_{model.replace(' ', '_')}.json"
+        _, _, tp, fp, fn = _draw_model(fname, model, thr)
+        out_dir = Path(art.get('export_dir', '.'))
+        out_dir.mkdir(parents=True, exist_ok=True)
+        safe_model = re.sub(r'[^\w\-]+', '_', model).strip('_')
+        out = out_dir / f"demo_{Path(fname).stem}_{safe_model}.json"
         out.write_text(json.dumps({'image': fname, 'model': model, 'score_thr': thr, 'tp': len(tp), 'fp': len(fp),
                                    'fn': len(fn), 'metrics_table': art.get('metrics_table', [])}, indent=1,
                                   ensure_ascii=False), encoding='utf-8')
         return str(out)
 
+    pred_keys = list(preds)
+    default_img = '0000194_00399_d_0000121.jpg' if '0000194_00399_d_0000121.jpg' in files else files[0]
+    default_a = pred_keys[0] if pred_keys else None
+    default_b = pred_keys[-1] if pred_keys else None
+
     with gr.Blocks(title='SAGE-UAV demo (TV1)') as app:
-        gr.Markdown('## SAGE-UAV — phát hiện vật thể nhỏ trong ảnh UAV (VisDrone2019-DET)')
+        gr.Markdown('## SAGE-UAV — phát hiện vật thể nhỏ trong ảnh UAV (VisDrone2019-DET · phần TV1)')
         with gr.Tab('1. Ảnh & nhãn'):
             f1 = gr.Dropdown(files, value=files[0], label='Ảnh VAL')
             with gr.Row():
@@ -236,21 +255,26 @@ def main():
             t4 = gr.Markdown()
             for c in (s4, n4):
                 c.change(syn_view, [s4, n4], [o4, t4])
-        with gr.Tab('5. Dự đoán'):
+            app.load(syn_view, [s4, n4], [o4, t4])
+        with gr.Tab('5. Dự đoán (So sánh song song)'):
             with gr.Row():
-                f5 = gr.Dropdown(files, value=files[0], label='Ảnh VAL')
-                m5 = gr.Dropdown(list(preds), value=next(iter(preds), None), label='Mô hình')
+                f5 = gr.Dropdown(files, value=default_img, label='Ảnh VAL')
+                m5a = gr.Dropdown(pred_keys, value=default_a, label='Mô hình A (trái)')
+                m5b = gr.Dropdown(pred_keys, value=default_b, label='Mô hình B (phải)')
                 th5 = gr.Slider(0.05, 0.9, 0.3, step=0.05, label='Ngưỡng điểm')
-            o5 = gr.Image(height=560)
+            with gr.Row():
+                o5a = gr.Image(label='Mô hình A', height=480)
+                o5b = gr.Image(label='Mô hình B', height=480)
             t5 = gr.Markdown()
             gr.Dataframe(value=art.get('metrics_table', []), headers=art.get('metrics_headers'),
-                         label='AP trên toàn VAL (COCO, số đã đo)')
-            b5 = gr.Button('Xuất báo cáo JSON')
+                         label='AP trên toàn VAL (COCO @100, số nhóm tự đo)')
+            b5 = gr.Button('Xuất báo cáo JSON (Mô hình B)')
             out5 = gr.Textbox(label='Đã lưu')
-            for c in (f5, m5, th5):
-                c.change(pred_view, [f5, m5, th5], [o5, t5])
-            b5.click(export, [f5, m5, th5], out5)
-    app.launch(server_port=a.port)
+            for c in (f5, m5a, m5b, th5):
+                c.change(pred_compare, [f5, m5a, m5b, th5], [o5a, o5b, t5])
+            app.load(pred_compare, [f5, m5a, m5b, th5], [o5a, o5b, t5])
+            b5.click(export, [f5, m5b, th5], out5)
+    app.launch(server_name='127.0.0.1', server_port=a.port)
 
 
 if __name__ == '__main__':
