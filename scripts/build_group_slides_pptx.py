@@ -401,9 +401,9 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
     # ================= SLIDE 12: UNIFIED INTEGRATION (TV1 + TV2) =================
     s12 = prs.slides.add_slide(blank)
     add_header_footer(s12, '4E. Tích hợp hệ thống TV1 + TV2 (SAGE_FINAL_SF) & So sánh toàn cục [Tích hợp]', 'Tiêu chí 4.3', 12, TOTAL,
-                      'Nguồn: K22, K30, K32, K40, K41, K42a/b — VAL (548 ảnh) & Test-dev 1 lần duy nhất (1.610 ảnh)')
-    add_picture_fit(s12, tv2_figs / 'fig_tv2_ablation_results.png', 0.35, 1.00, 12.63, 3.85)
-    add_table(s12, 0.35, 4.96, 12.63, 1.92,
+                      'Nguồn: K22, K30, K32, K40, K41, K42a/b; E030 = K46–K48 (giao thức UAVGen) — VAL (548 ảnh) & Test-dev 1 lần duy nhất (1.610 ảnh)')
+    add_picture_fit(s12, tv2_figs / 'fig_tv2_ablation_results.png', 0.35, 1.00, 12.63, 2.28)
+    add_table(s12, 0.35, 3.36, 12.63, 1.70,
               ['Hệ thống (GFL–ResNet50–FPN)', 'Đóng góp thành viên', 'VAL @100 (mAP/APs)', 'VAL @500 (mAP/APs)',
                'Test-dev @100 (mAP/APs)', 'Test-dev @500 (mAP/APs)'],
               [
@@ -411,12 +411,23 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
                   ['TV2_COMB_B (sliced 2×2, 5.474 FIT)', 'TV2 ② B1-v2 + ④ B2-v2', '20,63 / 13,85', '23,46 / 16,59', td_str(td, 'TV2_COMB_B', 'sliced'), td_str(td, 'TV2_COMB_B', 'sliced', '@500')],
                   ['TV1 DENS_SF ★ (TB 2 seed, 6.471 ảnh)', 'TV1 ① A1-1 + DENS_SF + lọc mép', '26,29 / 18,90', '29,66 / 22,41', '21,31 / 12,80', '22,94 / 14,40'],
                   ['SAGE_FINAL_SF ★ (TV1 + TV2 hợp nhất)', 'TV1 A1-1+SF + TV2 ④ B2-v2 cooloff', '26,29 / 18,77', '29,92 / 22,61 ★', td_str(td, 'SAGE_FINAL_SF', 'sliced'), td_str(td, 'SAGE_FINAL_SF', 'sliced', '@500')],
-              ], [0.28, 0.24, 0.12, 0.12, 0.12, 0.12], hi_rows=[2, 3], fs=8.8)
+              ], [0.28, 0.24, 0.12, 0.12, 0.12, 0.12], hi_rows=[2, 3], fs=8.4)
+    add_table(s12, 0.35, 5.14, 12.63, 1.72,
+              ['E030 — giao thức UAVGen (VAL, NMS 0,5, ≤ 3.000 hộp/ảnh)', 'Loại', 'Toàn ảnh (mAP/APs)', 'Cắt lát (mAP/APs)', 'Huấn luyện 2×T4'],
+              [
+                  ['C0 (chỉ ảnh thật)', '—', '23,04 / 14,02', '25,29 / 17,84', '5.462 s (1,00×)'],
+                  ['A1-1 mosaic mật độ (s2026 · s2027)', '(a) cùng ngân sách', '23,62 / 14,54 · 23,32 / 14,64', '25,79 / 18,64 · 25,53 / 18,53', '≈ 1,0×'],
+                  ['SAGE_FINAL_SF (1 seed)', '(b) + fine-tune + cắt lát', '25,06 / 15,64', '29,92 / 22,58', '8.587 s (1,57×)'],
+                  ['UAVGen Real only → +UAVGen (PAPER-REF)', '(a)', '24,5 / 15,4 → 25,9 / 16,7', '—', 'không công bố'],
+              ], [0.32, 0.16, 0.19, 0.19, 0.14], hi_rows=[1], fs=8.2)
     add_notes(s12, (
         'SLIDE 12 — TÍCH HỢP TV1 + TV2 (TV1 hoặc TV2 ~1 phút):\n'
         'Khi ghép TV1 A1-1 (chọn vùng mật độ) + TV2 ④ B2-v2 cooloff (18% → 0%) rồi fine-tune bằng TV1 DENS_SF (+4.854 vòng) + cắt lát 2×2 (lọc mép 2 px): '
         'SAGE_FINAL_SF đạt 26,29 mAP / 27,92 AP75 ở @100 (@500: 29,92 / 22,61), 1 seed, tức ngang DENS_SF (26,29, TB 2 seed). '
-        'Trên test-dev đạt 21,19 so với 21,31 của DENS_SF: ghép thêm ④ không cộng thêm độ chính xác, chỉ nhỉnh APl.'
+        'Trên test-dev đạt 21,19 so với 21,31 của DENS_SF: ghép thêm ④ không cộng thêm độ chính xác, chỉ nhỉnh APl.\n'
+        'Bảng dưới (E030) chấm lại đúng giao thức UAVGen. Ở cùng ngân sách, mosaic của nhóm tăng +0,58 / +0,28 mAP (2 seed), UAVGen báo +1,4. '
+        'Toàn hệ thống đạt 29,92 mAP cắt lát, nhưng tốn 1,57× thời gian train và 5× thời gian suy luận (0,60 so với 0,12 s/ảnh trên T4), nên không so thẳng với +1,4. '
+        'Đổi lại, bộ sinh của nhóm chỉ cần CPU: 750 ảnh trong 108 s, còn UAVGen cần 8,8 s/ảnh trên GPU H20.'
     ))
 
     # ================= SLIDE 13: QUALITATIVE & DEMO =================
@@ -473,7 +484,7 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
     add_header_footer(s15, '5B. Nhận xét, Hạn chế trung thực & Kết luận chốt đồ án [Chung]', 'Tiêu chí 5', 15, TOTAL,
                       'Nguồn: Tổng kết toàn bộ E001–E026 (42 thực nghiệm GPU 2×T4, 21/11–05/12/2026)')
     add_kpi_card(s15, 0.40, 1.08, 3.00, 1.36, '26,29 / 18,90', 'Hệ thống chốt DENS_SF★ (VAL @100)', 'phần TV1 tự thiết kế: +0,47 mAP', bg=TEAL)
-    add_kpi_card(s15, 3.58, 1.08, 3.00, 1.36, '21,38 → 23,03', 'C0 chấm theo giao thức UAVGen', 'bài báo báo 24,5 (xem đối chiếu)', bg=NAVY)
+    add_kpi_card(s15, 3.58, 1.08, 3.00, 1.36, '23,04 → 29,92', 'C0 → SAGE_FINAL_SF (E030)', 'giao thức UAVGen · cùng ngân sách +0,58', bg=NAVY)
     add_kpi_card(s15, 6.76, 1.08, 3.00, 1.36, '+0,49 APs', 'TV2 ② B1-v2 full', 'AP75 +0,46 · 6/6 chỉ số tăng', bg=RGBColor(0x1D, 0x4E, 0xD8))
     add_kpi_card(s15, 9.94, 1.08, 3.01, 1.36, '6 / 6 ↑', 'TV2 COMB-B★ vs R0_fit', '19,95 mAP · phục hồi +4,47 APl', bg=RGBColor(0x0F, 0x76, 0x6E))
 
@@ -484,7 +495,7 @@ def build_group_deck(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_root
     ], bg=TEAL_LIGHT, title_col=TEAL, fs=10.6)
     add_card(s15, 6.80, 2.66, 6.13, 4.18, 'Hạn chế trung thực & Hướng phát triển', [
         'Bộ sinh Copy-Paste 3×5 chưa tạo được ngoại hình/ánh sáng mới như diffusion (FLUX/ControlNet); khi có GPU lớn hơn có thể thay trực tiếp vào cùng pipeline.',
-        'Suy luận cắt lát 2×2 tốn thêm ~2× thời gian (5 khung/ảnh); cần tối ưu lượng tử hóa TensorRT hoặc chỉ cắt lát động cho khung hình có mật độ cao.',
+        'Suy luận cắt lát 2×2 chậm khoảng 5× (5 lượt/ảnh: 0,60 so với 0,12 s/ảnh trên T4, E030); cần tối ưu lượng tử hóa TensorRT hoặc chỉ cắt lát động cho khung hình có mật độ cao.',
         'Độ chênh VAL vs test-dev (13 % vật < 8 px so với 6 % ở VAL) vẫn hiện hữu; các kết quả TV2 (E022–E025) mới chạy 1 seed do giới hạn ngân sách, cần bổ sung seed thứ 2 nếu mở rộng thành bài báo.',
         'Hướng mở rộng: Kết hợp đồng thời nhãn chỉnh B1-v2 lên tập mật độ A1-1 (thay vì R1) và thử nghiệm thêm trên họ detector Transformer (RT-DETR).',
     ], bg=RED_LIGHT, title_col=RED_DARK, fs=10.6)

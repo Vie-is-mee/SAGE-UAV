@@ -289,7 +289,7 @@ Mục tiêu: trả lời được câu hỏi bất kỳ của thầy về lý th
 - Phần lớn khoảng cách là do **cách chấm**, không phải do mô hình. Nhóm cắt top-100 hộp mỗi ảnh *tính chung cho 10 lớp* rồi mới chấm.
 - pycocotools (và MMDetection `CocoMetric`) áp `maxDets = 100` *cho từng lớp* trong mỗi ảnh. UAVGen cho mô hình xuất tới 3000 hộp/ảnh, nên thực tế gần như không bị cắt.
 - Chấm lại đúng file dự đoán cũ của C0 theo cách của bài báo: **21,38 → 23,03 mAP** (AP50 35,8 → 39,9; APs 12,5 → 14,0). Khoảng cách còn **1,5 mAP**.
-- Đã thử thêm NMS 0,5 như bài báo: thay đổi −0,1, không đáng kể. Không ảnh nào chạm trần 500 hộp (trung bình 272 hộp/ảnh), nên trần 3000 của bài báo cũng không tạo khác biệt.
+- Đã thử thêm NMS 0,5 như bài báo: thay đổi −0,1, không đáng kể. Không ảnh nào chạm trần 500 hộp (trung bình 272 hộp/ảnh), nên ở chế độ toàn ảnh trần 3000 của bài báo cũng không tạo khác biệt. E030 chạy lại trên GPU đúng NMS 0,5 + trần 3000 hộp/ảnh: C0 toàn ảnh **23,04 / APs 14,02** (khớp). Chế độ cắt lát thì khác: 453–523/548 ảnh vượt 500 hộp, nên số cắt lát đúng giao thức lấy ở `reports/group/E030_UAVGEN_COST_COMPARE.md`.
 - Phần còn lại nằm ở phía train. Nhóm đã kiểm nghi vấn learning rate (bài báo 0,005 @ batch 16, nhóm 0,005 @ batch 8, gấp đôi tính trên mỗi ảnh): chạy lại C0 với đúng LR mỗi ảnh của bài báo (`C0_PLR`, E029) cho **21,11**, tức còn **giảm 1,93** [KTC 95 % −2,21; −1,67]. LR không phải nguyên nhân.
 - Seed thứ hai của C0 cho 23,09 (lệch 0,06 so với seed đầu), nên baseline nhóm ổn định ở **23,06**. Nhóm thừa nhận **chưa tái lập được 24,5**; ứng viên chưa kiểm: batch 16 trên 8 GPU, cách xử lý vùng ignore/crowd, và tập chấm của bài (1.580 ảnh, trùng số ảnh test-challenge).
 

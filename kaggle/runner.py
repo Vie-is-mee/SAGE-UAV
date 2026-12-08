@@ -135,12 +135,20 @@ def subset_coco(src: Path, dst: Path, n: int, seed: int = 2026):
 
 
 def find_ann_dir():
+    explicit = os.environ.get('SAGE_ANN_DIR')
+    if explicit:
+        ann = Path(explicit)
+        if not (ann / 'instances_train_fit.json').is_file():
+            raise FileNotFoundError(f'invalid explicit annotation directory: {ann}')
+        return ann
     ann = DATA / 'annotations'
     if (ann / 'instances_train_fit.json').exists():
         return ann
     cands = sorted(Path(r) for r, _, fs in os.walk(INPUT) if 'instances_train_fit.json' in fs)
     if not cands:
         raise FileNotFoundError('no COCO annotations: run prep or attach the prep kernel output')
+    if os.environ.get('SAGE_STRICT_INPUTS') == '1' and len(cands) != 1:
+        raise ValueError(f'ambiguous COCO directory: {cands}; set SAGE_ANN_DIR')
     return cands[0]
 
 
@@ -148,6 +156,17 @@ SCRATCH = Path('/tmp/sage_scratch')  # in-job generated sets (not copied to the 
 
 
 def find_input_file(pattern: str) -> Path:
+    explicit = Path(pattern)
+    if explicit.is_absolute():
+        if explicit.is_file():
+            return explicit
+        raise FileNotFoundError(str(explicit))
+    if os.environ.get('SAGE_STRICT_INPUTS') == '1':
+        hits = sorted({p.resolve() for root in (Path(INPUT), SCRATCH, WORK)
+                       if root.exists() for p in root.rglob(pattern) if p.is_file()})
+        if len(hits) != 1:
+            raise ValueError(f'expected one input for {pattern}, found {hits}; use explicit path')
+        return hits[0]
     for root in (Path(INPUT), SCRATCH, WORK):
         hits = sorted(root.rglob(pattern)) if root.exists() else []
         if hits:
@@ -367,14 +386,30 @@ def _parse_infer_mode(mode_spec: str):
     raise ValueError(f'unknown infer mode: {mode_spec}')
 
 
+def _infer_overrides(args):
+    """Optional protocol overrides (e.g. UAVGen: NMS 0.5, score 0.05, 3000 boxes/img). Empty = historic defaults."""
+    out = []
+    for flag, val in (('--model-nms', args.infer_model_nms), ('--score-thr', args.infer_score_thr),
+                      ('--raw-max-per-img', args.infer_raw_max), ('--keep', args.infer_keep),
+                      ('--nms-iou', args.infer_merge_nms)):
+        if val is not None:
+            out += [flag, str(val)]
+    return out
+
+
 def stage_infer(args):
     """Inference-only evaluation of finished checkpoints (attached kernel outputs): full image vs sliced (SAHI-style),
     each scored at 100 and 500 detections per image. Two GPUs = two image shards in parallel."""
     need = [f'instances_{sp}.json' for sp in args.infer_splits.split(',')]
-    cands = sorted({Path(r) for r, _, fs in os.walk(INPUT) if all(n in fs for n in need)})
-    if not cands:
-        raise FileNotFoundError(f'no annotation dir with {need}')
-    ann = cands[0]
+    if os.environ.get('SAGE_ANN_DIR') or os.environ.get('SAGE_STRICT_INPUTS') == '1':
+        ann = find_ann_dir()
+        if not all((ann / n).is_file() for n in need):
+            raise FileNotFoundError(f'missing evaluation annotations in {ann}: {need}')
+    else:
+        cands = sorted({Path(r) for r, _, fs in os.walk(INPUT) if all(n in fs for n in need)})
+        if not cands:
+            raise FileNotFoundError(f'no annotation dir with {need}')
+        ann = cands[0]
     imgs = image_dirs()
     n_gpu = max(1, args.gpus)
     out_all = LOG['stages'].setdefault('infer', {})
@@ -399,7 +434,7 @@ def stage_infer(args):
                            '--out', str(rdir / f'{mode_spec}.part{g}.json'), '--mode', base_mode,
                            '--shard', f'{g}/{n_gpu}', '--grid', str(args.slice_grid),
                            '--overlap', str(args.slice_overlap), '--edge-margin', str(edge_margin),
-                           '--merge', merge_mode]
+                           '--merge', merge_mode] + _infer_overrides(args)
                     logf = open(WORK / 'logs' / f'infer_{name}_{sp}_{mode_spec}_{g}.log', 'w')
                     procs.append((subprocess.Popen(cmd, env=env, cwd=str(CODE), stdout=logf,
                                                    stderr=subprocess.STDOUT), logf))
@@ -571,6 +606,11 @@ def main():
     ap.add_argument('--infer-modes', default='full,sliced')
     ap.add_argument('--slice-grid', type=int, default=2)
     ap.add_argument('--slice-overlap', type=float, default=0.2)
+    ap.add_argument('--infer-model-nms', type=float, default=None)
+    ap.add_argument('--infer-score-thr', type=float, default=None)
+    ap.add_argument('--infer-raw-max', type=int, default=None)
+    ap.add_argument('--infer-keep', type=int, default=None)
+    ap.add_argument('--infer-merge-nms', type=float, default=None)
     ap.add_argument('--tiles-per-image', type=int, default=1)
     ap.add_argument('--tiles-min-vis', type=float, default=0.5)
     ap.add_argument('--tiles-name', default='TILES')
@@ -588,7 +628,7 @@ def main():
     failed = set()
     for st in args.stages.split(','):
         key = f'{st}:{args.run_name}' if st in ('train', 'predict') else st
-        if st in ('train', 'predict') and failed:
+        if failed and (st in ('train', 'predict') or os.environ.get('SAGE_STRICT_INPUTS') == '1'):
             LOG['stages'][key] = {'status': 'skipped (earlier failure)'}
             continue
         t0 = time.time()
@@ -609,6 +649,8 @@ def main():
     LOG['finished'] = time.strftime('%Y-%m-%d %H:%M:%S')
     save_log()
     print(json.dumps(LOG, indent=2, ensure_ascii=False)[-6000:])
+    if failed and os.environ.get('SAGE_STRICT_INPUTS') == '1':
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':

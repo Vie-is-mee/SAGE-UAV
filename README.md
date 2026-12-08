@@ -1,8 +1,13 @@
-# SAGE-UAV — Nghiên cứu cải thiện dữ liệu huấn luyện để phát hiện vật thể nhỏ từ ảnh drone
+# SAGE-UAV — Phát hiện vật thể nhỏ từ ảnh drone
 
-> **CẬP NHẬT 08/12/2026 — Hợp nhất mã TV1/TV2:** [Trạng thái tích hợp và giao thức](reports/group/INTEGRATION_STATUS.md) · [Kết quả TV1](reports/tv1/RESULTS.md) · [TV2 SN-SCS và COMB-B](reports/tv2/RESULTS.md) · [TV1 cooloff/tích hợp](reports/tv2/RESULTS_TV2.md) · [Phiếu điểm CS331 (100 điểm)](docs/FINAL_SUBMISSION_RUBRIC.md).
->
-> Giữ hai phiên bản B2 riêng; các kết quả tích hợp K40/K42b không phải thí nghiệm FINAL đầy đủ. Không huấn luyện lại khi hợp nhất. Các đoạn đề cương dưới đây là lịch sử. Nhật ký [PROJECT_NOTES.txt](PROJECT_NOTES.txt) bảo toàn hai nhánh. Không tuyên bố tái lập UAVGen nguyên bản.
+**Sinh viên:** Nguyễn Võ An Vi — 24521989; Nguyễn Minh Triết — 24521852.
+
+## Bắt đầu tại đây (09/12/2026)
+
+- [Luồng chạy chuẩn duy nhất](docs/PIPELINE.md): `python -m scripts.sage_pipeline --plan plan.json` (thêm `--execute` để chạy).
+- [Kết quả E030 mới nhất](reports/group/E030_UAVGEN_COST_COMPARE.md): 29,92 mAP / 22,58 APs trên VAL với cắt lát, 14.562 bước; sinh 750 mosaic A1-1 trong 108,1 giây CPU. Không phải so cùng ngân sách với UAVGen.
+- [TV1](reports/tv1/RESULTS.md) · [TV2](reports/tv2/RESULTS.md) · [cooloff](reports/tv2/RESULTS_TV2.md) · [Phiếu điểm](docs/FINAL_SUBMISSION_RUBRIC.md) · [Nhật ký](PROJECT_NOTES.txt).
+- Các tài liệu/README bên dưới là lịch sử, không phải hướng dẫn chạy chuẩn. Không trộn giao thức @100, @500, E030 hay các lịch B2 khác nhau.
 
 ## 1. Đề tài trong một phút
 

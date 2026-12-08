@@ -1,0 +1,11 @@
+{
+  "input_dir": "/kaggle/input",
+  "work_dir": "/kaggle/working",
+  "assets": [],
+  "steps": [
+    {
+      "profile": "prepare",
+      "args": []
+    }
+  ]
+}

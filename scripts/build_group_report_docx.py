@@ -320,6 +320,29 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
                'Hình 9. Minh họa trực quan dự đoán trên ảnh VAL thật: ca thắng (trên, giảm 32 % FP) và ca hạn chế ở ảnh có vật rất nhỏ (dưới).',
                width_cm=16.0)
 
+    add_heading_2(doc, '4.5b. Đối chiếu theo đúng giao thức UAVGen và chi phí (E030)')
+    add_para(
+        doc,
+        'E030 suy luận lại trên GPU các checkpoint đã có, không huấn luyện lại. Giao thức theo UAVGen (Phụ lục A.3): NMS 0,5, ngưỡng điểm 0,05, '
+        'tối đa 3.000 hộp/ảnh, COCOeval mặc định, VAL 548 ảnh. Dòng (a) cùng ngân sách 9.708 bước và 1 lượt toàn ảnh, so được với cách bài báo đo; '
+        'dòng (b) thêm 4.854 bước fine-tune lát và suy luận cắt lát 5 lượt/ảnh, nên không so thẳng với mức +1,4 của UAVGen. '
+        'Số liệu và minh chứng: reports/group/E030_UAVGEN_COST_COMPARE.md.'
+    )
+    e030_rows = [
+        ['C0 (chỉ ảnh thật)', '—', '23,04 / 14,02', '25,29 / 17,84', '5.462 s (1,00×)'],
+        ['A1-1 (mosaic mật độ), s2026 · s2027', '(a)', '23,62 / 14,54 · 23,32 / 14,64', '25,79 / 18,64 · 25,53 / 18,53', '5.412 · 5.487 s (≈1,0×)'],
+        ['DENS_SF, s2026 · s2027', '(b)', '25,19 / 15,53 · 24,97 / 15,75', '29,71 / 22,21 · 29,51 / 22,45', '8.130 · 8.199 s (1,49–1,50×)'],
+        ['SAGE_FINAL_SF (1 seed)', '(b)', '25,06 / 15,64', '29,92 / 22,58', '8.587 s (1,57×)'],
+        ['UAVGen, Real only → +UAVGen (PAPER-REF)', '(a)', '24,5 / 15,4 → 25,9 / 16,7', '—', 'không công bố'],
+    ]
+    add_styled_table(doc, ['Mô hình (VAL, giao thức UAVGen)', 'Loại', 'Toàn ảnh mAP / APs', 'Cắt lát mAP / APs', 'Huấn luyện (2×T4)'],
+                     e030_rows, col_widths=[4.6, 1.1, 3.9, 3.9, 3.3], highlight_rows=[1, 3], font_size=8.4)
+    add_bullet(doc, '(a) Cùng ngân sách: ', 'A1-1 − C0 = +0,58 / +0,28 mAP và +0,52 / +0,62 APs (hai seed), APl giảm 2,1–3,6. UAVGen báo +1,4 mAP / +1,3 APs trên baseline 24,5 của bài. Mức tăng của nhóm chỉ bằng khoảng 1/5–2/5 về mAP.')
+    add_bullet(doc, '(b) Toàn hệ thống: ', 'So với C0 cùng cắt lát, SAGE_FINAL_SF +4,63 mAP / +4,74 APs (1 seed); DENS_SF +4,42 / +4,37 và +4,22 / +4,61 (hai seed).')
+    add_bullet(doc, 'Chi phí suy luận (1 GPU T4): ', 'toàn ảnh khoảng 0,12 s/ảnh, cắt lát khoảng 0,60 s/ảnh (5 lượt, gấp khoảng 5 lần); bộ nhớ đỉnh 433 MB cấp phát / 568 MB dự trữ, như nhau ở cả 6 mô hình.')
+    add_bullet(doc, 'Chi phí sinh dữ liệu: ', 'nhóm sinh 750 ảnh mosaic trong 108,1 s chỉ bằng CPU (khoảng 0,14 s/ảnh). UAVGen (theo bài báo): 8,8 s/ảnh trên H20 (Phụ lục C); 18.649 patch ghép thành 738 ảnh (Phụ lục A.2), tức khoảng 45,6 h nếu 8,8 s là cho mỗi patch, hoặc khoảng 1,8 h nếu cho mỗi ảnh ghép; fine-tune ControlNet 60K bước trên A800 (Mục 4.1) nhưng Phụ lục A.1 ghi 30k bước; bài không công bố tổng giờ GPU.')
+    add_bullet(doc, 'Hiệu chỉnh giao thức: ', 'ở chế độ toàn ảnh không ảnh nào vượt 500 hộp, nên số cũ giữ nguyên (C0 23,04 so với 23,03 ở E027). Ở chế độ cắt lát, 453–523/548 ảnh vượt 500 hộp; số cắt lát đúng giao thức là các số trong bảng trên.')
+
     add_heading_2(doc, '4.6. Chương trình Demo CPU Offline & Thực nghiệm mở rộng (Tiêu chí 4.4 — 5 điểm)')
     add_bullet(doc, 'Ứng dụng Demo Gradio 6 offline (demo/app.py): ', '5 tab đầy đủ chạy không cần GPU trên laptop (phóng ×4 vật < 8 px, kiểm chứng hình học ①, bản đồ nhiệt ③ EADA, mosaic Copy-Paste 3×5 và so sánh trực quan song song 2 mô hình kèm đếm TP/FP/FN & xuất JSON).')
     add_bullet(doc, 'Thực nghiệm mở rộng ngoài bài báo gốc: ', 'Đường cong hệ số phóng 1×/1,8×/2,6× (E016); gộp kích thước 32 px & lệch độ cao VAL vs test-dev (E015); tách biến lọc mép + NMS vs GreedyNMM vs WBF (E019); quét độ nhạy min_conf 0,7/0,5/0,3 (TV2); kiểm toán thiên lệch chọn mẫu top-100 & sáng tạo lịch hạ nhiệt B2-v2 cooloff (E022–E025).')
@@ -330,9 +353,9 @@ def build_group_report(out_path: Path, tv1_figs: Path, tv2_figs: Path, kaggle_ro
                '(1) Ở phía TV1, độ phân giải là nút cổ chai số 1 — khớp thang đo bằng DENS_SF + lọc mép 2 px mang lại bước nhảy lớn nhất (+4,91 mAP VAL / +3,82 test-dev), và chọn lát mật độ tối giản ngang bằng ①+③ phức tạp (Occam\'s razor). '
                '(2) Ở phía TV2, kiểm định bảo thủ mức hộp B1-v2 (+0,49 APs / +0,46 AP75) và lịch hạ nhiệt cân bằng B2-v2 cooloff giải quyết tận gốc các lỗi thất bại của vòng 1 (B1-v1 0/750; B2-v1 bias & quá liều 30 %), đưa TV2_COMB_B vượt mốc thuần thật R0_fit cả 6/6 chỉ số. '
                '(3) Khi tích hợp vào cùng một hệ thống SAGE_FINAL_SF (1 seed), kết quả ngang DENS_SF (VAL 26,29; test-dev 21,19 so với 21,31): ghép ④ không cộng thêm độ chính xác. '
-               '(4) So với bài báo UAVGen dưới cùng giao thức chấm, C0 của nhóm đạt 23,03 (bài báo 24,5); mức tăng nhờ dữ liệu của nhóm (+0,4) thấp hơn UAVGen (+1,4) do không có bộ sinh khuếch tán.')
+               '(4) So với bài báo UAVGen dưới cùng giao thức chấm (E030), C0 của nhóm đạt 23,04 (bài báo 24,5); ở cùng ngân sách, mức tăng nhờ dữ liệu của nhóm (+0,3 đến +0,6 mAP) thấp hơn UAVGen (+1,4), đổi lại bộ sinh chỉ cần CPU (108 s cho 750 ảnh) so với 8,8 s/ảnh trên GPU H20 của UAVGen.')
     add_bullet(doc, 'Hạn chế trung thực & Hướng mở rộng: ',
-               'Bộ sinh Copy-Paste 3×5 chưa tạo ngoại hình mới như diffusion; suy luận cắt lát 2×2 chậm hơn ~2×; chênh lệch độ cao giữa VAL và test-dev còn lớn; '
+               'Bộ sinh Copy-Paste 3×5 chưa tạo ngoại hình mới như diffusion; suy luận cắt lát 2×2 chậm hơn khoảng 5× (0,60 so với 0,12 s/ảnh trên T4, E030); chênh lệch độ cao giữa VAL và test-dev còn lớn; '
                'các thử nghiệm TV2 (E022–E025) và SAGE_FINAL_SF hiện chạy 1 seed do quỹ GPU, cần bổ sung seed thứ 2 và áp dụng đồng thời hộp chỉnh B1-v2 lên tập mật độ A1-1 trong bước phát triển tiếp theo.')
 
     # =================== SECTION 6: REFERENCES ===================
