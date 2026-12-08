@@ -133,6 +133,14 @@ def merge_detections_np(boxes, scores, labels, merge_mode='nms', iou_thr=0.6):
             np.asarray(out_l, dtype=labels.dtype))
 
 
+def _lat_stats(v):
+    if not v:
+        return None
+    v = sorted(v)
+    return {'n': len(v), 'mean': round(sum(v) / len(v), 4), 'median': round(v[len(v) // 2], 4),
+            'p90': round(v[min(len(v) - 1, int(0.9 * len(v)))], 4)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', required=True)
@@ -149,6 +157,10 @@ def main():
     ap.add_argument('--keep', type=int, default=500)
     ap.add_argument('--shard', default='0/1')
     ap.add_argument('--device', default='cuda:0')
+    ap.add_argument('--model-nms', type=float, default=None, help='override test_cfg.nms.iou_threshold (GFL default 0.6)')
+    ap.add_argument('--score-thr', type=float, default=None, help='override test_cfg.score_thr (GFL default 0.05)')
+    ap.add_argument('--raw-max-per-img', type=int, default=1000, help='test_cfg.max_per_img for each pass')
+    ap.add_argument('--warmup', type=int, default=5, help='images excluded from latency statistics')
     a = ap.parse_args()
 
     global np
@@ -160,7 +172,11 @@ def main():
     from mmengine.config import Config
 
     cfg = Config.fromfile(a.config)
-    cfg.model.test_cfg.max_per_img = 1000  # raw passes keep more; the final cap is applied after merging
+    cfg.model.test_cfg.max_per_img = a.raw_max_per_img  # raw passes keep more; the final cap is applied after merging
+    if a.model_nms is not None:
+        cfg.model.test_cfg.nms.iou_threshold = a.model_nms
+    if a.score_thr is not None:
+        cfg.model.test_cfg.score_thr = a.score_thr
     model = init_detector(cfg, a.checkpoint, device=a.device)
     classes = model.dataset_meta['classes']
 
@@ -171,7 +187,14 @@ def main():
     images = sorted(coco['images'], key=lambda x: x['id'])[i::n]
 
     results, t0, passes = [], time.time(), 0
+    cuda = torch.cuda.is_available() and str(a.device).startswith('cuda')
+    if cuda:
+        torch.cuda.reset_peak_memory_stats()
+    lat = []  # per-image seconds: read + all passes + merge, CUDA-synchronised
     for k, im in enumerate(images):
+        if cuda:
+            torch.cuda.synchronize()
+        ti = time.perf_counter()
         img = mmcv.imread(str(Path(a.img_dir) / im['file_name']))
         h, w = img.shape[:2]
         crops, wins = [img], [None]
@@ -203,6 +226,9 @@ def main():
                 scores = torch.from_numpy(ms)
                 labels = torch.from_numpy(ml)
         order = scores.argsort(descending=True)[:a.keep]
+        if cuda:
+            torch.cuda.synchronize()
+        lat.append(time.perf_counter() - ti)
         for b, s, l in zip(boxes[order].tolist(), scores[order].tolist(), labels[order].tolist()):
             results.append({'image_id': im['id'], 'category_id': label2cat[l],
                             'bbox': [round(b[0], 2), round(b[1], 2), round(b[2] - b[0], 2), round(b[3] - b[1], 2)],
@@ -213,7 +239,12 @@ def main():
     Path(a.out + '.meta.json').write_text(json.dumps(
         {'images': len(images), 'passes': passes, 'seconds': round(time.time() - t0, 1), 'mode': a.mode,
          'grid': a.grid, 'overlap': a.overlap, 'nms_iou': a.nms_iou, 'edge_margin': a.edge_margin,
-         'merge': a.merge, 'keep': a.keep, 'shard': a.shard}))
+         'merge': a.merge, 'keep': a.keep, 'shard': a.shard,
+         'model_nms': a.model_nms, 'score_thr': a.score_thr, 'raw_max_per_img': a.raw_max_per_img,
+         'latency_s': _lat_stats(lat[a.warmup:] if len(lat) > a.warmup else lat),
+         'gpu': torch.cuda.get_device_name(0) if cuda else None,
+         'gpu_max_allocated_mb': round(torch.cuda.max_memory_allocated() / 2**20, 1) if cuda else None,
+         'gpu_max_reserved_mb': round(torch.cuda.max_memory_reserved() / 2**20, 1) if cuda else None}))
 
 
 if __name__ == '__main__':

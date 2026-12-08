@@ -109,7 +109,7 @@ def main():
                      'Chưa tái lập được: đổi LR về đúng LR mỗi ảnh của bài báo (C0_PLR) còn làm giảm, nên LR không phải nguyên nhân. '
                      'Phần chênh còn lại chưa giải thích được; ứng viên chưa kiểm: batch 16 trên 8 GPU so với batch 8 trên 2×T4, cách xử lý vùng ignore/crowd, '
                      'và tập chấm của bài báo (bài ghi 1.580 ảnh test, trùng số ảnh test-challenge). ')
-                  + 'Thêm NMS 0,5 như bài báo chỉ đổi −0,1; không ảnh nào chạm trần hộp, nên trần 3000 hộp/ảnh của bài báo không tạo khác biệt.')
+                  + 'Thêm NMS 0,5 như bài báo chỉ đổi −0,1; ở chế độ toàn ảnh không ảnh nào chạm trần hộp, nên trần 3000 hộp/ảnh không tạo khác biệt (E030 chạy lại đúng NMS 0,5 + trần 3000 trên GPU: C0 23,04). Riêng cắt lát thì 453–523/548 ảnh vượt 500 hộp: số cắt lát đúng giao thức xem reports/group/E030_UAVGEN_COST_COMPARE.md.')
 
     # ---- B. table 1 analogue ----
     t1 = [[f'{n} (PAPER-REF)', f(m, 1), f(a5, 1), f(a7, 1), f(s, 1), '—' if n == 'Real only' else sg(m - 24.5, 1), 'UAVGen, Bảng 1']

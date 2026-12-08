@@ -1,0 +1,521 @@
+{
+ "protocol": "VAL 548 images; NMS 0.5, score>=0.05, <=3000 boxes/image, COCOeval default (maxDets 100 per image-class)",
+ "runs": {
+  "C0": {
+   "full": {
+    "metrics": {
+     "mAP": 23.04,
+     "AP50": 40.35,
+     "AP75": 23.16,
+     "APs": 14.02,
+     "APm": 34.25,
+     "APl": 42.08
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 401,
+     "mean_per_image": 225.0,
+     "images_over_500": 0,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      54.1,
+      54.1
+     ],
+     "latency_median_s_per_image": [
+      0.188,
+      0.185
+     ],
+     "latency_mean_s_per_image": [
+      0.1929,
+      0.1929
+     ],
+     "latency_p90_s_per_image": [
+      0.2346,
+      0.2275
+     ],
+     "gpu_max_allocated_mb": 433.0,
+     "gpu_max_reserved_mb": 568.0
+    }
+   },
+   "sliced": {
+    "metrics": {
+     "mAP": 25.29,
+     "AP50": 44.84,
+     "AP75": 24.98,
+     "APs": 17.84,
+     "APm": 34.59,
+     "APl": 38.26
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 1313,
+     "mean_per_image": 716.0,
+     "images_over_500": 519,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      167.9,
+      159.0
+     ],
+     "latency_median_s_per_image": [
+      0.6077,
+      0.5748
+     ],
+     "latency_mean_s_per_image": [
+      0.6042,
+      0.5709
+     ],
+     "latency_p90_s_per_image": [
+      0.6313,
+      0.5857
+     ],
+     "gpu_max_allocated_mb": 433.2,
+     "gpu_max_reserved_mb": 568.0
+    }
+   }
+  },
+  "A1_1": {
+   "full": {
+    "metrics": {
+     "mAP": 23.62,
+     "AP50": 41.33,
+     "AP75": 23.74,
+     "APs": 14.54,
+     "APm": 35.12,
+     "APl": 38.44
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 388,
+     "mean_per_image": 228.0,
+     "images_over_500": 0,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      50.3,
+      50.0
+     ],
+     "latency_median_s_per_image": [
+      0.1715,
+      0.1707
+     ],
+     "latency_mean_s_per_image": [
+      0.1784,
+      0.1771
+     ],
+     "latency_p90_s_per_image": [
+      0.2216,
+      0.2177
+     ],
+     "gpu_max_allocated_mb": 433.0,
+     "gpu_max_reserved_mb": 568.0
+    }
+   },
+   "sliced": {
+    "metrics": {
+     "mAP": 25.79,
+     "AP50": 45.91,
+     "AP75": 25.27,
+     "APs": 18.64,
+     "APm": 34.85,
+     "APl": 35.59
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 1152,
+     "mean_per_image": 752.4,
+     "images_over_500": 523,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      171.3,
+      165.4
+     ],
+     "latency_median_s_per_image": [
+      0.6066,
+      0.5984
+     ],
+     "latency_mean_s_per_image": [
+      0.6165,
+      0.5944
+     ],
+     "latency_p90_s_per_image": [
+      0.6712,
+      0.6207
+     ],
+     "gpu_max_allocated_mb": 433.2,
+     "gpu_max_reserved_mb": 568.0
+    }
+   }
+  },
+  "A1_1_s2027": {
+   "full": {
+    "metrics": {
+     "mAP": 23.32,
+     "AP50": 40.9,
+     "AP75": 23.51,
+     "APs": 14.64,
+     "APm": 34.58,
+     "APl": 39.95
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 393,
+     "mean_per_image": 222.9,
+     "images_over_500": 0,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      34.6,
+      34.5
+     ],
+     "latency_median_s_per_image": [
+      0.1217,
+      0.1206
+     ],
+     "latency_mean_s_per_image": [
+      0.1215,
+      0.121
+     ],
+     "latency_p90_s_per_image": [
+      0.1257,
+      0.1253
+     ],
+     "gpu_max_allocated_mb": 433.0,
+     "gpu_max_reserved_mb": 568.0
+    }
+   },
+   "sliced": {
+    "metrics": {
+     "mAP": 25.53,
+     "AP50": 45.53,
+     "AP75": 24.97,
+     "APs": 18.53,
+     "APm": 34.42,
+     "APl": 38.03
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 1309,
+     "mean_per_image": 711.3,
+     "images_over_500": 516,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      171.7,
+      166.5
+     ],
+     "latency_median_s_per_image": [
+      0.6169,
+      0.6022
+     ],
+     "latency_mean_s_per_image": [
+      0.6181,
+      0.598
+     ],
+     "latency_p90_s_per_image": [
+      0.665,
+      0.6174
+     ],
+     "gpu_max_allocated_mb": 433.2,
+     "gpu_max_reserved_mb": 568.0
+    }
+   }
+  },
+  "DENS_SF": {
+   "full": {
+    "metrics": {
+     "mAP": 25.19,
+     "AP50": 43.01,
+     "AP75": 25.69,
+     "APs": 15.53,
+     "APm": 37.39,
+     "APl": 45.4
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 376,
+     "mean_per_image": 215.1,
+     "images_over_500": 0,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      42.6,
+      43.0
+     ],
+     "latency_median_s_per_image": [
+      0.1492,
+      0.1504
+     ],
+     "latency_mean_s_per_image": [
+      0.1502,
+      0.1524
+     ],
+     "latency_p90_s_per_image": [
+      0.1569,
+      0.16
+     ],
+     "gpu_max_allocated_mb": 433.0,
+     "gpu_max_reserved_mb": 568.0
+    }
+   },
+   "sliced": {
+    "metrics": {
+     "mAP": 29.71,
+     "AP50": 51.21,
+     "AP75": 29.92,
+     "APs": 22.21,
+     "APm": 39.14,
+     "APl": 44.06
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 982,
+     "mean_per_image": 634.3,
+     "images_over_500": 465,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      166.9,
+      170.7
+     ],
+     "latency_median_s_per_image": [
+      0.6028,
+      0.6198
+     ],
+     "latency_mean_s_per_image": [
+      0.6012,
+      0.6154
+     ],
+     "latency_p90_s_per_image": [
+      0.6189,
+      0.6342
+     ],
+     "gpu_max_allocated_mb": 433.2,
+     "gpu_max_reserved_mb": 568.0
+    }
+   }
+  },
+  "DENS_SF_s2027": {
+   "full": {
+    "metrics": {
+     "mAP": 24.97,
+     "AP50": 43.02,
+     "AP75": 25.25,
+     "APs": 15.75,
+     "APm": 37.13,
+     "APl": 44.99
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 371,
+     "mean_per_image": 213.7,
+     "images_over_500": 0,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      34.2,
+      34.8
+     ],
+     "latency_median_s_per_image": [
+      0.1212,
+      0.1233
+     ],
+     "latency_mean_s_per_image": [
+      0.1209,
+      0.123
+     ],
+     "latency_p90_s_per_image": [
+      0.1247,
+      0.1269
+     ],
+     "gpu_max_allocated_mb": 433.0,
+     "gpu_max_reserved_mb": 568.0
+    }
+   },
+   "sliced": {
+    "metrics": {
+     "mAP": 29.51,
+     "AP50": 51.0,
+     "AP75": 29.62,
+     "APs": 22.45,
+     "APm": 38.76,
+     "APl": 42.18
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 1021,
+     "mean_per_image": 619.5,
+     "images_over_500": 453,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      167.6,
+      173.1
+     ],
+     "latency_median_s_per_image": [
+      0.6049,
+      0.6254
+     ],
+     "latency_mean_s_per_image": [
+      0.6038,
+      0.6242
+     ],
+     "latency_p90_s_per_image": [
+      0.6194,
+      0.6423
+     ],
+     "gpu_max_allocated_mb": 433.2,
+     "gpu_max_reserved_mb": 568.0
+    }
+   }
+  },
+  "SAGE_FINAL_SF": {
+   "full": {
+    "metrics": {
+     "mAP": 25.06,
+     "AP50": 43.05,
+     "AP75": 25.55,
+     "APs": 15.64,
+     "APm": 37.23,
+     "APl": 43.18
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 359,
+     "mean_per_image": 213.5,
+     "images_over_500": 0,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      34.0,
+      33.9
+     ],
+     "latency_median_s_per_image": [
+      0.1201,
+      0.1196
+     ],
+     "latency_mean_s_per_image": [
+      0.1206,
+      0.1202
+     ],
+     "latency_p90_s_per_image": [
+      0.1233,
+      0.124
+     ],
+     "gpu_max_allocated_mb": 433.0,
+     "gpu_max_reserved_mb": 568.0
+    }
+   },
+   "sliced": {
+    "metrics": {
+     "mAP": 29.92,
+     "AP50": 51.47,
+     "AP75": 30.29,
+     "APs": 22.58,
+     "APm": 39.4,
+     "APl": 40.94
+    },
+    "boxes": {
+     "images": 548,
+     "max_per_image": 1047,
+     "mean_per_image": 637.2,
+     "images_over_500": 478,
+     "images_at_3000": 0
+    },
+    "cost": {
+     "gpu": [
+      "Tesla T4"
+     ],
+     "shards": 2,
+     "images": 548,
+     "shard_wall_s": [
+      171.7,
+      166.9
+     ],
+     "latency_median_s_per_image": [
+      0.622,
+      0.607
+     ],
+     "latency_mean_s_per_image": [
+      0.6192,
+      0.6011
+     ],
+     "latency_p90_s_per_image": [
+      0.6592,
+      0.6198
+     ],
+     "gpu_max_allocated_mb": 433.2,
+     "gpu_max_reserved_mb": 568.0
+    }
+   }
+  }
+ }
+}

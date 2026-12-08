@@ -367,6 +367,17 @@ def _parse_infer_mode(mode_spec: str):
     raise ValueError(f'unknown infer mode: {mode_spec}')
 
 
+def _infer_overrides(args):
+    """Optional protocol overrides (e.g. UAVGen: NMS 0.5, score 0.05, 3000 boxes/img). Empty = historic defaults."""
+    out = []
+    for flag, val in (('--model-nms', args.infer_model_nms), ('--score-thr', args.infer_score_thr),
+                      ('--raw-max-per-img', args.infer_raw_max), ('--keep', args.infer_keep),
+                      ('--nms-iou', args.infer_merge_nms)):
+        if val is not None:
+            out += [flag, str(val)]
+    return out
+
+
 def stage_infer(args):
     """Inference-only evaluation of finished checkpoints (attached kernel outputs): full image vs sliced (SAHI-style),
     each scored at 100 and 500 detections per image. Two GPUs = two image shards in parallel."""
@@ -399,7 +410,7 @@ def stage_infer(args):
                            '--out', str(rdir / f'{mode_spec}.part{g}.json'), '--mode', base_mode,
                            '--shard', f'{g}/{n_gpu}', '--grid', str(args.slice_grid),
                            '--overlap', str(args.slice_overlap), '--edge-margin', str(edge_margin),
-                           '--merge', merge_mode]
+                           '--merge', merge_mode] + _infer_overrides(args)
                     logf = open(WORK / 'logs' / f'infer_{name}_{sp}_{mode_spec}_{g}.log', 'w')
                     procs.append((subprocess.Popen(cmd, env=env, cwd=str(CODE), stdout=logf,
                                                    stderr=subprocess.STDOUT), logf))
@@ -571,6 +582,11 @@ def main():
     ap.add_argument('--infer-modes', default='full,sliced')
     ap.add_argument('--slice-grid', type=int, default=2)
     ap.add_argument('--slice-overlap', type=float, default=0.2)
+    ap.add_argument('--infer-model-nms', type=float, default=None)
+    ap.add_argument('--infer-score-thr', type=float, default=None)
+    ap.add_argument('--infer-raw-max', type=int, default=None)
+    ap.add_argument('--infer-keep', type=int, default=None)
+    ap.add_argument('--infer-merge-nms', type=float, default=None)
     ap.add_argument('--tiles-per-image', type=int, default=1)
     ap.add_argument('--tiles-min-vis', type=float, default=0.5)
     ap.add_argument('--tiles-name', default='TILES')
