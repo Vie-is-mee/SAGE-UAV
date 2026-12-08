@@ -1,0 +1,123 @@
+{
+  "input_dir": "/kaggle/input",
+  "work_dir": "/kaggle/working",
+  "ann_dir": "/kaggle/working/data/annotations",
+  "assets": [],
+  "steps": [
+    {
+      "profile": "prepare",
+      "args": [
+        "--region-methods",
+        "random",
+        "--gen-sets",
+        "R1:random:static"
+      ]
+    },
+    {
+      "profile": "teacher",
+      "args": []
+    },
+    {
+      "profile": "predict-flip",
+      "args": [
+        "--config",
+        "/kaggle/working/runs/R0_fit/config.py",
+        "--checkpoint",
+        "/kaggle/working/runs/R0_fit/work/iter_9708.pth",
+        "--synthetic-coco",
+        "/kaggle/working/syn/R1/instances.json",
+        "--images",
+        "/kaggle/working/syn/R1/images",
+        "--out",
+        "/kaggle/working/tv2/pred"
+      ]
+    },
+    {
+      "profile": "audit",
+      "args": [
+        "--fit-coco",
+        "/kaggle/working/data/annotations/instances_train_fit.json",
+        "--synthetic-coco",
+        "/kaggle/working/syn/R1/instances.json",
+        "--manifest",
+        "/kaggle/working/syn/R1/synthetic_manifest.json",
+        "--predictions",
+        "/kaggle/working/tv2/pred/predictions_original.json",
+        "--predictions-flip",
+        "/kaggle/working/tv2/pred/predictions_flip_raw.json",
+        "--out",
+        "/kaggle/working/tv2/audit",
+        "--mode",
+        "full"
+      ]
+    },
+    {
+      "profile": "refine",
+      "args": [
+        "--original-coco",
+        "/kaggle/working/syn/R1/instances.json",
+        "--decisions",
+        "/kaggle/working/tv2/audit/label_decisions.csv",
+        "--images",
+        "/kaggle/working/syn/R1/images",
+        "--out",
+        "/kaggle/working/syn/R1_B1v2"
+      ]
+    },
+    {
+      "profile": "fixed-pool",
+      "args": [
+        "--manifest",
+        "/kaggle/working/tv2/audit/manifest.json",
+        "--out",
+        "/kaggle/working/tv2/fixed.json"
+      ]
+    },
+    {
+      "profile": "schedule",
+      "args": [
+        "--fit-coco",
+        "/kaggle/working/data/annotations/instances_train_fit.json",
+        "--original-coco",
+        "/kaggle/working/syn/R1/instances.json",
+        "--mosaic-manifest",
+        "/kaggle/working/syn/R1/synthetic_manifest.json",
+        "--quality-manifest",
+        "/kaggle/working/tv2/audit/manifest.json",
+        "--fixed-schedule",
+        "/kaggle/working/tv2/fixed.json",
+        "--out",
+        "/kaggle/working/tv2/snscs.json"
+      ]
+    },
+    {
+      "profile": "train",
+      "args": [
+        "--run-name",
+        "E4_new",
+        "--synthetic",
+        "R1",
+        "--tv2-schedule",
+        "/kaggle/working/tv2/snscs.json"
+      ]
+    },
+    {
+      "profile": "evaluate",
+      "args": [
+        "--models",
+        "E4_new=/kaggle/working/runs/E4_new/work/iter_9708.pth"
+      ]
+    },
+    {
+      "profile": "collect",
+      "args": [
+        "--ann",
+        "/kaggle/working/data/annotations/instances_val.json",
+        "--run",
+        "E4_new=/kaggle/working/infer/E4_new/val",
+        "--out",
+        "/kaggle/working/E4_new_evaluation.json"
+      ]
+    }
+  ]
+}

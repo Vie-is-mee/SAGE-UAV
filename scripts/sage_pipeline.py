@@ -22,6 +22,7 @@ PROFILES = {
     'tiles': ['-m','kaggle.runner','--stages','tiles'],
     'tv2prep': ['-m','kaggle.runner','--stages','tv2prep'],
     'audit': ['-m','src.sage_uav.tv2_coco'],
+    'fixed-pool': ['scripts/build_fixed_pool.py'],
     'schedule': ['-m','src.sage_uav.interop'],
     'train': ['-m','kaggle.runner','--stages','train','--train-split','train_fit','--max-iters','9708','--batch','4','--gpus','2','--seed','2026'],
     'evaluate': ['-m','kaggle.runner','--stages','env,infer','--gpus','2'] + PROTOCOL,
@@ -49,8 +50,8 @@ def command(profile, args):
         spec=args[args.index('--models')+1]
         for pair in spec.split(','):
             name,path=pair.split('=',1)
-            if not name or not Path(path).is_absolute() or not Path(path).is_file():
-                raise ValueError('evaluate requires explicit existing checkpoint paths')
+            if not name or not Path(path).is_absolute():
+                raise ValueError('evaluate requires explicit checkpoint paths')
         if any(x.startswith('--infer-') or x=='--stages' for x in args):
             raise ValueError('E030 protocol is locked; use legacy runner for other protocols')
     executable = '/tmp/mmvenv/bin/python' if profile in ('predict-flip','collect') else sys.executable

@@ -27,6 +27,7 @@ Hai đường nghiên cứu: TV1 dùng A1-1 / DENS_SF / cooloff 12%; TV2 dùng R
 | tiles | train COCO → fine-tuning tiles |
 | tv2prep | archived exact adjustment/schedule assets → runner-compatible inputs |
 | audit | FIT + synthetic COCO + tile manifest + dự đoán gốc/lật (scripts/tv2_predict_flip.py) → audit, quality, decisions |
+| fixed-pool | Audit manifest gồm cả synthetic và rejected → Fixed schedule 30% (12×809, batch 8, seed 2026) |
 | schedule | FIT + R1 gốc + provenance + quality đầy đủ + Fixed schedule đã khóa → SN-SCS |
 | train | --run-name, --synthetic, --tv2-schedule (nếu dùng), --load-from (nếu fine-tune); mặc định FIT, 9708 bước, 2 T4×4 |
 | evaluate | checkpoint tuyệt đối + VAL → full/sliced theo E030 |
@@ -46,4 +47,8 @@ B1-v2 E3 phải dùng bảng sửa đã nghiệm thu qua runner tv2prep hoặc p
 - `kaggle/make_config.py`, `runner.py`: GFL/MMDetection, tối ưu, lưu log.
 - `src/tiles.py`, `src/sliced_infer.py`, `scripts/e030_collect.py`: fine-tune lát, dịch tọa độ, NMS và chấm COCO.
  
-Các profile chạy nối tiếp theo thứ tự kế hoạch. Để tạo Fixed cho SN-SCS, cần chuyển cả synthetic + rejected vào trường synthetic của manifest đầu vào mix (không loại ảnh REVIEW); archive E4 đã có lịch Fixed khóa. Dùng schedule với toàn bộ quality manifest gốc. Không coi lịch tái tạo trên tập mosaic mới là lịch E4 lịch sử. Profile collect/predict-flip dùng venv từ env.
+Các profile chạy nối tiếp theo thứ tự kế hoạch. Để tạo Fixed mới cho SN-SCS, dùng profile fixed-pool (hợp nhất synthetic + rejected, không loại ảnh REVIEW); archive E4 đã có lịch Fixed khóa. Dùng schedule với toàn bộ quality manifest gốc. Không coi lịch tái tạo trên tập mosaic mới là lịch E4 lịch sử. Profile collect/predict-flip dùng venv từ env.
+
+## Kế hoạch hoàn chỉnh từ dữ liệu thô
+
+`configs/research_e4.example.json` nối prepare → teacher → predict-flip → audit → refine → fixed-pool → schedule → train → evaluate → collect. Đây là cấu hình nghiên cứu mới, chưa chạy GPU. E4_new dùng nhãn gốc R1; R1_B1v2 được tạo riêng để nghiên cứu E3/COMB-B, không tự thay nhãn của E4. E030 với checkpoint đã đo dùng `configs/e030_eval.example.json`; chạy bản mẫu chỉ sau khi thay đường dẫn và hash. Không chạy nghiên cứu mới chỉ để bảo vệ.
