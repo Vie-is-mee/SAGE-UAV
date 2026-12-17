@@ -1,0 +1,27 @@
+{
+  "all": {
+    "AP": 26.46,
+    "macro_recall50": 54.4,
+    "classes": 10
+  },
+  "<8": {
+    "AP": 5.17,
+    "macro_recall50": 20.77,
+    "classes": 10
+  },
+  "8-16": {
+    "AP": 13.59,
+    "macro_recall50": 38.44,
+    "classes": 10
+  },
+  "16-32": {
+    "AP": 23.27,
+    "macro_recall50": 52.3,
+    "classes": 10
+  },
+  "32+": {
+    "AP": 37.14,
+    "macro_recall50": 69.23,
+    "classes": 10
+  }
+}

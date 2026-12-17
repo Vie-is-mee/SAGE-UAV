@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "images": 548,
+    "passes": 5480,
+    "seconds": 289.0,
+    "mode": "sliced",
+    "grid": 2,
+    "overlap": 0.2,
+    "nms_iou": 0.6,
+    "edge_margin": 2.0,
+    "merge": "nms",
+    "keep": 500,
+    "shard": "0/1",
+    "model_nms": null,
+    "score_thr": null,
+    "raw_max_per_img": 1000,
+    "latency_s": {
+      "n": 543,
+      "mean": 0.5173,
+      "median": 0.5157,
+      "p90": 0.5429
+    },
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "gpu_max_allocated_mb": 644.7,
+    "gpu_max_reserved_mb": 1122.0
+  },
+  "metrics": {
+    "mAP": 27.74,
+    "AP50": 44.79,
+    "AP75": 29.59,
+    "APs": 21.01,
+    "APm": 37.04,
+    "APl": 39.91,
+    "AR1": 11.63,
+    "AR10": 30.43,
+    "ARmax": 37.24,
+    "ARs": 29.81,
+    "ARm": 48.08,
+    "ARl": 49.17
+  }
+}

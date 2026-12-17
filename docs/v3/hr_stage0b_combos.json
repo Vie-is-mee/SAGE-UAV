@@ -1,0 +1,297 @@
+{
+  "inner_lrg_full_1p": {
+    "passes": 1,
+    "sources": [
+      "lrg_full"
+    ],
+    "metrics": {
+      "@100": {
+        "mAP": 27.33,
+        "AP50": 44.9,
+        "AP75": 28.67,
+        "APs": 19.51,
+        "APm": 38.06,
+        "APl": 41.12,
+        "AR1": 11.65,
+        "AR10": 30.68,
+        "ARmax": 37.07,
+        "ARs": 28.62,
+        "ARm": 49.48,
+        "ARl": 51.82
+      }
+    },
+    "size_bins_100": {
+      "all": {
+        "AP": 27.33,
+        "macro_recall50": 56.95,
+        "classes": 10
+      },
+      "<8": {
+        "AP": 5.07,
+        "macro_recall50": 17.87,
+        "classes": 10
+      },
+      "8-16": {
+        "AP": 12.35,
+        "macro_recall50": 40.17,
+        "classes": 10
+      },
+      "16-32": {
+        "AP": 25.17,
+        "macro_recall50": 57.56,
+        "classes": 10
+      },
+      "32+": {
+        "AP": 38.86,
+        "macro_recall50": 71.87,
+        "classes": 10
+      }
+    },
+    "seconds": 101.7
+  },
+  "inner_lrg_ssoft_5p": {
+    "passes": 5,
+    "sources": [
+      "lrg_ssoft"
+    ],
+    "metrics": {
+      "@100": {
+        "mAP": 28.14,
+        "AP50": 45.92,
+        "AP75": 29.62,
+        "APs": 21.54,
+        "APm": 37.18,
+        "APl": 38.63,
+        "AR1": 11.83,
+        "AR10": 31.56,
+        "ARmax": 38.25,
+        "ARs": 31.22,
+        "ARm": 48.37,
+        "ARl": 48.27
+      }
+    },
+    "size_bins_100": {
+      "all": {
+        "AP": 28.14,
+        "macro_recall50": 58.02,
+        "classes": 10
+      },
+      "<8": {
+        "AP": 6.69,
+        "macro_recall50": 26.39,
+        "classes": 10
+      },
+      "8-16": {
+        "AP": 17.0,
+        "macro_recall50": 46.68,
+        "classes": 10
+      },
+      "16-32": {
+        "AP": 26.13,
+        "macro_recall50": 57.26,
+        "classes": 10
+      },
+      "32+": {
+        "AP": 37.69,
+        "macro_recall50": 69.29,
+        "classes": 10
+      }
+    },
+    "seconds": 81.9
+  },
+  "inner_2p_full_soft": {
+    "passes": 2,
+    "sources": [
+      "std_full",
+      "lrg_full"
+    ],
+    "metrics": {
+      "@100": {
+        "mAP": 27.06,
+        "AP50": 44.11,
+        "AP75": 28.62,
+        "APs": 18.62,
+        "APm": 38.25,
+        "APl": 47.98,
+        "AR1": 11.69,
+        "AR10": 30.66,
+        "ARmax": 36.81,
+        "ARs": 27.62,
+        "ARm": 50.1,
+        "ARl": 59.24
+      },
+      "@500": {
+        "mAP": 29.43,
+        "AP50": 49.13,
+        "AP75": 30.52,
+        "APs": 20.94,
+        "APm": 40.82,
+        "APl": 49.64,
+        "AR1": 11.96,
+        "AR10": 34.43,
+        "ARmax": 47.16,
+        "ARs": 37.26,
+        "ARm": 62.1,
+        "ARl": 71.74
+      }
+    },
+    "size_bins_100": {
+      "all": {
+        "AP": 27.06,
+        "macro_recall50": 56.45,
+        "classes": 10
+      },
+      "<8": {
+        "AP": 3.75,
+        "macro_recall50": 15.17,
+        "classes": 10
+      },
+      "8-16": {
+        "AP": 11.74,
+        "macro_recall50": 37.88,
+        "classes": 10
+      },
+      "16-32": {
+        "AP": 24.16,
+        "macro_recall50": 56.6,
+        "classes": 10
+      },
+      "32+": {
+        "AP": 39.32,
+        "macro_recall50": 72.71,
+        "classes": 10
+      }
+    },
+    "seconds": 219.6
+  },
+  "inner_6p_stdfull_lrgsl_soft": {
+    "passes": 6,
+    "sources": [
+      "std_full",
+      "lrg_ssoft"
+    ],
+    "metrics": {
+      "@100": {
+        "mAP": 28.28,
+        "AP50": 45.9,
+        "AP75": 30.17,
+        "APs": 20.93,
+        "APm": 37.75,
+        "APl": 46.78,
+        "AR1": 11.86,
+        "AR10": 31.78,
+        "ARmax": 38.3,
+        "ARs": 30.48,
+        "ARm": 49.31,
+        "ARl": 57.4
+      },
+      "@500": {
+        "mAP": 31.6,
+        "AP50": 53.36,
+        "AP75": 32.64,
+        "APs": 24.44,
+        "APm": 40.82,
+        "APl": 48.84,
+        "AR1": 12.3,
+        "AR10": 36.9,
+        "ARmax": 51.18,
+        "ARs": 43.34,
+        "ARm": 62.67,
+        "ARl": 68.7
+      }
+    },
+    "size_bins_100": {
+      "all": {
+        "AP": 28.28,
+        "macro_recall50": 58.02,
+        "classes": 10
+      },
+      "<8": {
+        "AP": 6.45,
+        "macro_recall50": 24.7,
+        "classes": 10
+      },
+      "8-16": {
+        "AP": 16.47,
+        "macro_recall50": 44.44,
+        "classes": 10
+      },
+      "16-32": {
+        "AP": 25.47,
+        "macro_recall50": 57.1,
+        "classes": 10
+      },
+      "32+": {
+        "AP": 38.79,
+        "macro_recall50": 71.01,
+        "classes": 10
+      }
+    },
+    "seconds": 167.3
+  },
+  "inner_10p_2scale_soft": {
+    "passes": 10,
+    "sources": [
+      "std_ssoft",
+      "lrg_ssoft"
+    ],
+    "metrics": {
+      "@100": {
+        "mAP": 28.59,
+        "AP50": 46.37,
+        "AP75": 30.4,
+        "APs": 21.28,
+        "APm": 38.0,
+        "APl": 48.24,
+        "AR1": 12.0,
+        "AR10": 32.18,
+        "ARmax": 38.72,
+        "ARs": 31.04,
+        "ARm": 49.63,
+        "ARl": 58.34
+      },
+      "@500": {
+        "mAP": 31.99,
+        "AP50": 54.07,
+        "AP75": 32.89,
+        "APs": 24.82,
+        "APm": 41.2,
+        "APl": 49.89,
+        "AR1": 12.4,
+        "AR10": 37.26,
+        "ARmax": 51.79,
+        "ARs": 44.54,
+        "ARm": 62.51,
+        "ARl": 65.81
+      }
+    },
+    "size_bins_100": {
+      "all": {
+        "AP": 28.59,
+        "macro_recall50": 58.61,
+        "classes": 10
+      },
+      "<8": {
+        "AP": 6.65,
+        "macro_recall50": 23.92,
+        "classes": 10
+      },
+      "8-16": {
+        "AP": 16.46,
+        "macro_recall50": 45.54,
+        "classes": 10
+      },
+      "16-32": {
+        "AP": 26.05,
+        "macro_recall50": 58.09,
+        "classes": 10
+      },
+      "32+": {
+        "AP": 38.96,
+        "macro_recall50": 71.23,
+        "classes": 10
+      }
+    },
+    "seconds": 191.4
+  }
+}

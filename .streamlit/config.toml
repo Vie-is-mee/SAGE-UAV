@@ -1,0 +1,10 @@
+# Giao diện demo SAGE-UAV: nền tối, tông tím.
+[theme]
+base = "dark"
+primaryColor = "#8B5CF6"
+backgroundColor = "#0F0B1E"
+secondaryBackgroundColor = "#1C1533"
+textColor = "#ECE9F7"
+
+[browser]
+gatherUsageStats = false

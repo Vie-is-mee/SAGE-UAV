@@ -227,7 +227,7 @@ def stage_train(args):
        f'--train-img {",".join(train_imgs)} --val-ann {val_ann} --val-img {imgs["val"]} --epochs {args.epochs} '
        f'--max-iters {args.max_iters} --batch {args.batch} --workers {args.workers} --lr-per-img {args.lr_per_img} '
        f'--seed {args.seed} --gpus {args.gpus} --load-from "{load_from}" --val-interval {args.val_interval} '
-       f'--assigner-iou {args.assigner_iou} --nwd-c {args.nwd_c} '
+       f'--assigner-iou {args.assigner_iou} --nwd-c {args.nwd_c} --neck {args.neck} '
         + (f'--tv2-schedule "{tv2_schedule_path}"' if tv2_schedule_path else ''), 'config')
     tools = mm_tools()
     amp = '--amp' if args.gpus > 0 else ''
@@ -422,7 +422,7 @@ def stage_infer(args):
             cfg = rdir / 'config.py'
             sh(f'{VPY} {CODE}/kaggle/make_config.py --out {cfg} --train-ann {ann}/instances_train_fit.json '
                f'--train-img {imgs["train"]} --val-ann {ann}/instances_{sp}.json --val-img {imgs[sp]} '
-               f'--gpus 1 --workers 0', 'config')
+               f'--gpus 1 --workers 0 --neck {args.neck}', 'config')
             for mode_spec in args.infer_modes.split(','):
                 base_mode, edge_margin, merge_mode = _parse_infer_mode(mode_spec)
                 t0 = time.time()
@@ -600,6 +600,7 @@ def main():
     ap.add_argument('--errors-json', default='')
     ap.add_argument('--assigner-iou', default='iou', choices=['iou', 'nwd'])
     ap.add_argument('--nwd-c', type=float, default=28.0)
+    ap.add_argument('--neck', default='p3', choices=['p3', 'p2'])
     ap.add_argument('--timeout-hours', type=float, default=11.0)
     ap.add_argument('--models', default='', help='infer stage: name=glob,... e.g. A1_1=runs/A1_1/work/*.pth')
     ap.add_argument('--infer-splits', default='val')

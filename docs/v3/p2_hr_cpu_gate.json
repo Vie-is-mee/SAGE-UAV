@@ -1,0 +1,190 @@
+{
+  "sample_images": 100,
+  "configs": {
+    "ATSS_P3": {
+      "strides": [
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "bins": {
+        "<8": {
+          "n_gt": 189,
+          "zero_pos_gt_pct": 46.56,
+          "pos_per_gt": 0.762,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "8-16": {
+          "n_gt": 1140,
+          "zero_pos_gt_pct": 12.11,
+          "pos_per_gt": 3.219,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "16-32": {
+          "n_gt": 1864,
+          "zero_pos_gt_pct": 1.61,
+          "pos_per_gt": 6.798,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "32+": {
+          "n_gt": 2274,
+          "zero_pos_gt_pct": 0.09,
+          "pos_per_gt": 9.278,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            77.3,
+            19.9,
+            2.7,
+            0.1,
+            0.0
+          ]
+        },
+        "all": {
+          "n_gt": 5467,
+          "zero_pos_gt_pct": 4.72,
+          "pos_per_gt": 6.875,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            87.3,
+            11.2,
+            1.5,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "ATSS_P2": {
+      "strides": [
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "bins": {
+        "<8": {
+          "n_gt": 189,
+          "zero_pos_gt_pct": 10.58,
+          "pos_per_gt": 3.111,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "8-16": {
+          "n_gt": 1140,
+          "zero_pos_gt_pct": 1.05,
+          "pos_per_gt": 7.114,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "16-32": {
+          "n_gt": 1864,
+          "zero_pos_gt_pct": 0.21,
+          "pos_per_gt": 9.319,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            92.6,
+            7.4,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "32+": {
+          "n_gt": 2274,
+          "zero_pos_gt_pct": 0.04,
+          "pos_per_gt": 11.682,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            25.7,
+            53.5,
+            18.3,
+            2.4,
+            0.1,
+            0.0
+          ]
+        },
+        "all": {
+          "n_gt": 5467,
+          "zero_pos_gt_pct": 0.68,
+          "pos_per_gt": 9.628,
+          "pos_outside_gt_pct": 0.0,
+          "dfl_neg_edge_pct": 0.0,
+          "dfl_gt_regmax_pct": 0.0,
+          "level_pct": [
+            60.0,
+            29.5,
+            9.2,
+            1.2,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "gate_check": {
+    "p3_lt8_zero_pos_pct": 46.56,
+    "p2_lt8_zero_pos_pct": 10.58,
+    "relative_reduction_pct": 77.28,
+    "p2_outside_gt_pct": 0.0,
+    "pass_gate_50pct_and_0outside": true
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "event": {
+    "kernel": "khiemvn/cs331-v3-tv1-p2-sf-2026",
+    "version": 2,
+    "status": "COMPLETE",
+    "output": "I:\\cs331_kaggle_out\\khiemvn\\cs331-v3-tv1-p2-sf-2026\\v2"
+  },
+  "checkpoint": "f44ec219c072cd950436e2d8a9f7cbad122bc863f4bec6c6751f1a6806238b47",
+  "warm": {
+    "source": "/kaggle/input/notebooks/khiemvn/cs331-sage-k09-a1-1/runs/A1_1/work/iter_9708.pth",
+    "sha256": "b865c8c86ac7baef76f0d7132c67ada7c1b7a4d257a79ca1e2af09ed7e145c8e",
+    "keys": 368
+  },
+  "training": {
+    "train_seconds_including_eval": 6463.4,
+    "val_metrics": [
+      {
+        "coco/pedestrian_precision": 0.233,
+        "coco/people_precision": 0.141,
+        "coco/bicycle_precision": 0.084,
+        "coco/car_precision": 0.56,
+        "coco/van_precision": 0.317,
+        "coco/truck_precision": 0.249,
+        "coco/tricycle_precision": 0.148,
+        "coco/awning-tricycle_precision": 0.103,
+        "coco/bus_precision": 0.377,
+        "coco/motor_precision": 0.205,
+        "coco/bbox_mAP": 0.242,
+        "coco/bbox_mAP_50": 0.397,
+        "coco/bbox_mAP_75": 0.251,
+        "coco/bbox_mAP_s": 0.154,
+        "coco/bbox_mAP_m": 0.348,
+        "coco/bbox_mAP_l": 0.447,
+        "data_time": 0.004585544558337135,
+        "time": 0.25640859395048043,
+        "step": 0
+      }
+    ],
+    "median_iter_time_s": 1.3028576374053955,
+    "max_memory_mb": 12649,
+    "iterations_logged": 242,
+    "train_anns": [
+      "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/coco/instances_train_fit.json",
+      "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/coco/instances_train_monitor.json",
+      "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/syn/A1_1/instances.json",
+      "/tmp/sage_scratch/syn/TILES/instances.json"
+    ],
+    "val_ann": "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/coco/instances_val.json",
+    "load_from": "/tmp/p2.pth"
+  },
+  "full": {
+    "n": 168104,
+    "images": 548,
+    "sha": "de40543579b11dde9da22933fd491c7aea7f4c8c086bb309f1e4e5911ebcb09f",
+    "seconds": 166.5,
+    "metrics": {
+      "@100": {
+        "mAP": 24.17,
+        "AP50": 39.7,
+        "AP75": 25.09,
+        "APs": 15.39,
+        "APm": 34.81,
+        "APl": 44.68,
+        "AR1": 10.51,
+        "AR10": 26.97,
+        "ARmax": 32.99,
+        "ARs": 23.35,
+        "ARm": 46.24,
+        "ARl": 54.48
+      },
+      "@500": {
+        "mAP": 26.29,
+        "AP50": 44.5,
+        "AP75": 26.66,
+        "APs": 17.14,
+        "APm": 37.44,
+        "APl": 46.85,
+        "AR1": 10.97,
+        "AR10": 31.04,
+        "ARmax": 40.7,
+        "ARs": 29.26,
+        "ARm": 56.95,
+        "ARl": 66.5
+      }
+    },
+    "delta@100": {
+      "mAP": 1.09,
+      "APs": 1.42,
+      "AP50": 1.45,
+      "AP75": 0.98,
+      "APm": -0.12,
+      "APl": 2.79
+    },
+    "delta@500": {
+      "mAP": 1.41,
+      "APs": 1.68,
+      "AP50": 1.98,
+      "AP75": 1.32,
+      "APm": 0.46,
+      "APl": 2.96
+    }
+  },
+  "sliced": {
+    "n": 272936,
+    "images": 548,
+    "sha": "346854507bfd29e088cf110e4533e7699ce2fc5364adbb2b96fbede3c2539682",
+    "seconds": 502.9,
+    "metrics": {
+      "@100": {
+        "mAP": 26.15,
+        "AP50": 42.29,
+        "AP75": 27.54,
+        "APs": 18.65,
+        "APm": 35.61,
+        "APl": 42.5,
+        "AR1": 10.91,
+        "AR10": 29.11,
+        "ARmax": 35.66,
+        "ARs": 27.35,
+        "ARm": 47.3,
+        "ARl": 51.3
+      },
+      "@500": {
+        "mAP": 29.85,
+        "AP50": 50.64,
+        "AP75": 30.09,
+        "APs": 22.67,
+        "APm": 39.01,
+        "APl": 44.73,
+        "AR1": 11.56,
+        "AR10": 35.42,
+        "ARmax": 49.61,
+        "ARs": 42.38,
+        "ARm": 60.59,
+        "ARl": 63.45
+      }
+    },
+    "delta@100": {
+      "mAP": 0.33,
+      "APs": 0.44,
+      "AP50": 0.11,
+      "AP75": 0.35,
+      "APm": -0.03,
+      "APl": 1.48
+    },
+    "delta@500": {
+      "mAP": 0.61,
+      "APs": 0.81,
+      "AP50": 0.58,
+      "AP75": 0.49,
+      "APm": 0.17,
+      "APl": 1.67
+    }
+  }
+}

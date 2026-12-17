@@ -1,0 +1,216 @@
+{
+  "event": {
+    "kernel": "khiemvn/cs331-v3-tv1-dcn-dens-2026",
+    "version": 1,
+    "status": "COMPLETE",
+    "output": "I:\\cs331_kaggle_out\\khiemvn\\cs331-v3-tv1-dcn-dens-2026\\v1"
+  },
+  "weights": "8ad946d5308e51c1c69e236b5a78c97f3dfa52e92939163be46d4a4694de775f",
+  "training": {
+    "train_seconds_including_eval": 5146.9,
+    "val_metrics": [
+      {
+        "coco/pedestrian_precision": 0.202,
+        "coco/people_precision": 0.107,
+        "coco/bicycle_precision": 0.08,
+        "coco/car_precision": 0.544,
+        "coco/van_precision": 0.317,
+        "coco/truck_precision": 0.253,
+        "coco/tricycle_precision": 0.165,
+        "coco/awning-tricycle_precision": 0.11,
+        "coco/bus_precision": 0.383,
+        "coco/motor_precision": 0.196,
+        "coco/bbox_mAP": 0.236,
+        "coco/bbox_mAP_50": 0.388,
+        "coco/bbox_mAP_75": 0.247,
+        "coco/bbox_mAP_s": 0.143,
+        "coco/bbox_mAP_m": 0.355,
+        "coco/bbox_mAP_l": 0.444,
+        "data_time": 0.0042852746309155094,
+        "time": 0.14010781702333994,
+        "step": 0
+      }
+    ],
+    "median_iter_time_s": 1.045706090927124,
+    "max_memory_mb": 5050,
+    "iterations_logged": 242,
+    "train_anns": [
+      "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/coco/instances_train_fit.json",
+      "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/coco/instances_train_monitor.json",
+      "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/syn/A1_1/instances.json",
+      "/tmp/sage_scratch/syn/TILES_DENS/instances.json"
+    ],
+    "val_ann": "/kaggle/input/datasets/khiemvn/cs331-sage-data-v1/coco/instances_val.json",
+    "load_from": "/kaggle/input/notebooks/khiemvn/cs331-sage-k09-a1-1/runs/A1_1/work/iter_9708.pth"
+  },
+  "results": {
+    "standard/full": {
+      "metrics": {
+        "@100": {
+          "mAP": 23.56,
+          "AP50": 38.76,
+          "AP75": 24.73,
+          "APs": 14.26,
+          "APm": 35.47,
+          "APl": 44.41,
+          "AR1": 10.53,
+          "AR10": 26.72,
+          "ARmax": 32.23,
+          "ARs": 21.97,
+          "ARm": 47.19,
+          "ARl": 60.06
+        },
+        "@500": {
+          "mAP": 25.43,
+          "AP50": 43.15,
+          "AP75": 26.08,
+          "APs": 15.86,
+          "APm": 37.68,
+          "APl": 45.55,
+          "AR1": 11.02,
+          "AR10": 30.19,
+          "ARmax": 38.85,
+          "ARs": 28.42,
+          "ARm": 54.32,
+          "ARl": 67.53
+        }
+      },
+      "delta_vs_standard_K30": {
+        "mAP": 0.08,
+        "APs": 0.19,
+        "AP50": 0.16,
+        "AP75": 0.08,
+        "APm": 0.0,
+        "APl": -0.09
+      },
+      "seconds": 116.3,
+      "detections": 142394
+    },
+    "standard/sliced": {
+      "metrics": {
+        "@100": {
+          "mAP": 26.49,
+          "AP50": 43.04,
+          "AP75": 28.01,
+          "APs": 19.06,
+          "APm": 36.05,
+          "APl": 40.27,
+          "AR1": 11.21,
+          "AR10": 29.38,
+          "ARmax": 35.78,
+          "ARs": 27.76,
+          "ARm": 47.22,
+          "ARl": 54.53
+        },
+        "@500": {
+          "mAP": 29.93,
+          "AP50": 50.98,
+          "AP75": 30.45,
+          "APs": 22.62,
+          "APm": 39.31,
+          "APl": 42.13,
+          "AR1": 11.67,
+          "AR10": 35.19,
+          "ARmax": 48.47,
+          "ARs": 41.32,
+          "ARm": 59.49,
+          "ARl": 64.95
+        }
+      },
+      "delta_vs_standard_K30": {
+        "mAP": 0.11,
+        "APs": 0.28,
+        "AP50": 0.21,
+        "AP75": 0.12,
+        "APm": 0.05,
+        "APl": -1.79
+      },
+      "seconds": 312.4,
+      "detections": 271812
+    },
+    "large/full": {
+      "metrics": {
+        "@100": {
+          "mAP": 25.33,
+          "AP50": 41.59,
+          "AP75": 26.33,
+          "APs": 18.37,
+          "APm": 34.76,
+          "APl": 35.02,
+          "AR1": 10.7,
+          "AR10": 28.17,
+          "ARmax": 34.53,
+          "ARs": 26.7,
+          "ARm": 45.95,
+          "ARl": 44.42
+        },
+        "@500": {
+          "mAP": 27.8,
+          "AP50": 47.1,
+          "AP75": 28.18,
+          "APs": 20.46,
+          "APm": 37.78,
+          "APl": 37.75,
+          "AR1": 11.3,
+          "AR10": 32.97,
+          "ARmax": 42.7,
+          "ARs": 33.34,
+          "ARm": 56.35,
+          "ARl": 58.83
+        }
+      },
+      "delta_vs_standard_K30": {
+        "mAP": 1.85,
+        "APs": 4.3,
+        "AP50": 2.99,
+        "AP75": 1.68,
+        "APm": -0.71,
+        "APl": -9.48
+      },
+      "seconds": 167.8,
+      "detections": 169735
+    },
+    "large/sliced": {
+      "metrics": {
+        "@100": {
+          "mAP": 24.92,
+          "AP50": 40.87,
+          "AP75": 25.95,
+          "APs": 18.81,
+          "APm": 33.28,
+          "APl": 33.39,
+          "AR1": 10.34,
+          "AR10": 27.77,
+          "ARmax": 34.33,
+          "ARs": 27.38,
+          "ARm": 44.22,
+          "ARl": 41.28
+        },
+        "@500": {
+          "mAP": 28.61,
+          "AP50": 49.11,
+          "AP75": 28.66,
+          "APs": 22.66,
+          "APm": 36.8,
+          "APl": 35.72,
+          "AR1": 11.0,
+          "AR10": 34.48,
+          "ARmax": 47.99,
+          "ARs": 41.08,
+          "ARm": 58.01,
+          "ARl": 52.47
+        }
+      },
+      "delta_vs_standard_K30": {
+        "mAP": -1.46,
+        "APs": 0.03,
+        "AP50": -1.96,
+        "AP75": -1.94,
+        "APm": -2.72,
+        "APl": -8.67
+      },
+      "seconds": 555.3,
+      "detections": 273808
+    }
+  }
+}

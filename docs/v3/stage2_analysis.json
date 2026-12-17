@@ -1,0 +1,2780 @@
+{
+  "generated_at_epoch": 1797436481,
+  "elapsed_sec": 846.5,
+  "val_images": 548,
+  "val_video_sequences": 76,
+  "models": {
+    "hr_dens": {
+      "label": "HR-DENS (0,0)",
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\khiemvn\\cs331-v3-tv1-hr-dens-2026\\v1\\runs\\DENS\\work\\20261215_132152\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.8533,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.0053,
+            "loss_cls": 0.3011,
+            "loss_bbox": 0.4653,
+            "loss_dfl": 0.239
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9521,
+            "loss_cls": 0.2853,
+            "loss_bbox": 0.4392,
+            "loss_dfl": 0.2276
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9104,
+            "loss_cls": 0.2723,
+            "loss_bbox": 0.4178,
+            "loss_dfl": 0.2203
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8693,
+            "loss_cls": 0.2506,
+            "loss_bbox": 0.404,
+            "loss_dfl": 0.2148
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8843,
+            "loss_cls": 0.2553,
+            "loss_bbox": 0.4101,
+            "loss_dfl": 0.2188
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8724,
+            "loss_cls": 0.2536,
+            "loss_bbox": 0.403,
+            "loss_dfl": 0.2158
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 27.57,
+        "AP50": 44.6,
+        "AP75": 29.22,
+        "APs": 20.84,
+        "APm": 36.8,
+        "APl": 40.16
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 27.57,
+          "macro_recall50": 55.51
+        },
+        "<8": {
+          "AP": 6.07,
+          "macro_recall50": 21.81
+        },
+        "8-16": {
+          "AP": 16.23,
+          "macro_recall50": 42.48
+        },
+        "16-32": {
+          "AP": 25.5,
+          "macro_recall50": 54.91
+        },
+        "32+": {
+          "AP": 37.38,
+          "macro_recall50": 67.97
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.53,
+          "APs": 26.27,
+          "APl": 55.36
+        },
+        "people": {
+          "mAP": 16.11,
+          "APs": 15.65,
+          "APl": 34.63
+        },
+        "bicycle": {
+          "mAP": 11.12,
+          "APs": 8.23,
+          "APl": 1.12
+        },
+        "car": {
+          "mAP": 60.02,
+          "APs": 45.91,
+          "APl": 80.93
+        },
+        "van": {
+          "mAP": 36.1,
+          "APs": 22.07,
+          "APl": 49.43
+        },
+        "truck": {
+          "mAP": 26.94,
+          "APs": 13.86,
+          "APl": 43.88
+        },
+        "tricycle": {
+          "mAP": 17.11,
+          "APs": 14.52,
+          "APl": 29.26
+        },
+        "awning-tricycle": {
+          "mAP": 10.89,
+          "APs": 8.49,
+          "APl": 8.32
+        },
+        "bus": {
+          "mAP": 43.52,
+          "APs": 30.22,
+          "APl": 67.6
+        },
+        "motor": {
+          "mAP": 25.37,
+          "APs": 23.19,
+          "APl": 31.06
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 28.14,
+        "AP50": 45.92,
+        "AP75": 29.62,
+        "APs": 21.54,
+        "APm": 37.18,
+        "APl": 38.63
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 28.14,
+          "macro_recall50": 58.02
+        },
+        "<8": {
+          "AP": 6.69,
+          "macro_recall50": 26.39
+        },
+        "8-16": {
+          "AP": 17.0,
+          "macro_recall50": 46.68
+        },
+        "16-32": {
+          "AP": 26.13,
+          "macro_recall50": 57.26
+        },
+        "32+": {
+          "AP": 37.69,
+          "macro_recall50": 69.29
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.78,
+          "APs": 26.61,
+          "APl": 52.89
+        },
+        "people": {
+          "mAP": 16.74,
+          "APs": 16.3,
+          "APl": 32.66
+        },
+        "bicycle": {
+          "mAP": 12.04,
+          "APs": 9.0,
+          "APl": 1.68
+        },
+        "car": {
+          "mAP": 59.27,
+          "APs": 45.32,
+          "APl": 81.07
+        },
+        "van": {
+          "mAP": 36.78,
+          "APs": 23.01,
+          "APl": 49.8
+        },
+        "truck": {
+          "mAP": 27.42,
+          "APs": 14.17,
+          "APl": 42.39
+        },
+        "tricycle": {
+          "mAP": 18.17,
+          "APs": 15.59,
+          "APl": 30.04
+        },
+        "awning-tricycle": {
+          "mAP": 11.2,
+          "APs": 9.07,
+          "APl": 8.32
+        },
+        "bus": {
+          "mAP": 45.07,
+          "APs": 32.47,
+          "APl": 67.93
+        },
+        "motor": {
+          "mAP": 25.97,
+          "APs": 23.85,
+          "APl": 19.52
+        }
+      }
+    },
+    "b2_dgqp": {
+      "label": "B2 DGQP-only (0,1)",
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\trichh\\cs331-v3-tv1-dgqp-hr-2026\\v1\\runs\\DENS\\work\\20261216_122331\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.8539,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.0048,
+            "loss_cls": 0.3,
+            "loss_bbox": 0.4658,
+            "loss_dfl": 0.2391
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9517,
+            "loss_cls": 0.2845,
+            "loss_bbox": 0.4395,
+            "loss_dfl": 0.2277
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9109,
+            "loss_cls": 0.2719,
+            "loss_bbox": 0.4185,
+            "loss_dfl": 0.2205
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8702,
+            "loss_cls": 0.2507,
+            "loss_bbox": 0.4046,
+            "loss_dfl": 0.2149
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8852,
+            "loss_cls": 0.2553,
+            "loss_bbox": 0.4109,
+            "loss_dfl": 0.219
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8733,
+            "loss_cls": 0.2537,
+            "loss_bbox": 0.4037,
+            "loss_dfl": 0.2159
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 27.55,
+        "AP50": 44.54,
+        "AP75": 29.13,
+        "APs": 20.72,
+        "APm": 36.84,
+        "APl": 39.3
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 27.55,
+          "macro_recall50": 55.54
+        },
+        "<8": {
+          "AP": 5.94,
+          "macro_recall50": 22.04
+        },
+        "8-16": {
+          "AP": 15.64,
+          "macro_recall50": 41.79
+        },
+        "16-32": {
+          "AP": 25.49,
+          "macro_recall50": 54.99
+        },
+        "32+": {
+          "AP": 37.46,
+          "macro_recall50": 68.26
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.6,
+          "APs": 26.22,
+          "APl": 56.81
+        },
+        "people": {
+          "mAP": 15.99,
+          "APs": 15.47,
+          "APl": 22.09
+        },
+        "bicycle": {
+          "mAP": 11.0,
+          "APs": 8.29,
+          "APl": 0.67
+        },
+        "car": {
+          "mAP": 59.93,
+          "APs": 45.79,
+          "APl": 81.12
+        },
+        "van": {
+          "mAP": 36.13,
+          "APs": 21.98,
+          "APl": 50.14
+        },
+        "truck": {
+          "mAP": 27.23,
+          "APs": 13.94,
+          "APl": 46.35
+        },
+        "tricycle": {
+          "mAP": 17.01,
+          "APs": 14.17,
+          "APl": 28.49
+        },
+        "awning-tricycle": {
+          "mAP": 10.91,
+          "APs": 8.38,
+          "APl": 16.63
+        },
+        "bus": {
+          "mAP": 43.33,
+          "APs": 29.85,
+          "APl": 67.18
+        },
+        "motor": {
+          "mAP": 25.37,
+          "APs": 23.16,
+          "APl": 23.49
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 28.12,
+        "AP50": 45.86,
+        "AP75": 29.54,
+        "APs": 21.45,
+        "APm": 37.12,
+        "APl": 38.6
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 28.12,
+          "macro_recall50": 57.95
+        },
+        "<8": {
+          "AP": 6.59,
+          "macro_recall50": 26.13
+        },
+        "8-16": {
+          "AP": 16.8,
+          "macro_recall50": 46.8
+        },
+        "16-32": {
+          "AP": 26.03,
+          "macro_recall50": 56.81
+        },
+        "32+": {
+          "AP": 37.72,
+          "macro_recall50": 69.47
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.86,
+          "APs": 26.58,
+          "APl": 53.28
+        },
+        "people": {
+          "mAP": 16.75,
+          "APs": 16.33,
+          "APl": 22.81
+        },
+        "bicycle": {
+          "mAP": 11.84,
+          "APs": 8.98,
+          "APl": 1.12
+        },
+        "car": {
+          "mAP": 59.25,
+          "APs": 45.38,
+          "APl": 81.17
+        },
+        "van": {
+          "mAP": 36.79,
+          "APs": 22.86,
+          "APl": 50.83
+        },
+        "truck": {
+          "mAP": 27.68,
+          "APs": 14.21,
+          "APl": 44.65
+        },
+        "tricycle": {
+          "mAP": 18.06,
+          "APs": 15.42,
+          "APl": 28.85
+        },
+        "awning-tricycle": {
+          "mAP": 11.37,
+          "APs": 9.02,
+          "APl": 17.77
+        },
+        "bus": {
+          "mAP": 44.58,
+          "APs": 31.69,
+          "APl": 68.52
+        },
+        "motor": {
+          "mAP": 26.04,
+          "APs": 24.01,
+          "APl": 17.05
+        }
+      }
+    },
+    "b1_carafe": {
+      "label": "B1 CARAFE-only (1,0)",
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\trichh\\cs331-v3-tv1-carafe-hr-2026\\v1\\runs\\DENS\\work\\20261216_122331\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.852,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.008,
+            "loss_cls": 0.3015,
+            "loss_bbox": 0.4669,
+            "loss_dfl": 0.2397
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9487,
+            "loss_cls": 0.2826,
+            "loss_bbox": 0.4388,
+            "loss_dfl": 0.2273
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9079,
+            "loss_cls": 0.2704,
+            "loss_bbox": 0.4174,
+            "loss_dfl": 0.22
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8663,
+            "loss_cls": 0.2489,
+            "loss_bbox": 0.4031,
+            "loss_dfl": 0.2143
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8812,
+            "loss_cls": 0.2534,
+            "loss_bbox": 0.4094,
+            "loss_dfl": 0.2184
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8691,
+            "loss_cls": 0.2516,
+            "loss_bbox": 0.4021,
+            "loss_dfl": 0.2154
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 28.27,
+        "AP50": 45.72,
+        "AP75": 30.03,
+        "APs": 21.55,
+        "APm": 37.56,
+        "APl": 43.93
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 28.27,
+          "macro_recall50": 56.88
+        },
+        "<8": {
+          "AP": 6.76,
+          "macro_recall50": 21.55
+        },
+        "8-16": {
+          "AP": 16.61,
+          "macro_recall50": 43.5
+        },
+        "16-32": {
+          "AP": 26.36,
+          "macro_recall50": 56.73
+        },
+        "32+": {
+          "AP": 38.15,
+          "macro_recall50": 69.04
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.27,
+          "APs": 26.94,
+          "APl": 56.66
+        },
+        "people": {
+          "mAP": 16.8,
+          "APs": 16.27,
+          "APl": 35.31
+        },
+        "bicycle": {
+          "mAP": 11.64,
+          "APs": 8.67,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 60.37,
+          "APs": 46.16,
+          "APl": 80.83
+        },
+        "van": {
+          "mAP": 36.53,
+          "APs": 22.38,
+          "APl": 51.12
+        },
+        "truck": {
+          "mAP": 27.61,
+          "APs": 14.53,
+          "APl": 45.25
+        },
+        "tricycle": {
+          "mAP": 17.69,
+          "APs": 15.41,
+          "APl": 33.15
+        },
+        "awning-tricycle": {
+          "mAP": 11.44,
+          "APs": 9.22,
+          "APl": 40.45
+        },
+        "bus": {
+          "mAP": 45.08,
+          "APs": 31.87,
+          "APl": 70.07
+        },
+        "motor": {
+          "mAP": 26.3,
+          "APs": 24.02,
+          "APl": 26.45
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 28.78,
+        "AP50": 46.99,
+        "AP75": 30.41,
+        "APs": 22.18,
+        "APm": 37.89,
+        "APl": 42.0
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 28.78,
+          "macro_recall50": 59.02
+        },
+        "<8": {
+          "AP": 7.24,
+          "macro_recall50": 25.44
+        },
+        "8-16": {
+          "AP": 17.34,
+          "macro_recall50": 47.02
+        },
+        "16-32": {
+          "AP": 26.89,
+          "macro_recall50": 58.52
+        },
+        "32+": {
+          "AP": 38.47,
+          "macro_recall50": 70.37
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.5,
+          "APs": 27.3,
+          "APl": 50.88
+        },
+        "people": {
+          "mAP": 17.28,
+          "APs": 16.88,
+          "APl": 31.79
+        },
+        "bicycle": {
+          "mAP": 12.6,
+          "APs": 9.43,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 59.61,
+          "APs": 45.68,
+          "APl": 80.9
+        },
+        "van": {
+          "mAP": 37.28,
+          "APs": 23.34,
+          "APl": 51.02
+        },
+        "truck": {
+          "mAP": 27.65,
+          "APs": 14.43,
+          "APl": 43.44
+        },
+        "tricycle": {
+          "mAP": 18.77,
+          "APs": 16.52,
+          "APl": 33.31
+        },
+        "awning-tricycle": {
+          "mAP": 12.1,
+          "APs": 9.55,
+          "APl": 39.81
+        },
+        "bus": {
+          "mAP": 46.15,
+          "APs": 33.9,
+          "APl": 71.11
+        },
+        "motor": {
+          "mAP": 26.84,
+          "APs": 24.74,
+          "APl": 17.74
+        }
+      }
+    },
+    "e197_carafe_dgqp": {
+      "label": "E197 CARAFE+DGQP (1,1)",
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\namle90\\cs331-v3-tv1-carafegfl2-hr-2026\\v2\\runs\\DENS\\work\\20261216_083550\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.8526,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.0081,
+            "loss_cls": 0.3007,
+            "loss_bbox": 0.4675,
+            "loss_dfl": 0.2399
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9485,
+            "loss_cls": 0.2823,
+            "loss_bbox": 0.4389,
+            "loss_dfl": 0.2273
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9084,
+            "loss_cls": 0.2701,
+            "loss_bbox": 0.4181,
+            "loss_dfl": 0.2203
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.867,
+            "loss_cls": 0.2489,
+            "loss_bbox": 0.4037,
+            "loss_dfl": 0.2145
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.882,
+            "loss_cls": 0.2534,
+            "loss_bbox": 0.4101,
+            "loss_dfl": 0.2185
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8699,
+            "loss_cls": 0.2517,
+            "loss_bbox": 0.4027,
+            "loss_dfl": 0.2155
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 28.27,
+        "AP50": 45.58,
+        "AP75": 30.02,
+        "APs": 21.55,
+        "APm": 37.49,
+        "APl": 45.64
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 28.27,
+          "macro_recall50": 56.72
+        },
+        "<8": {
+          "AP": 6.75,
+          "macro_recall50": 21.99
+        },
+        "8-16": {
+          "AP": 16.71,
+          "macro_recall50": 43.36
+        },
+        "16-32": {
+          "AP": 26.34,
+          "macro_recall50": 56.56
+        },
+        "32+": {
+          "AP": 38.12,
+          "macro_recall50": 68.94
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.39,
+          "APs": 27.01,
+          "APl": 60.36
+        },
+        "people": {
+          "mAP": 16.67,
+          "APs": 16.12,
+          "APl": 35.78
+        },
+        "bicycle": {
+          "mAP": 11.45,
+          "APs": 8.55,
+          "APl": 1.35
+        },
+        "car": {
+          "mAP": 60.32,
+          "APs": 46.14,
+          "APl": 81.12
+        },
+        "van": {
+          "mAP": 36.52,
+          "APs": 22.4,
+          "APl": 50.5
+        },
+        "truck": {
+          "mAP": 27.59,
+          "APs": 14.31,
+          "APl": 45.91
+        },
+        "tricycle": {
+          "mAP": 17.54,
+          "APs": 15.17,
+          "APl": 34.14
+        },
+        "awning-tricycle": {
+          "mAP": 11.54,
+          "APs": 9.28,
+          "APl": 48.61
+        },
+        "bus": {
+          "mAP": 45.36,
+          "APs": 32.53,
+          "APl": 69.36
+        },
+        "motor": {
+          "mAP": 26.3,
+          "APs": 23.95,
+          "APl": 29.31
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 28.83,
+        "AP50": 47.06,
+        "AP75": 30.41,
+        "APs": 22.16,
+        "APm": 37.82,
+        "APl": 43.86
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 28.83,
+          "macro_recall50": 58.94
+        },
+        "<8": {
+          "AP": 7.13,
+          "macro_recall50": 25.34
+        },
+        "8-16": {
+          "AP": 17.37,
+          "macro_recall50": 46.92
+        },
+        "16-32": {
+          "AP": 26.87,
+          "macro_recall50": 58.45
+        },
+        "32+": {
+          "AP": 38.42,
+          "macro_recall50": 70.15
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.65,
+          "APs": 27.42,
+          "APl": 54.96
+        },
+        "people": {
+          "mAP": 17.12,
+          "APs": 16.71,
+          "APl": 32.38
+        },
+        "bicycle": {
+          "mAP": 12.54,
+          "APs": 9.48,
+          "APl": 2.24
+        },
+        "car": {
+          "mAP": 59.73,
+          "APs": 45.69,
+          "APl": 81.39
+        },
+        "van": {
+          "mAP": 37.37,
+          "APs": 23.38,
+          "APl": 50.42
+        },
+        "truck": {
+          "mAP": 27.83,
+          "APs": 14.36,
+          "APl": 44.75
+        },
+        "tricycle": {
+          "mAP": 18.96,
+          "APs": 16.45,
+          "APl": 35.15
+        },
+        "awning-tricycle": {
+          "mAP": 12.03,
+          "APs": 9.68,
+          "APl": 46.8
+        },
+        "bus": {
+          "mAP": 46.18,
+          "APs": 33.74,
+          "APl": 70.64
+        },
+        "motor": {
+          "mAP": 26.9,
+          "APs": 24.64,
+          "APl": 19.87
+        }
+      }
+    },
+    "a1_ms": {
+      "label": "A1 MS-only",
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\namle90\\cs331-v3-tv1-ms-hr-2026\\v1\\runs\\DENS\\work\\20261216_124622\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.8574,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.979,
+            "loss_cls": 0.2812,
+            "loss_bbox": 0.4686,
+            "loss_dfl": 0.2292
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9405,
+            "loss_cls": 0.2723,
+            "loss_bbox": 0.4472,
+            "loss_dfl": 0.2209
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9039,
+            "loss_cls": 0.2614,
+            "loss_bbox": 0.4279,
+            "loss_dfl": 0.2146
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8607,
+            "loss_cls": 0.2389,
+            "loss_bbox": 0.4134,
+            "loss_dfl": 0.2084
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8785,
+            "loss_cls": 0.2455,
+            "loss_bbox": 0.4198,
+            "loss_dfl": 0.2132
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8669,
+            "loss_cls": 0.2437,
+            "loss_bbox": 0.4129,
+            "loss_dfl": 0.2103
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 26.64,
+        "AP50": 43.1,
+        "AP75": 28.14,
+        "APs": 20.1,
+        "APm": 35.58,
+        "APl": 39.97
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 26.64,
+          "macro_recall50": 53.97
+        },
+        "<8": {
+          "AP": 5.82,
+          "macro_recall50": 20.08
+        },
+        "8-16": {
+          "AP": 15.28,
+          "macro_recall50": 40.78
+        },
+        "16-32": {
+          "AP": 24.7,
+          "macro_recall50": 53.57
+        },
+        "32+": {
+          "AP": 36.22,
+          "macro_recall50": 66.41
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 27.72,
+          "APs": 25.33,
+          "APl": 55.08
+        },
+        "people": {
+          "mAP": 15.58,
+          "APs": 15.07,
+          "APl": 29.42
+        },
+        "bicycle": {
+          "mAP": 10.45,
+          "APs": 7.83,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 59.61,
+          "APs": 45.53,
+          "APl": 80.27
+        },
+        "van": {
+          "mAP": 35.07,
+          "APs": 20.83,
+          "APl": 48.67
+        },
+        "truck": {
+          "mAP": 25.39,
+          "APs": 12.4,
+          "APl": 42.87
+        },
+        "tricycle": {
+          "mAP": 16.46,
+          "APs": 14.19,
+          "APl": 21.81
+        },
+        "awning-tricycle": {
+          "mAP": 10.1,
+          "APs": 8.01,
+          "APl": 30.5
+        },
+        "bus": {
+          "mAP": 42.06,
+          "APs": 29.67,
+          "APl": 68.2
+        },
+        "motor": {
+          "mAP": 24.02,
+          "APs": 22.1,
+          "APl": 22.87
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 27.25,
+        "AP50": 44.53,
+        "AP75": 28.59,
+        "APs": 20.78,
+        "APm": 35.83,
+        "APl": 39.14
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 27.25,
+          "macro_recall50": 56.65
+        },
+        "<8": {
+          "AP": 6.4,
+          "macro_recall50": 25.25
+        },
+        "8-16": {
+          "AP": 16.1,
+          "macro_recall50": 44.5
+        },
+        "16-32": {
+          "AP": 25.3,
+          "macro_recall50": 55.94
+        },
+        "32+": {
+          "AP": 36.52,
+          "macro_recall50": 68.02
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.04,
+          "APs": 25.83,
+          "APl": 53.17
+        },
+        "people": {
+          "mAP": 16.22,
+          "APs": 15.82,
+          "APl": 26.14
+        },
+        "bicycle": {
+          "mAP": 11.4,
+          "APs": 8.63,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 58.95,
+          "APs": 45.07,
+          "APl": 80.38
+        },
+        "van": {
+          "mAP": 36.05,
+          "APs": 22.02,
+          "APl": 49.04
+        },
+        "truck": {
+          "mAP": 25.82,
+          "APs": 12.75,
+          "APl": 43.27
+        },
+        "tricycle": {
+          "mAP": 17.48,
+          "APs": 15.47,
+          "APl": 26.13
+        },
+        "awning-tricycle": {
+          "mAP": 10.63,
+          "APs": 8.35,
+          "APl": 30.5
+        },
+        "bus": {
+          "mAP": 43.0,
+          "APs": 30.72,
+          "APl": 69.71
+        },
+        "motor": {
+          "mAP": 24.86,
+          "APs": 23.11,
+          "APl": 13.07
+        }
+      }
+    },
+    "e196_snip_ms": {
+      "label": "E196 SNIP-MS",
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\khiemvn\\cs331-v3-tv1-snipms-hr-2026\\v1\\runs\\DENS\\work\\20261216_082620\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.8546,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9752,
+            "loss_cls": 0.2754,
+            "loss_bbox": 0.4702,
+            "loss_dfl": 0.2295
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9373,
+            "loss_cls": 0.2665,
+            "loss_bbox": 0.4494,
+            "loss_dfl": 0.2214
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.8992,
+            "loss_cls": 0.2549,
+            "loss_bbox": 0.4296,
+            "loss_dfl": 0.2147
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8576,
+            "loss_cls": 0.2342,
+            "loss_bbox": 0.4148,
+            "loss_dfl": 0.2085
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8748,
+            "loss_cls": 0.2402,
+            "loss_bbox": 0.4213,
+            "loss_dfl": 0.2133
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8641,
+            "loss_cls": 0.2386,
+            "loss_bbox": 0.4148,
+            "loss_dfl": 0.2107
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 26.27,
+        "AP50": 42.66,
+        "AP75": 27.9,
+        "APs": 19.91,
+        "APm": 35.03,
+        "APl": 36.74
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 26.27,
+          "macro_recall50": 53.13
+        },
+        "<8": {
+          "AP": 5.5,
+          "macro_recall50": 20.87
+        },
+        "8-16": {
+          "AP": 15.39,
+          "macro_recall50": 41.18
+        },
+        "16-32": {
+          "AP": 24.43,
+          "macro_recall50": 52.89
+        },
+        "32+": {
+          "AP": 35.51,
+          "macro_recall50": 64.83
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 27.81,
+          "APs": 25.51,
+          "APl": 55.67
+        },
+        "people": {
+          "mAP": 15.16,
+          "APs": 14.82,
+          "APl": 37.41
+        },
+        "bicycle": {
+          "mAP": 10.45,
+          "APs": 7.86,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 59.59,
+          "APs": 45.67,
+          "APl": 80.05
+        },
+        "van": {
+          "mAP": 34.9,
+          "APs": 20.9,
+          "APl": 46.15
+        },
+        "truck": {
+          "mAP": 25.25,
+          "APs": 12.98,
+          "APl": 41.07
+        },
+        "tricycle": {
+          "mAP": 16.04,
+          "APs": 13.7,
+          "APl": 22.89
+        },
+        "awning-tricycle": {
+          "mAP": 9.57,
+          "APs": 7.4,
+          "APl": 7.28
+        },
+        "bus": {
+          "mAP": 39.74,
+          "APs": 28.1,
+          "APl": 61.73
+        },
+        "motor": {
+          "mAP": 24.19,
+          "APs": 22.2,
+          "APl": 15.16
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 27.02,
+        "AP50": 44.42,
+        "AP75": 28.43,
+        "APs": 20.68,
+        "APm": 35.61,
+        "APl": 36.26
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 27.02,
+          "macro_recall50": 56.34
+        },
+        "<8": {
+          "AP": 6.97,
+          "macro_recall50": 25.49
+        },
+        "8-16": {
+          "AP": 15.92,
+          "macro_recall50": 45.66
+        },
+        "16-32": {
+          "AP": 25.19,
+          "macro_recall50": 55.82
+        },
+        "32+": {
+          "AP": 36.08,
+          "macro_recall50": 67.19
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.11,
+          "APs": 26.0,
+          "APl": 53.56
+        },
+        "people": {
+          "mAP": 15.83,
+          "APs": 15.5,
+          "APl": 38.42
+        },
+        "bicycle": {
+          "mAP": 11.56,
+          "APs": 8.84,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 58.89,
+          "APs": 45.07,
+          "APl": 79.97
+        },
+        "van": {
+          "mAP": 36.02,
+          "APs": 22.51,
+          "APl": 46.58
+        },
+        "truck": {
+          "mAP": 25.64,
+          "APs": 13.14,
+          "APl": 39.85
+        },
+        "tricycle": {
+          "mAP": 17.31,
+          "APs": 15.1,
+          "APl": 23.09
+        },
+        "awning-tricycle": {
+          "mAP": 10.25,
+          "APs": 8.06,
+          "APl": 7.28
+        },
+        "bus": {
+          "mAP": 41.56,
+          "APs": 29.31,
+          "APl": 66.32
+        },
+        "motor": {
+          "mAP": 25.02,
+          "APs": 23.22,
+          "APl": 7.52
+        }
+      }
+    }
+  },
+  "tenp_hhs": {
+    "b1_carafe": {
+      "@100": {
+        "mAP": 29.17,
+        "AP50": 47.26,
+        "AP75": 30.88,
+        "APs": 22.14,
+        "APm": 38.47,
+        "APl": 48.9,
+        "AR1": 12.05,
+        "AR10": 32.46,
+        "ARmax": 39.21,
+        "ARs": 31.66,
+        "ARm": 49.91,
+        "ARl": 60.52
+      },
+      "@500": {
+        "mAP": 32.68,
+        "AP50": 55.53,
+        "AP75": 33.21,
+        "APs": 25.77,
+        "APm": 41.74,
+        "APl": 50.29,
+        "AR1": 12.4,
+        "AR10": 37.44,
+        "ARmax": 52.03,
+        "ARs": 45.06,
+        "ARm": 62.15,
+        "ARl": 68.06
+      },
+      "size_bins_100": {
+        "all": {
+          "AP": 29.17,
+          "macro_recall50": 59.29
+        },
+        "<8": {
+          "AP": 6.89,
+          "macro_recall50": 23.0
+        },
+        "8-16": {
+          "AP": 16.67,
+          "macro_recall50": 45.92
+        },
+        "16-32": {
+          "AP": 27.18,
+          "macro_recall50": 59.28
+        },
+        "32+": {
+          "AP": 39.47,
+          "macro_recall50": 71.81
+        }
+      }
+    },
+    "b2_dgqp": {
+      "@100": {
+        "mAP": 28.66,
+        "AP50": 46.43,
+        "AP75": 30.3,
+        "APs": 21.32,
+        "APm": 38.14,
+        "APl": 47.1,
+        "AR1": 12.07,
+        "AR10": 32.01,
+        "ARmax": 38.71,
+        "ARs": 31.1,
+        "ARm": 49.62,
+        "ARl": 57.89
+      },
+      "@500": {
+        "mAP": 32.12,
+        "AP50": 54.42,
+        "AP75": 32.74,
+        "APs": 24.93,
+        "APm": 41.32,
+        "APl": 48.89,
+        "AR1": 12.37,
+        "AR10": 37.18,
+        "ARmax": 51.63,
+        "ARs": 44.58,
+        "ARm": 61.9,
+        "ARl": 66.18
+      },
+      "size_bins_100": {
+        "all": {
+          "AP": 28.66,
+          "macro_recall50": 58.62
+        },
+        "<8": {
+          "AP": 6.44,
+          "macro_recall50": 23.95
+        },
+        "8-16": {
+          "AP": 16.34,
+          "macro_recall50": 46.23
+        },
+        "16-32": {
+          "AP": 26.12,
+          "macro_recall50": 57.96
+        },
+        "32+": {
+          "AP": 39.07,
+          "macro_recall50": 71.38
+        }
+      }
+    }
+  },
+  "paired_bootstrap": {
+    "B": 1000,
+    "seed": 2026,
+    "n_images": 548,
+    "n_video_sequences": 76,
+    "comparisons": {
+      "b1_carafe_vs_hr_dens": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "mean_delta": 0.702,
+            "std": 0.139,
+            "ci95": [
+              0.441,
+              1.012
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.187,
+            "std": 0.204,
+            "ci95": [
+              0.808,
+              1.609
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.772,
+            "std": 0.215,
+            "ci95": [
+              0.354,
+              1.19
+            ],
+            "p_le_0": 0.0
+          },
+          "APs": {
+            "mean_delta": 0.704,
+            "std": 0.211,
+            "ci95": [
+              0.329,
+              1.159
+            ],
+            "p_le_0": 0.0
+          },
+          "APm": {
+            "mean_delta": 0.747,
+            "std": 0.213,
+            "ci95": [
+              0.34,
+              1.148
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 3.687,
+            "std": 2.113,
+            "ci95": [
+              -0.422,
+              7.949
+            ],
+            "p_le_0": 0.036
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.693,
+            "std": 0.13,
+            "ci95": [
+              0.432,
+              0.969
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.168,
+            "std": 0.226,
+            "ci95": [
+              0.73,
+              1.572
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.746,
+            "std": 0.177,
+            "ci95": [
+              0.377,
+              1.104
+            ],
+            "p_le_0": 0.0
+          },
+          "APs": {
+            "mean_delta": 0.72,
+            "std": 0.268,
+            "ci95": [
+              0.251,
+              1.301
+            ],
+            "p_le_0": 0.003
+          },
+          "APm": {
+            "mean_delta": 0.725,
+            "std": 0.19,
+            "ci95": [
+              0.337,
+              1.103
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 3.642,
+            "std": 2.41,
+            "ci95": [
+              -0.125,
+              8.866
+            ],
+            "p_le_0": 0.032
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "mean_delta": 0.64,
+            "std": 0.126,
+            "ci95": [
+              0.389,
+              0.897
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.09,
+            "std": 0.198,
+            "ci95": [
+              0.738,
+              1.515
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.709,
+            "std": 0.2,
+            "ci95": [
+              0.311,
+              1.077
+            ],
+            "p_le_0": 0.001
+          },
+          "APs": {
+            "mean_delta": 0.625,
+            "std": 0.199,
+            "ci95": [
+              0.26,
+              1.038
+            ],
+            "p_le_0": 0.0
+          },
+          "APm": {
+            "mean_delta": 0.719,
+            "std": 0.185,
+            "ci95": [
+              0.365,
+              1.068
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 3.364,
+            "std": 1.881,
+            "ci95": [
+              -0.079,
+              7.129
+            ],
+            "p_le_0": 0.027
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.624,
+            "std": 0.122,
+            "ci95": [
+              0.36,
+              0.864
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.054,
+            "std": 0.197,
+            "ci95": [
+              0.626,
+              1.415
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.686,
+            "std": 0.177,
+            "ci95": [
+              0.314,
+              1.034
+            ],
+            "p_le_0": 0.0
+          },
+          "APs": {
+            "mean_delta": 0.633,
+            "std": 0.239,
+            "ci95": [
+              0.203,
+              1.159
+            ],
+            "p_le_0": 0.004
+          },
+          "APm": {
+            "mean_delta": 0.69,
+            "std": 0.172,
+            "ci95": [
+              0.319,
+              1.013
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 2.889,
+            "std": 2.266,
+            "ci95": [
+              -0.66,
+              7.596
+            ],
+            "p_le_0": 0.091
+          }
+        }
+      },
+      "e197_vs_hr_dens": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "mean_delta": 0.695,
+            "std": 0.142,
+            "ci95": [
+              0.439,
+              1.015
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.108,
+            "std": 0.204,
+            "ci95": [
+              0.728,
+              1.539
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.78,
+            "std": 0.203,
+            "ci95": [
+              0.4,
+              1.201
+            ],
+            "p_le_0": 0.0
+          },
+          "APs": {
+            "mean_delta": 0.707,
+            "std": 0.21,
+            "ci95": [
+              0.34,
+              1.173
+            ],
+            "p_le_0": 0.0
+          },
+          "APm": {
+            "mean_delta": 0.685,
+            "std": 0.207,
+            "ci95": [
+              0.292,
+              1.087
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 6.323,
+            "std": 3.368,
+            "ci95": [
+              0.957,
+              14.771
+            ],
+            "p_le_0": 0.007
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.694,
+            "std": 0.143,
+            "ci95": [
+              0.439,
+              1.013
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.099,
+            "std": 0.227,
+            "ci95": [
+              0.665,
+              1.571
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.755,
+            "std": 0.163,
+            "ci95": [
+              0.425,
+              1.039
+            ],
+            "p_le_0": 0.001
+          },
+          "APs": {
+            "mean_delta": 0.731,
+            "std": 0.269,
+            "ci95": [
+              0.268,
+              1.328
+            ],
+            "p_le_0": 0.003
+          },
+          "APm": {
+            "mean_delta": 0.685,
+            "std": 0.206,
+            "ci95": [
+              0.308,
+              1.137
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 6.606,
+            "std": 4.451,
+            "ci95": [
+              0.466,
+              16.931
+            ],
+            "p_le_0": 0.012
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "mean_delta": 0.655,
+            "std": 0.128,
+            "ci95": [
+              0.407,
+              0.911
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.102,
+            "std": 0.199,
+            "ci95": [
+              0.741,
+              1.519
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.687,
+            "std": 0.186,
+            "ci95": [
+              0.327,
+              1.056
+            ],
+            "p_le_0": 0.0
+          },
+          "APs": {
+            "mean_delta": 0.613,
+            "std": 0.197,
+            "ci95": [
+              0.265,
+              1.018
+            ],
+            "p_le_0": 0.001
+          },
+          "APm": {
+            "mean_delta": 0.634,
+            "std": 0.178,
+            "ci95": [
+              0.305,
+              0.986
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 6.304,
+            "std": 3.189,
+            "ci95": [
+              1.346,
+              14.077
+            ],
+            "p_le_0": 0.005
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.644,
+            "std": 0.123,
+            "ci95": [
+              0.393,
+              0.885
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 1.076,
+            "std": 0.193,
+            "ci95": [
+              0.671,
+              1.419
+            ],
+            "p_le_0": 0.0
+          },
+          "AP75": {
+            "mean_delta": 0.663,
+            "std": 0.147,
+            "ci95": [
+              0.373,
+              0.935
+            ],
+            "p_le_0": 0.0
+          },
+          "APs": {
+            "mean_delta": 0.627,
+            "std": 0.21,
+            "ci95": [
+              0.26,
+              1.099
+            ],
+            "p_le_0": 0.002
+          },
+          "APm": {
+            "mean_delta": 0.623,
+            "std": 0.155,
+            "ci95": [
+              0.278,
+              0.9
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 6.224,
+            "std": 4.364,
+            "ci95": [
+              0.386,
+              16.743
+            ],
+            "p_le_0": 0.01
+          }
+        }
+      },
+      "e197_vs_b1_carafe": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "mean_delta": -0.006,
+            "std": 0.047,
+            "ci95": [
+              -0.102,
+              0.082
+            ],
+            "p_le_0": 0.563
+          },
+          "AP50": {
+            "mean_delta": -0.079,
+            "std": 0.089,
+            "ci95": [
+              -0.247,
+              0.095
+            ],
+            "p_le_0": 0.802
+          },
+          "AP75": {
+            "mean_delta": 0.008,
+            "std": 0.114,
+            "ci95": [
+              -0.205,
+              0.243
+            ],
+            "p_le_0": 0.465
+          },
+          "APs": {
+            "mean_delta": 0.003,
+            "std": 0.069,
+            "ci95": [
+              -0.13,
+              0.143
+            ],
+            "p_le_0": 0.49
+          },
+          "APm": {
+            "mean_delta": -0.062,
+            "std": 0.09,
+            "ci95": [
+              -0.24,
+              0.11
+            ],
+            "p_le_0": 0.758
+          },
+          "APl": {
+            "mean_delta": 2.637,
+            "std": 2.123,
+            "ci95": [
+              0.11,
+              8.67
+            ],
+            "p_le_0": 0.017
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.001,
+            "std": 0.054,
+            "ci95": [
+              -0.099,
+              0.104
+            ],
+            "p_le_0": 0.502
+          },
+          "AP50": {
+            "mean_delta": -0.069,
+            "std": 0.087,
+            "ci95": [
+              -0.224,
+              0.106
+            ],
+            "p_le_0": 0.777
+          },
+          "AP75": {
+            "mean_delta": 0.009,
+            "std": 0.121,
+            "ci95": [
+              -0.229,
+              0.257
+            ],
+            "p_le_0": 0.485
+          },
+          "APs": {
+            "mean_delta": 0.011,
+            "std": 0.064,
+            "ci95": [
+              -0.117,
+              0.143
+            ],
+            "p_le_0": 0.426
+          },
+          "APm": {
+            "mean_delta": -0.04,
+            "std": 0.113,
+            "ci95": [
+              -0.245,
+              0.198
+            ],
+            "p_le_0": 0.656
+          },
+          "APl": {
+            "mean_delta": 2.964,
+            "std": 2.938,
+            "ci95": [
+              0.106,
+              9.105
+            ],
+            "p_le_0": 0.016
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "mean_delta": 0.015,
+            "std": 0.051,
+            "ci95": [
+              -0.089,
+              0.112
+            ],
+            "p_le_0": 0.393
+          },
+          "AP50": {
+            "mean_delta": 0.012,
+            "std": 0.083,
+            "ci95": [
+              -0.153,
+              0.178
+            ],
+            "p_le_0": 0.447
+          },
+          "AP75": {
+            "mean_delta": -0.023,
+            "std": 0.121,
+            "ci95": [
+              -0.244,
+              0.22
+            ],
+            "p_le_0": 0.571
+          },
+          "APs": {
+            "mean_delta": -0.012,
+            "std": 0.086,
+            "ci95": [
+              -0.184,
+              0.152
+            ],
+            "p_le_0": 0.555
+          },
+          "APm": {
+            "mean_delta": -0.085,
+            "std": 0.087,
+            "ci95": [
+              -0.261,
+              0.092
+            ],
+            "p_le_0": 0.841
+          },
+          "APl": {
+            "mean_delta": 2.94,
+            "std": 2.472,
+            "ci95": [
+              0.224,
+              9.916
+            ],
+            "p_le_0": 0.014
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.019,
+            "std": 0.052,
+            "ci95": [
+              -0.08,
+              0.126
+            ],
+            "p_le_0": 0.36
+          },
+          "AP50": {
+            "mean_delta": 0.022,
+            "std": 0.083,
+            "ci95": [
+              -0.138,
+              0.187
+            ],
+            "p_le_0": 0.409
+          },
+          "AP75": {
+            "mean_delta": -0.023,
+            "std": 0.124,
+            "ci95": [
+              -0.273,
+              0.215
+            ],
+            "p_le_0": 0.56
+          },
+          "APs": {
+            "mean_delta": -0.006,
+            "std": 0.1,
+            "ci95": [
+              -0.208,
+              0.198
+            ],
+            "p_le_0": 0.518
+          },
+          "APm": {
+            "mean_delta": -0.067,
+            "std": 0.09,
+            "ci95": [
+              -0.231,
+              0.127
+            ],
+            "p_le_0": 0.785
+          },
+          "APl": {
+            "mean_delta": 3.335,
+            "std": 3.45,
+            "ci95": [
+              0.048,
+              10.798
+            ],
+            "p_le_0": 0.023
+          }
+        }
+      },
+      "b2_dgqp_vs_hr_dens": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "mean_delta": -0.037,
+            "std": 0.086,
+            "ci95": [
+              -0.204,
+              0.129
+            ],
+            "p_le_0": 0.662
+          },
+          "AP50": {
+            "mean_delta": -0.094,
+            "std": 0.122,
+            "ci95": [
+              -0.336,
+              0.143
+            ],
+            "p_le_0": 0.778
+          },
+          "AP75": {
+            "mean_delta": -0.1,
+            "std": 0.161,
+            "ci95": [
+              -0.456,
+              0.195
+            ],
+            "p_le_0": 0.728
+          },
+          "APs": {
+            "mean_delta": -0.125,
+            "std": 0.131,
+            "ci95": [
+              -0.395,
+              0.114
+            ],
+            "p_le_0": 0.831
+          },
+          "APm": {
+            "mean_delta": 0.057,
+            "std": 0.124,
+            "ci95": [
+              -0.179,
+              0.328
+            ],
+            "p_le_0": 0.313
+          },
+          "APl": {
+            "mean_delta": -0.871,
+            "std": 1.505,
+            "ci95": [
+              -4.391,
+              1.68
+            ],
+            "p_le_0": 0.73
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": -0.027,
+            "std": 0.081,
+            "ci95": [
+              -0.179,
+              0.142
+            ],
+            "p_le_0": 0.645
+          },
+          "AP50": {
+            "mean_delta": -0.083,
+            "std": 0.132,
+            "ci95": [
+              -0.328,
+              0.206
+            ],
+            "p_le_0": 0.752
+          },
+          "AP75": {
+            "mean_delta": -0.108,
+            "std": 0.154,
+            "ci95": [
+              -0.456,
+              0.153
+            ],
+            "p_le_0": 0.77
+          },
+          "APs": {
+            "mean_delta": -0.103,
+            "std": 0.116,
+            "ci95": [
+              -0.311,
+              0.133
+            ],
+            "p_le_0": 0.834
+          },
+          "APm": {
+            "mean_delta": 0.071,
+            "std": 0.138,
+            "ci95": [
+              -0.172,
+              0.369
+            ],
+            "p_le_0": 0.311
+          },
+          "APl": {
+            "mean_delta": -0.245,
+            "std": 1.502,
+            "ci95": [
+              -2.172,
+              2.961
+            ],
+            "p_le_0": 0.602
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "mean_delta": -0.033,
+            "std": 0.072,
+            "ci95": [
+              -0.172,
+              0.111
+            ],
+            "p_le_0": 0.676
+          },
+          "AP50": {
+            "mean_delta": -0.061,
+            "std": 0.099,
+            "ci95": [
+              -0.252,
+              0.125
+            ],
+            "p_le_0": 0.724
+          },
+          "AP75": {
+            "mean_delta": -0.087,
+            "std": 0.157,
+            "ci95": [
+              -0.437,
+              0.201
+            ],
+            "p_le_0": 0.705
+          },
+          "APs": {
+            "mean_delta": -0.104,
+            "std": 0.102,
+            "ci95": [
+              -0.318,
+              0.086
+            ],
+            "p_le_0": 0.855
+          },
+          "APm": {
+            "mean_delta": -0.052,
+            "std": 0.116,
+            "ci95": [
+              -0.275,
+              0.175
+            ],
+            "p_le_0": 0.682
+          },
+          "APl": {
+            "mean_delta": 0.117,
+            "std": 1.442,
+            "ci95": [
+              -3.262,
+              2.533
+            ],
+            "p_le_0": 0.418
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": -0.031,
+            "std": 0.052,
+            "ci95": [
+              -0.129,
+              0.076
+            ],
+            "p_le_0": 0.756
+          },
+          "AP50": {
+            "mean_delta": -0.059,
+            "std": 0.094,
+            "ci95": [
+              -0.237,
+              0.139
+            ],
+            "p_le_0": 0.753
+          },
+          "AP75": {
+            "mean_delta": -0.1,
+            "std": 0.163,
+            "ci95": [
+              -0.467,
+              0.154
+            ],
+            "p_le_0": 0.726
+          },
+          "APs": {
+            "mean_delta": -0.095,
+            "std": 0.087,
+            "ci95": [
+              -0.278,
+              0.057
+            ],
+            "p_le_0": 0.861
+          },
+          "APm": {
+            "mean_delta": -0.043,
+            "std": 0.111,
+            "ci95": [
+              -0.247,
+              0.175
+            ],
+            "p_le_0": 0.665
+          },
+          "APl": {
+            "mean_delta": 0.276,
+            "std": 1.134,
+            "ci95": [
+              -1.443,
+              2.609
+            ],
+            "p_le_0": 0.451
+          }
+        }
+      },
+      "a1_ms_vs_hr_dens": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "mean_delta": -0.958,
+            "std": 0.139,
+            "ci95": [
+              -1.221,
+              -0.695
+            ],
+            "p_le_0": 1.0
+          },
+          "AP50": {
+            "mean_delta": -1.488,
+            "std": 0.196,
+            "ci95": [
+              -1.878,
+              -1.097
+            ],
+            "p_le_0": 1.0
+          },
+          "AP75": {
+            "mean_delta": -1.101,
+            "std": 0.207,
+            "ci95": [
+              -1.488,
+              -0.688
+            ],
+            "p_le_0": 1.0
+          },
+          "APs": {
+            "mean_delta": -0.764,
+            "std": 0.192,
+            "ci95": [
+              -1.13,
+              -0.384
+            ],
+            "p_le_0": 0.999
+          },
+          "APm": {
+            "mean_delta": -1.231,
+            "std": 0.248,
+            "ci95": [
+              -1.707,
+              -0.752
+            ],
+            "p_le_0": 1.0
+          },
+          "APl": {
+            "mean_delta": -0.871,
+            "std": 2.409,
+            "ci95": [
+              -5.526,
+              3.808
+            ],
+            "p_le_0": 0.662
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": -0.948,
+            "std": 0.158,
+            "ci95": [
+              -1.266,
+              -0.634
+            ],
+            "p_le_0": 1.0
+          },
+          "AP50": {
+            "mean_delta": -1.498,
+            "std": 0.247,
+            "ci95": [
+              -2.018,
+              -1.014
+            ],
+            "p_le_0": 1.0
+          },
+          "AP75": {
+            "mean_delta": -1.095,
+            "std": 0.229,
+            "ci95": [
+              -1.585,
+              -0.663
+            ],
+            "p_le_0": 1.0
+          },
+          "APs": {
+            "mean_delta": -0.74,
+            "std": 0.217,
+            "ci95": [
+              -1.178,
+              -0.281
+            ],
+            "p_le_0": 0.999
+          },
+          "APm": {
+            "mean_delta": -1.172,
+            "std": 0.295,
+            "ci95": [
+              -1.687,
+              -0.524
+            ],
+            "p_le_0": 0.999
+          },
+          "APl": {
+            "mean_delta": -0.656,
+            "std": 1.864,
+            "ci95": [
+              -4.21,
+              3.076
+            ],
+            "p_le_0": 0.626
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "mean_delta": -0.928,
+            "std": 0.134,
+            "ci95": [
+              -1.18,
+              -0.672
+            ],
+            "p_le_0": 1.0
+          },
+          "AP50": {
+            "mean_delta": -1.399,
+            "std": 0.187,
+            "ci95": [
+              -1.781,
+              -1.04
+            ],
+            "p_le_0": 1.0
+          },
+          "AP75": {
+            "mean_delta": -1.096,
+            "std": 0.209,
+            "ci95": [
+              -1.509,
+              -0.686
+            ],
+            "p_le_0": 1.0
+          },
+          "APs": {
+            "mean_delta": -0.806,
+            "std": 0.198,
+            "ci95": [
+              -1.204,
+              -0.434
+            ],
+            "p_le_0": 0.999
+          },
+          "APm": {
+            "mean_delta": -1.327,
+            "std": 0.229,
+            "ci95": [
+              -1.792,
+              -0.906
+            ],
+            "p_le_0": 1.0
+          },
+          "APl": {
+            "mean_delta": 0.245,
+            "std": 1.989,
+            "ci95": [
+              -3.011,
+              5.034
+            ],
+            "p_le_0": 0.497
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": -0.916,
+            "std": 0.139,
+            "ci95": [
+              -1.2,
+              -0.644
+            ],
+            "p_le_0": 1.0
+          },
+          "AP50": {
+            "mean_delta": -1.401,
+            "std": 0.22,
+            "ci95": [
+              -1.867,
+              -1.015
+            ],
+            "p_le_0": 1.0
+          },
+          "AP75": {
+            "mean_delta": -1.084,
+            "std": 0.222,
+            "ci95": [
+              -1.546,
+              -0.678
+            ],
+            "p_le_0": 1.0
+          },
+          "APs": {
+            "mean_delta": -0.778,
+            "std": 0.197,
+            "ci95": [
+              -1.182,
+              -0.388
+            ],
+            "p_le_0": 1.0
+          },
+          "APm": {
+            "mean_delta": -1.277,
+            "std": 0.252,
+            "ci95": [
+              -1.721,
+              -0.751
+            ],
+            "p_le_0": 1.0
+          },
+          "APl": {
+            "mean_delta": -0.096,
+            "std": 1.773,
+            "ci95": [
+              -3.477,
+              3.793
+            ],
+            "p_le_0": 0.542
+          }
+        }
+      },
+      "a1_ms_vs_e196_snip_ms": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "mean_delta": 0.37,
+            "std": 0.101,
+            "ci95": [
+              0.173,
+              0.564
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 0.4,
+            "std": 0.152,
+            "ci95": [
+              0.089,
+              0.707
+            ],
+            "p_le_0": 0.006
+          },
+          "AP75": {
+            "mean_delta": 0.292,
+            "std": 0.187,
+            "ci95": [
+              -0.076,
+              0.655
+            ],
+            "p_le_0": 0.059
+          },
+          "APs": {
+            "mean_delta": 0.205,
+            "std": 0.119,
+            "ci95": [
+              -0.017,
+              0.445
+            ],
+            "p_le_0": 0.039
+          },
+          "APm": {
+            "mean_delta": 0.524,
+            "std": 0.181,
+            "ci95": [
+              0.166,
+              0.866
+            ],
+            "p_le_0": 0.001
+          },
+          "APl": {
+            "mean_delta": 2.628,
+            "std": 2.265,
+            "ci95": [
+              -1.473,
+              7.548
+            ],
+            "p_le_0": 0.103
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.37,
+            "std": 0.072,
+            "ci95": [
+              0.218,
+              0.498
+            ],
+            "p_le_0": 0.0
+          },
+          "AP50": {
+            "mean_delta": 0.399,
+            "std": 0.136,
+            "ci95": [
+              0.133,
+              0.648
+            ],
+            "p_le_0": 0.006
+          },
+          "AP75": {
+            "mean_delta": 0.293,
+            "std": 0.175,
+            "ci95": [
+              -0.075,
+              0.601
+            ],
+            "p_le_0": 0.059
+          },
+          "APs": {
+            "mean_delta": 0.188,
+            "std": 0.111,
+            "ci95": [
+              -0.035,
+              0.394
+            ],
+            "p_le_0": 0.057
+          },
+          "APm": {
+            "mean_delta": 0.534,
+            "std": 0.141,
+            "ci95": [
+              0.248,
+              0.837
+            ],
+            "p_le_0": 0.0
+          },
+          "APl": {
+            "mean_delta": 3.214,
+            "std": 1.5,
+            "ci95": [
+              -0.019,
+              6.086
+            ],
+            "p_le_0": 0.026
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "mean_delta": 0.221,
+            "std": 0.098,
+            "ci95": [
+              0.031,
+              0.412
+            ],
+            "p_le_0": 0.01
+          },
+          "AP50": {
+            "mean_delta": 0.089,
+            "std": 0.15,
+            "ci95": [
+              -0.217,
+              0.379
+            ],
+            "p_le_0": 0.277
+          },
+          "AP75": {
+            "mean_delta": 0.165,
+            "std": 0.181,
+            "ci95": [
+              -0.177,
+              0.5
+            ],
+            "p_le_0": 0.174
+          },
+          "APs": {
+            "mean_delta": 0.114,
+            "std": 0.129,
+            "ci95": [
+              -0.112,
+              0.371
+            ],
+            "p_le_0": 0.192
+          },
+          "APm": {
+            "mean_delta": 0.223,
+            "std": 0.178,
+            "ci95": [
+              -0.116,
+              0.565
+            ],
+            "p_le_0": 0.114
+          },
+          "APl": {
+            "mean_delta": 2.481,
+            "std": 2.481,
+            "ci95": [
+              -2.221,
+              7.508
+            ],
+            "p_le_0": 0.149
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "mean_delta": 0.226,
+            "std": 0.106,
+            "ci95": [
+              0.019,
+              0.425
+            ],
+            "p_le_0": 0.017
+          },
+          "AP50": {
+            "mean_delta": 0.091,
+            "std": 0.198,
+            "ci95": [
+              -0.295,
+              0.445
+            ],
+            "p_le_0": 0.317
+          },
+          "AP75": {
+            "mean_delta": 0.17,
+            "std": 0.209,
+            "ci95": [
+              -0.272,
+              0.547
+            ],
+            "p_le_0": 0.192
+          },
+          "APs": {
+            "mean_delta": 0.106,
+            "std": 0.148,
+            "ci95": [
+              -0.209,
+              0.38
+            ],
+            "p_le_0": 0.221
+          },
+          "APm": {
+            "mean_delta": 0.224,
+            "std": 0.17,
+            "ci95": [
+              -0.109,
+              0.55
+            ],
+            "p_le_0": 0.083
+          },
+          "APl": {
+            "mean_delta": 2.97,
+            "std": 1.617,
+            "ci95": [
+              -0.286,
+              6.144
+            ],
+            "p_le_0": 0.037
+          }
+        }
+      }
+    }
+  }
+}

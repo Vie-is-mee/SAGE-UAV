@@ -1,0 +1,3386 @@
+{
+  "generated_at_epoch": 1797480829,
+  "elapsed_sec": 900.1,
+  "val_images": 548,
+  "val_video_sequences": 76,
+  "models": {
+    "hr_dens": {
+      "label": "HR-DENS 4,854v (FPN)",
+      "max_iters": 4854,
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\khiemvn\\cs331-v3-tv1-hr-dens-2026\\v1\\runs\\DENS\\work\\20261215_132152\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.8533,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.0053,
+            "loss_cls": 0.3011,
+            "loss_bbox": 0.4653,
+            "loss_dfl": 0.239
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9521,
+            "loss_cls": 0.2853,
+            "loss_bbox": 0.4392,
+            "loss_dfl": 0.2276
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9104,
+            "loss_cls": 0.2723,
+            "loss_bbox": 0.4178,
+            "loss_dfl": 0.2203
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8693,
+            "loss_cls": 0.2506,
+            "loss_bbox": 0.404,
+            "loss_dfl": 0.2148
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8843,
+            "loss_cls": 0.2553,
+            "loss_bbox": 0.4101,
+            "loss_dfl": 0.2188
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8724,
+            "loss_cls": 0.2536,
+            "loss_bbox": 0.403,
+            "loss_dfl": 0.2158
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 27.57,
+        "AP50": 44.6,
+        "AP75": 29.22,
+        "APs": 20.84,
+        "APm": 36.8,
+        "APl": 40.16
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 27.57,
+          "macro_recall50": 55.51
+        },
+        "<8": {
+          "AP": 6.07,
+          "macro_recall50": 21.81
+        },
+        "8-16": {
+          "AP": 16.23,
+          "macro_recall50": 42.48
+        },
+        "16-32": {
+          "AP": 25.5,
+          "macro_recall50": 54.91
+        },
+        "32+": {
+          "AP": 37.38,
+          "macro_recall50": 67.97
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.53,
+          "APs": 26.27,
+          "APl": 55.36
+        },
+        "people": {
+          "mAP": 16.11,
+          "APs": 15.65,
+          "APl": 34.63
+        },
+        "bicycle": {
+          "mAP": 11.12,
+          "APs": 8.23,
+          "APl": 1.12
+        },
+        "car": {
+          "mAP": 60.02,
+          "APs": 45.91,
+          "APl": 80.93
+        },
+        "van": {
+          "mAP": 36.1,
+          "APs": 22.07,
+          "APl": 49.43
+        },
+        "truck": {
+          "mAP": 26.94,
+          "APs": 13.86,
+          "APl": 43.88
+        },
+        "tricycle": {
+          "mAP": 17.11,
+          "APs": 14.52,
+          "APl": 29.26
+        },
+        "awning-tricycle": {
+          "mAP": 10.89,
+          "APs": 8.49,
+          "APl": 8.32
+        },
+        "bus": {
+          "mAP": 43.52,
+          "APs": 30.22,
+          "APl": 67.6
+        },
+        "motor": {
+          "mAP": 25.37,
+          "APs": 23.19,
+          "APl": 31.06
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 28.14,
+        "AP50": 45.92,
+        "AP75": 29.62,
+        "APs": 21.54,
+        "APm": 37.18,
+        "APl": 38.63
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 28.14,
+          "macro_recall50": 58.02
+        },
+        "<8": {
+          "AP": 6.69,
+          "macro_recall50": 26.39
+        },
+        "8-16": {
+          "AP": 17.0,
+          "macro_recall50": 46.68
+        },
+        "16-32": {
+          "AP": 26.13,
+          "macro_recall50": 57.26
+        },
+        "32+": {
+          "AP": 37.69,
+          "macro_recall50": 69.29
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 28.78,
+          "APs": 26.61,
+          "APl": 52.89
+        },
+        "people": {
+          "mAP": 16.74,
+          "APs": 16.3,
+          "APl": 32.66
+        },
+        "bicycle": {
+          "mAP": 12.04,
+          "APs": 9.0,
+          "APl": 1.68
+        },
+        "car": {
+          "mAP": 59.27,
+          "APs": 45.32,
+          "APl": 81.07
+        },
+        "van": {
+          "mAP": 36.78,
+          "APs": 23.01,
+          "APl": 49.8
+        },
+        "truck": {
+          "mAP": 27.42,
+          "APs": 14.17,
+          "APl": 42.39
+        },
+        "tricycle": {
+          "mAP": 18.17,
+          "APs": 15.59,
+          "APl": 30.04
+        },
+        "awning-tricycle": {
+          "mAP": 11.2,
+          "APs": 9.07,
+          "APl": 8.32
+        },
+        "bus": {
+          "mAP": 45.07,
+          "APs": 32.47,
+          "APl": 67.93
+        },
+        "motor": {
+          "mAP": 25.97,
+          "APs": 23.85,
+          "APl": 19.52
+        }
+      }
+    },
+    "b1_carafe": {
+      "label": "E206 B1 CARAFE-only 4,854v",
+      "max_iters": 4854,
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\trichh\\cs331-v3-tv1-carafe-hr-2026\\v1\\runs\\DENS\\work\\20261216_122331\\vis_data\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.852,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.008,
+            "loss_cls": 0.3015,
+            "loss_bbox": 0.4669,
+            "loss_dfl": 0.2397
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9487,
+            "loss_cls": 0.2826,
+            "loss_bbox": 0.4388,
+            "loss_dfl": 0.2273
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 0.9079,
+            "loss_cls": 0.2704,
+            "loss_bbox": 0.4174,
+            "loss_dfl": 0.22
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8663,
+            "loss_cls": 0.2489,
+            "loss_bbox": 0.4031,
+            "loss_dfl": 0.2143
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.8812,
+            "loss_cls": 0.2534,
+            "loss_bbox": 0.4094,
+            "loss_dfl": 0.2184
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.8691,
+            "loss_cls": 0.2516,
+            "loss_bbox": 0.4021,
+            "loss_dfl": 0.2154
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 28.27,
+        "AP50": 45.72,
+        "AP75": 30.03,
+        "APs": 21.55,
+        "APm": 37.56,
+        "APl": 43.93
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 28.27,
+          "macro_recall50": 56.88
+        },
+        "<8": {
+          "AP": 6.76,
+          "macro_recall50": 21.55
+        },
+        "8-16": {
+          "AP": 16.61,
+          "macro_recall50": 43.5
+        },
+        "16-32": {
+          "AP": 26.36,
+          "macro_recall50": 56.73
+        },
+        "32+": {
+          "AP": 38.15,
+          "macro_recall50": 69.04
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.27,
+          "APs": 26.94,
+          "APl": 56.66
+        },
+        "people": {
+          "mAP": 16.8,
+          "APs": 16.27,
+          "APl": 35.31
+        },
+        "bicycle": {
+          "mAP": 11.64,
+          "APs": 8.67,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 60.37,
+          "APs": 46.16,
+          "APl": 80.83
+        },
+        "van": {
+          "mAP": 36.53,
+          "APs": 22.38,
+          "APl": 51.12
+        },
+        "truck": {
+          "mAP": 27.61,
+          "APs": 14.53,
+          "APl": 45.25
+        },
+        "tricycle": {
+          "mAP": 17.69,
+          "APs": 15.41,
+          "APl": 33.15
+        },
+        "awning-tricycle": {
+          "mAP": 11.44,
+          "APs": 9.22,
+          "APl": 40.45
+        },
+        "bus": {
+          "mAP": 45.08,
+          "APs": 31.87,
+          "APl": 70.07
+        },
+        "motor": {
+          "mAP": 26.3,
+          "APs": 24.02,
+          "APl": 26.45
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 28.78,
+        "AP50": 46.99,
+        "AP75": 30.41,
+        "APs": 22.18,
+        "APm": 37.89,
+        "APl": 42.0
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 28.78,
+          "macro_recall50": 59.02
+        },
+        "<8": {
+          "AP": 7.24,
+          "macro_recall50": 25.44
+        },
+        "8-16": {
+          "AP": 17.34,
+          "macro_recall50": 47.02
+        },
+        "16-32": {
+          "AP": 26.89,
+          "macro_recall50": 58.52
+        },
+        "32+": {
+          "AP": 38.47,
+          "macro_recall50": 70.37
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.5,
+          "APs": 27.3,
+          "APl": 50.88
+        },
+        "people": {
+          "mAP": 17.28,
+          "APs": 16.88,
+          "APl": 31.79
+        },
+        "bicycle": {
+          "mAP": 12.6,
+          "APs": 9.43,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 59.61,
+          "APs": 45.68,
+          "APl": 80.9
+        },
+        "van": {
+          "mAP": 37.28,
+          "APs": 23.34,
+          "APl": 51.02
+        },
+        "truck": {
+          "mAP": 27.65,
+          "APs": 14.43,
+          "APl": 43.44
+        },
+        "tricycle": {
+          "mAP": 18.77,
+          "APs": 16.52,
+          "APl": 33.31
+        },
+        "awning-tricycle": {
+          "mAP": 12.1,
+          "APs": 9.55,
+          "APl": 39.81
+        },
+        "bus": {
+          "mAP": 46.15,
+          "APs": 33.9,
+          "APl": 71.11
+        },
+        "motor": {
+          "mAP": 26.84,
+          "APs": 24.74,
+          "APl": 17.74
+        }
+      }
+    },
+    "e211_hr9708": {
+      "label": "E211 HR-DENS 9,708v (FPN)",
+      "max_iters": 9708,
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\trichh\\cs331-v3-tv1-hr-dens-9708-2026\\v1\\runs\\DENS\\work\\20261216_161135\\vis_data\\scalars.json",
+        "n_points": 485,
+        "last_iter": 9700,
+        "last_loss": 0.847,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.004999999999999988,
+            "loss": 1.0052,
+            "loss_cls": 0.301,
+            "loss_bbox": 0.4652,
+            "loss_dfl": 0.2389
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.004999999999999988,
+            "loss": 0.9106,
+            "loss_cls": 0.2723,
+            "loss_bbox": 0.4179,
+            "loss_dfl": 0.2203
+          },
+          "iter_4400_4854": {
+            "lr_end": 0.004999999999999988,
+            "loss": 0.8992,
+            "loss_cls": 0.2681,
+            "loss_bbox": 0.4122,
+            "loss_dfl": 0.219
+          },
+          "iter_5900_6472": {
+            "lr_end": 0.004999999999999988,
+            "loss": 0.8654,
+            "loss_cls": 0.2539,
+            "loss_bbox": 0.3983,
+            "loss_dfl": 0.2132
+          },
+          "iter_6500_7000": {
+            "lr_end": 0.0004999999999999988,
+            "loss": 0.8569,
+            "loss_cls": 0.2457,
+            "loss_bbox": 0.3986,
+            "loss_dfl": 0.2127
+          },
+          "iter_8400_8899": {
+            "lr_end": 0.0004999999999999988,
+            "loss": 0.8546,
+            "loss_cls": 0.2454,
+            "loss_bbox": 0.3949,
+            "loss_dfl": 0.2143
+          },
+          "iter_8920_9708": {
+            "lr_end": 4.999999999999989e-05,
+            "loss": 0.832,
+            "loss_cls": 0.2386,
+            "loss_bbox": 0.3847,
+            "loss_dfl": 0.2087
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 29.68,
+        "AP50": 47.44,
+        "AP75": 31.62,
+        "APs": 22.62,
+        "APm": 39.34,
+        "APl": 41.82
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 29.68,
+          "macro_recall50": 57.89
+        },
+        "<8": {
+          "AP": 6.74,
+          "macro_recall50": 23.75
+        },
+        "8-16": {
+          "AP": 17.55,
+          "macro_recall50": 45.02
+        },
+        "16-32": {
+          "AP": 27.61,
+          "macro_recall50": 57.6
+        },
+        "32+": {
+          "AP": 40.1,
+          "macro_recall50": 70.4
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.51,
+          "APs": 27.08,
+          "APl": 56.15
+        },
+        "people": {
+          "mAP": 17.71,
+          "APs": 17.16,
+          "APl": 34.64
+        },
+        "bicycle": {
+          "mAP": 12.41,
+          "APs": 9.28,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 61.09,
+          "APs": 46.84,
+          "APl": 82.07
+        },
+        "van": {
+          "mAP": 38.1,
+          "APs": 23.63,
+          "APl": 52.17
+        },
+        "truck": {
+          "mAP": 30.13,
+          "APs": 15.85,
+          "APl": 50.75
+        },
+        "tricycle": {
+          "mAP": 20.05,
+          "APs": 17.05,
+          "APl": 27.02
+        },
+        "awning-tricycle": {
+          "mAP": 12.62,
+          "APs": 8.98,
+          "APl": 18.78
+        },
+        "bus": {
+          "mAP": 47.75,
+          "APs": 35.27,
+          "APl": 73.55
+        },
+        "motor": {
+          "mAP": 27.45,
+          "APs": 25.02,
+          "APl": 23.02
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 30.15,
+        "AP50": 48.59,
+        "AP75": 31.92,
+        "APs": 23.12,
+        "APm": 39.54,
+        "APl": 41.95
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 30.15,
+          "macro_recall50": 59.97
+        },
+        "<8": {
+          "AP": 7.04,
+          "macro_recall50": 26.85
+        },
+        "8-16": {
+          "AP": 17.89,
+          "macro_recall50": 47.61
+        },
+        "16-32": {
+          "AP": 28.11,
+          "macro_recall50": 59.51
+        },
+        "32+": {
+          "AP": 40.27,
+          "macro_recall50": 71.4
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.97,
+          "APs": 27.6,
+          "APl": 57.42
+        },
+        "people": {
+          "mAP": 18.11,
+          "APs": 17.62,
+          "APl": 31.89
+        },
+        "bicycle": {
+          "mAP": 12.92,
+          "APs": 9.85,
+          "APl": 0.0
+        },
+        "car": {
+          "mAP": 60.44,
+          "APs": 46.3,
+          "APl": 82.09
+        },
+        "van": {
+          "mAP": 39.09,
+          "APs": 25.0,
+          "APl": 52.56
+        },
+        "truck": {
+          "mAP": 30.29,
+          "APs": 15.93,
+          "APl": 49.4
+        },
+        "tricycle": {
+          "mAP": 21.18,
+          "APs": 18.27,
+          "APl": 32.06
+        },
+        "awning-tricycle": {
+          "mAP": 13.09,
+          "APs": 9.75,
+          "APl": 17.95
+        },
+        "bus": {
+          "mAP": 48.37,
+          "APs": 35.32,
+          "APl": 75.15
+        },
+        "motor": {
+          "mAP": 28.0,
+          "APs": 25.62,
+          "APl": 21.01
+        }
+      }
+    },
+    "e212_carafe9708": {
+      "label": "E212 FPN_CARAFE_AMP 9,708v",
+      "max_iters": 9708,
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\trichh\\cs331-v3-tv1-carafe-hr-9708-2026\\v1\\runs\\DENS\\work\\20261216_161136\\vis_data\\scalars.json",
+        "n_points": 485,
+        "last_iter": 9700,
+        "last_loss": 0.8435,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.004999999999999988,
+            "loss": 1.0086,
+            "loss_cls": 0.3019,
+            "loss_bbox": 0.4671,
+            "loss_dfl": 0.2397
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.004999999999999988,
+            "loss": 0.9079,
+            "loss_cls": 0.2702,
+            "loss_bbox": 0.4176,
+            "loss_dfl": 0.2201
+          },
+          "iter_4400_4854": {
+            "lr_end": 0.004999999999999988,
+            "loss": 0.8961,
+            "loss_cls": 0.2656,
+            "loss_bbox": 0.4117,
+            "loss_dfl": 0.2187
+          },
+          "iter_5900_6472": {
+            "lr_end": 0.004999999999999988,
+            "loss": 0.8622,
+            "loss_cls": 0.2519,
+            "loss_bbox": 0.3975,
+            "loss_dfl": 0.2128
+          },
+          "iter_6500_7000": {
+            "lr_end": 0.0004999999999999988,
+            "loss": 0.854,
+            "loss_cls": 0.2436,
+            "loss_bbox": 0.3981,
+            "loss_dfl": 0.2123
+          },
+          "iter_8400_8899": {
+            "lr_end": 0.0004999999999999988,
+            "loss": 0.8512,
+            "loss_cls": 0.2431,
+            "loss_bbox": 0.3942,
+            "loss_dfl": 0.2139
+          },
+          "iter_8920_9708": {
+            "lr_end": 4.999999999999989e-05,
+            "loss": 0.829,
+            "loss_cls": 0.2367,
+            "loss_bbox": 0.384,
+            "loss_dfl": 0.2083
+          }
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 30.12,
+        "AP50": 48.23,
+        "AP75": 31.88,
+        "APs": 23.02,
+        "APm": 39.71,
+        "APl": 43.22
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 30.12,
+          "macro_recall50": 58.55
+        },
+        "<8": {
+          "AP": 6.62,
+          "macro_recall50": 21.72
+        },
+        "8-16": {
+          "AP": 17.8,
+          "macro_recall50": 45.58
+        },
+        "16-32": {
+          "AP": 28.08,
+          "macro_recall50": 58.46
+        },
+        "32+": {
+          "AP": 40.48,
+          "macro_recall50": 70.54
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 30.3,
+          "APs": 27.82,
+          "APl": 59.8
+        },
+        "people": {
+          "mAP": 18.78,
+          "APs": 18.24,
+          "APl": 32.32
+        },
+        "bicycle": {
+          "mAP": 12.8,
+          "APs": 9.51,
+          "APl": 0.56
+        },
+        "car": {
+          "mAP": 61.35,
+          "APs": 47.06,
+          "APl": 82.26
+        },
+        "van": {
+          "mAP": 38.62,
+          "APs": 24.13,
+          "APl": 53.9
+        },
+        "truck": {
+          "mAP": 29.66,
+          "APs": 15.0,
+          "APl": 50.46
+        },
+        "tricycle": {
+          "mAP": 20.83,
+          "APs": 18.17,
+          "APl": 38.89
+        },
+        "awning-tricycle": {
+          "mAP": 12.47,
+          "APs": 10.37,
+          "APl": 14.55
+        },
+        "bus": {
+          "mAP": 48.41,
+          "APs": 34.47,
+          "APl": 77.31
+        },
+        "motor": {
+          "mAP": 27.99,
+          "APs": 25.43,
+          "APl": 22.13
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 30.69,
+        "AP50": 49.64,
+        "AP75": 32.28,
+        "APs": 23.69,
+        "APm": 39.82,
+        "APl": 43.97
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 30.69,
+          "macro_recall50": 60.83
+        },
+        "<8": {
+          "AP": 7.95,
+          "macro_recall50": 27.72
+        },
+        "8-16": {
+          "AP": 18.36,
+          "macro_recall50": 49.53
+        },
+        "16-32": {
+          "AP": 28.7,
+          "macro_recall50": 60.46
+        },
+        "32+": {
+          "AP": 40.64,
+          "macro_recall50": 71.79
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 30.55,
+          "APs": 28.24,
+          "APl": 60.55
+        },
+        "people": {
+          "mAP": 19.05,
+          "APs": 18.6,
+          "APl": 26.97
+        },
+        "bicycle": {
+          "mAP": 13.71,
+          "APs": 10.42,
+          "APl": 0.84
+        },
+        "car": {
+          "mAP": 60.8,
+          "APs": 46.48,
+          "APl": 82.42
+        },
+        "van": {
+          "mAP": 39.53,
+          "APs": 25.05,
+          "APl": 54.19
+        },
+        "truck": {
+          "mAP": 29.91,
+          "APs": 15.64,
+          "APl": 48.66
+        },
+        "tricycle": {
+          "mAP": 21.75,
+          "APs": 19.16,
+          "APl": 38.94
+        },
+        "awning-tricycle": {
+          "mAP": 13.41,
+          "APs": 10.88,
+          "APl": 21.16
+        },
+        "bus": {
+          "mAP": 49.63,
+          "APs": 36.34,
+          "APl": 79.03
+        },
+        "motor": {
+          "mAP": 28.53,
+          "APs": 26.09,
+          "APl": 26.96
+        }
+      }
+    },
+    "e215_carafe_p2": {
+      "label": "E215 CARAFE+P2 4,854v",
+      "max_iters": 4854,
+      "train_convergence": {
+        "file": "I:\\cs331_kaggle_out\\modal\\e215_carafe_p2_hr_4854_s2026\\scalars.json",
+        "n_points": 242,
+        "last_iter": 4840,
+        "last_loss": 0.9609,
+        "windows": {
+          "iter_0500_1000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.0932,
+            "loss_cls": 0.3652,
+            "loss_bbox": 0.4559,
+            "loss_dfl": 0.2721
+          },
+          "iter_1500_2000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.0371,
+            "loss_cls": 0.3457,
+            "loss_bbox": 0.4307,
+            "loss_dfl": 0.2607
+          },
+          "iter_2500_3000": {
+            "lr_end": 0.00500000000000001,
+            "loss": 1.0131,
+            "loss_cls": 0.3395,
+            "loss_bbox": 0.4185,
+            "loss_dfl": 0.2551
+          },
+          "iter_3300_3800": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.9705,
+            "loss_cls": 0.3164,
+            "loss_bbox": 0.4046,
+            "loss_dfl": 0.2495
+          },
+          "iter_3900_4400": {
+            "lr_end": 0.000500000000000001,
+            "loss": 0.9586,
+            "loss_cls": 0.312,
+            "loss_bbox": 0.3999,
+            "loss_dfl": 0.2467
+          },
+          "iter_4400_4854": {
+            "lr_end": 5.0000000000000104e-05,
+            "loss": 0.9537,
+            "loss_cls": 0.3117,
+            "loss_bbox": 0.396,
+            "loss_dfl": 0.2459
+          }
+        }
+      },
+      "soft_5p_100": {
+        "mAP": 28.17,
+        "AP50": 45.76,
+        "AP75": 29.47,
+        "APs": 21.84,
+        "APm": 36.73,
+        "APl": 40.81
+      },
+      "soft_5p_bins_100": {
+        "all": {
+          "AP": 28.17,
+          "macro_recall50": 58.03
+        },
+        "<8": {
+          "AP": 7.56,
+          "macro_recall50": 31.62
+        },
+        "8-16": {
+          "AP": 16.03,
+          "macro_recall50": 45.09
+        },
+        "16-32": {
+          "AP": 26.7,
+          "macro_recall50": 57.2
+        },
+        "32+": {
+          "AP": 37.46,
+          "macro_recall50": 69.06
+        }
+      },
+      "soft_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.33,
+          "APs": 27.02,
+          "APl": 54.64
+        },
+        "people": {
+          "mAP": 17.65,
+          "APs": 17.36,
+          "APl": 14.8
+        },
+        "bicycle": {
+          "mAP": 11.73,
+          "APs": 8.98,
+          "APl": 1.68
+        },
+        "car": {
+          "mAP": 59.72,
+          "APs": 45.71,
+          "APl": 81.3
+        },
+        "van": {
+          "mAP": 36.58,
+          "APs": 22.63,
+          "APl": 49.86
+        },
+        "truck": {
+          "mAP": 26.87,
+          "APs": 15.05,
+          "APl": 42.02
+        },
+        "tricycle": {
+          "mAP": 16.86,
+          "APs": 14.47,
+          "APl": 35.37
+        },
+        "awning-tricycle": {
+          "mAP": 11.88,
+          "APs": 9.69,
+          "APl": 24.46
+        },
+        "bus": {
+          "mAP": 45.17,
+          "APs": 33.58,
+          "APl": 75.63
+        },
+        "motor": {
+          "mAP": 25.87,
+          "APs": 23.92,
+          "APl": 28.32
+        }
+      },
+      "hard_5p_100": {
+        "mAP": 27.77,
+        "AP50": 44.78,
+        "AP75": 29.18,
+        "APs": 21.38,
+        "APm": 36.61,
+        "APl": 40.91
+      },
+      "hard_5p_bins_100": {
+        "all": {
+          "AP": 27.77,
+          "macro_recall50": 56.19
+        },
+        "<8": {
+          "AP": 7.06,
+          "macro_recall50": 26.03
+        },
+        "8-16": {
+          "AP": 15.32,
+          "macro_recall50": 42.36
+        },
+        "16-32": {
+          "AP": 26.31,
+          "macro_recall50": 55.53
+        },
+        "32+": {
+          "AP": 37.29,
+          "macro_recall50": 68.26
+        }
+      },
+      "hard_5p_per_class": {
+        "pedestrian": {
+          "mAP": 29.25,
+          "APs": 26.86,
+          "APl": 59.46
+        },
+        "people": {
+          "mAP": 17.42,
+          "APs": 17.11,
+          "APl": 15.41
+        },
+        "bicycle": {
+          "mAP": 11.25,
+          "APs": 8.51,
+          "APl": 1.12
+        },
+        "car": {
+          "mAP": 60.58,
+          "APs": 46.54,
+          "APl": 81.09
+        },
+        "van": {
+          "mAP": 36.17,
+          "APs": 22.04,
+          "APl": 49.85
+        },
+        "truck": {
+          "mAP": 26.98,
+          "APs": 15.17,
+          "APl": 43.97
+        },
+        "tricycle": {
+          "mAP": 15.96,
+          "APs": 13.17,
+          "APl": 26.34
+        },
+        "awning-tricycle": {
+          "mAP": 11.44,
+          "APs": 9.32,
+          "APl": 24.46
+        },
+        "bus": {
+          "mAP": 43.17,
+          "APs": 31.71,
+          "APl": 70.66
+        },
+        "motor": {
+          "mAP": 25.48,
+          "APs": 23.37,
+          "APl": 36.77
+        }
+      }
+    }
+  },
+  "deltas_detail": {
+    "e212_vs_e211": {
+      "hard": {
+        "bins_AP": {
+          "all": 0.44,
+          "<8": -0.12,
+          "8-16": 0.25,
+          "16-32": 0.47,
+          "32+": 0.38
+        },
+        "per_class_mAP": {
+          "pedestrian": 0.79,
+          "people": 1.07,
+          "bicycle": 0.39,
+          "car": 0.26,
+          "van": 0.52,
+          "truck": -0.47,
+          "tricycle": 0.78,
+          "awning-tricycle": -0.15,
+          "bus": 0.66,
+          "motor": 0.54
+        },
+        "n_classes_up": 8,
+        "n_classes_down": 2
+      },
+      "soft": {
+        "bins_AP": {
+          "all": 0.54,
+          "<8": 0.91,
+          "8-16": 0.47,
+          "16-32": 0.59,
+          "32+": 0.37
+        },
+        "per_class_mAP": {
+          "pedestrian": 0.58,
+          "people": 0.94,
+          "bicycle": 0.79,
+          "car": 0.36,
+          "van": 0.44,
+          "truck": -0.38,
+          "tricycle": 0.57,
+          "awning-tricycle": 0.32,
+          "bus": 1.26,
+          "motor": 0.53
+        },
+        "n_classes_up": 9,
+        "n_classes_down": 1
+      }
+    },
+    "e212_vs_b1_carafe": {
+      "hard": {
+        "bins_AP": {
+          "all": 1.85,
+          "<8": -0.14,
+          "8-16": 1.19,
+          "16-32": 1.72,
+          "32+": 2.33
+        },
+        "per_class_mAP": {
+          "pedestrian": 1.03,
+          "people": 1.98,
+          "bicycle": 1.16,
+          "car": 0.98,
+          "van": 2.09,
+          "truck": 2.05,
+          "tricycle": 3.14,
+          "awning-tricycle": 1.03,
+          "bus": 3.33,
+          "motor": 1.69
+        },
+        "n_classes_up": 10,
+        "n_classes_down": 0
+      },
+      "soft": {
+        "bins_AP": {
+          "all": 1.91,
+          "<8": 0.71,
+          "8-16": 1.02,
+          "16-32": 1.81,
+          "32+": 2.17
+        },
+        "per_class_mAP": {
+          "pedestrian": 1.05,
+          "people": 1.77,
+          "bicycle": 1.11,
+          "car": 1.19,
+          "van": 2.25,
+          "truck": 2.26,
+          "tricycle": 2.98,
+          "awning-tricycle": 1.31,
+          "bus": 3.48,
+          "motor": 1.69
+        },
+        "n_classes_up": 10,
+        "n_classes_down": 0
+      }
+    },
+    "e211_vs_hr_dens": {
+      "hard": {
+        "bins_AP": {
+          "all": 2.11,
+          "<8": 0.67,
+          "8-16": 1.32,
+          "16-32": 2.11,
+          "32+": 2.72
+        },
+        "per_class_mAP": {
+          "pedestrian": 0.98,
+          "people": 1.6,
+          "bicycle": 1.29,
+          "car": 1.07,
+          "van": 2.0,
+          "truck": 3.19,
+          "tricycle": 2.94,
+          "awning-tricycle": 1.73,
+          "bus": 4.23,
+          "motor": 2.08
+        },
+        "n_classes_up": 10,
+        "n_classes_down": 0
+      },
+      "soft": {
+        "bins_AP": {
+          "all": 2.01,
+          "<8": 0.35,
+          "8-16": 0.89,
+          "16-32": 1.98,
+          "32+": 2.58
+        },
+        "per_class_mAP": {
+          "pedestrian": 1.19,
+          "people": 1.37,
+          "bicycle": 0.88,
+          "car": 1.17,
+          "van": 2.31,
+          "truck": 2.87,
+          "tricycle": 3.01,
+          "awning-tricycle": 1.89,
+          "bus": 3.3,
+          "motor": 2.03
+        },
+        "n_classes_up": 10,
+        "n_classes_down": 0
+      }
+    },
+    "e212_vs_hr_dens": {
+      "hard": {
+        "bins_AP": {
+          "all": 2.55,
+          "<8": 0.55,
+          "8-16": 1.57,
+          "16-32": 2.58,
+          "32+": 3.1
+        },
+        "per_class_mAP": {
+          "pedestrian": 1.77,
+          "people": 2.67,
+          "bicycle": 1.68,
+          "car": 1.33,
+          "van": 2.52,
+          "truck": 2.72,
+          "tricycle": 3.72,
+          "awning-tricycle": 1.58,
+          "bus": 4.89,
+          "motor": 2.62
+        },
+        "n_classes_up": 10,
+        "n_classes_down": 0
+      },
+      "soft": {
+        "bins_AP": {
+          "all": 2.55,
+          "<8": 1.26,
+          "8-16": 1.36,
+          "16-32": 2.57,
+          "32+": 2.95
+        },
+        "per_class_mAP": {
+          "pedestrian": 1.77,
+          "people": 2.31,
+          "bicycle": 1.67,
+          "car": 1.53,
+          "van": 2.75,
+          "truck": 2.49,
+          "tricycle": 3.58,
+          "awning-tricycle": 2.21,
+          "bus": 4.56,
+          "motor": 2.56
+        },
+        "n_classes_up": 10,
+        "n_classes_down": 0
+      }
+    },
+    "e215_vs_b1_carafe": {
+      "hard": {
+        "bins_AP": {
+          "all": -0.5,
+          "<8": 0.3,
+          "8-16": -1.29,
+          "16-32": -0.05,
+          "32+": -0.86
+        },
+        "per_class_mAP": {
+          "pedestrian": -0.02,
+          "people": 0.62,
+          "bicycle": -0.39,
+          "car": 0.21,
+          "van": -0.36,
+          "truck": -0.63,
+          "tricycle": -1.73,
+          "awning-tricycle": 0.0,
+          "bus": -1.91,
+          "motor": -0.82
+        },
+        "n_classes_up": 2,
+        "n_classes_down": 7
+      },
+      "soft": {
+        "bins_AP": {
+          "all": -0.61,
+          "<8": 0.32,
+          "8-16": -1.31,
+          "16-32": -0.19,
+          "32+": -1.01
+        },
+        "per_class_mAP": {
+          "pedestrian": -0.17,
+          "people": 0.37,
+          "bicycle": -0.87,
+          "car": 0.11,
+          "van": -0.7,
+          "truck": -0.78,
+          "tricycle": -1.91,
+          "awning-tricycle": -0.22,
+          "bus": -0.98,
+          "motor": -0.97
+        },
+        "n_classes_up": 2,
+        "n_classes_down": 8
+      }
+    }
+  },
+  "tenp_hhs": {
+    "e211_hr9708": {
+      "@100": {
+        "mAP": 30.56,
+        "AP50": 49.08,
+        "AP75": 32.36,
+        "APs": 23.19,
+        "APm": 40.24,
+        "APl": 48.68,
+        "AR1": 12.61,
+        "AR10": 33.27,
+        "ARmax": 40.15,
+        "ARs": 32.54,
+        "ARm": 50.97,
+        "ARl": 60.62
+      },
+      "@500": {
+        "mAP": 34.14,
+        "AP50": 57.23,
+        "AP75": 34.83,
+        "APs": 26.83,
+        "APm": 43.64,
+        "APl": 50.38,
+        "AR1": 13.0,
+        "AR10": 38.26,
+        "ARmax": 53.05,
+        "ARs": 45.8,
+        "ARm": 63.47,
+        "ARl": 69.14
+      },
+      "size_bins_100": {
+        "all": {
+          "AP": 30.56,
+          "macro_recall50": 60.39
+        },
+        "<8": {
+          "AP": 7.43,
+          "macro_recall50": 27.86
+        },
+        "8-16": {
+          "AP": 17.71,
+          "macro_recall50": 47.41
+        },
+        "16-32": {
+          "AP": 28.3,
+          "macro_recall50": 60.26
+        },
+        "32+": {
+          "AP": 41.31,
+          "macro_recall50": 72.77
+        }
+      }
+    },
+    "e212_carafe9708": {
+      "@100": {
+        "mAP": 30.92,
+        "AP50": 49.72,
+        "AP75": 32.28,
+        "APs": 23.63,
+        "APm": 40.48,
+        "APl": 49.75,
+        "AR1": 12.69,
+        "AR10": 33.65,
+        "ARmax": 40.67,
+        "ARs": 32.84,
+        "ARm": 51.56,
+        "ARl": 60.01
+      },
+      "@500": {
+        "mAP": 34.56,
+        "AP50": 58.12,
+        "AP75": 34.85,
+        "APs": 27.45,
+        "APm": 43.78,
+        "APl": 51.67,
+        "AR1": 13.15,
+        "AR10": 38.65,
+        "ARmax": 53.56,
+        "ARs": 46.5,
+        "ARm": 63.7,
+        "ARl": 69.61
+      },
+      "size_bins_100": {
+        "all": {
+          "AP": 30.92,
+          "macro_recall50": 61.09
+        },
+        "<8": {
+          "AP": 6.78,
+          "macro_recall50": 23.9
+        },
+        "8-16": {
+          "AP": 18.04,
+          "macro_recall50": 48.75
+        },
+        "16-32": {
+          "AP": 28.84,
+          "macro_recall50": 60.77
+        },
+        "32+": {
+          "AP": 41.6,
+          "macro_recall50": 73.44
+        }
+      }
+    }
+  },
+  "paired_bootstrap": {
+    "B": 1000,
+    "seed": 2026,
+    "n_images": 548,
+    "n_video_sequences": 76,
+    "comparisons": {
+      "e212_vs_e211": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "point_delta": 0.44,
+            "boot_mean_delta": 0.434,
+            "std": 0.127,
+            "ci95": [
+              0.193,
+              0.686
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 0.79,
+            "boot_mean_delta": 0.813,
+            "std": 0.2,
+            "ci95": [
+              0.419,
+              1.221
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.26,
+            "boot_mean_delta": 0.253,
+            "std": 0.255,
+            "ci95": [
+              -0.255,
+              0.72
+            ],
+            "p_le_0": 0.168,
+            "p_ge_0": 0.832
+          },
+          "APs": {
+            "point_delta": 0.4,
+            "boot_mean_delta": 0.421,
+            "std": 0.161,
+            "ci95": [
+              0.12,
+              0.741
+            ],
+            "p_le_0": 0.005,
+            "p_ge_0": 0.995
+          },
+          "APm": {
+            "point_delta": 0.37,
+            "boot_mean_delta": 0.353,
+            "std": 0.244,
+            "ci95": [
+              -0.101,
+              0.881
+            ],
+            "p_le_0": 0.065,
+            "p_ge_0": 0.935
+          },
+          "APl": {
+            "point_delta": 1.4,
+            "boot_mean_delta": 1.783,
+            "std": 1.67,
+            "ci95": [
+              -0.9,
+              5.877
+            ],
+            "p_le_0": 0.133,
+            "p_ge_0": 0.867
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 0.44,
+            "boot_mean_delta": 0.425,
+            "std": 0.139,
+            "ci95": [
+              0.122,
+              0.669
+            ],
+            "p_le_0": 0.001,
+            "p_ge_0": 0.999
+          },
+          "AP50": {
+            "point_delta": 0.79,
+            "boot_mean_delta": 0.798,
+            "std": 0.236,
+            "ci95": [
+              0.297,
+              1.216
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.26,
+            "boot_mean_delta": 0.237,
+            "std": 0.257,
+            "ci95": [
+              -0.294,
+              0.736
+            ],
+            "p_le_0": 0.161,
+            "p_ge_0": 0.839
+          },
+          "APs": {
+            "point_delta": 0.4,
+            "boot_mean_delta": 0.414,
+            "std": 0.173,
+            "ci95": [
+              0.091,
+              0.745
+            ],
+            "p_le_0": 0.008,
+            "p_ge_0": 0.992
+          },
+          "APm": {
+            "point_delta": 0.37,
+            "boot_mean_delta": 0.348,
+            "std": 0.297,
+            "ci95": [
+              -0.264,
+              0.897
+            ],
+            "p_le_0": 0.112,
+            "p_ge_0": 0.888
+          },
+          "APl": {
+            "point_delta": 1.4,
+            "boot_mean_delta": 1.758,
+            "std": 2.225,
+            "ci95": [
+              -1.786,
+              7.515
+            ],
+            "p_le_0": 0.186,
+            "p_ge_0": 0.814
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "point_delta": 0.54,
+            "boot_mean_delta": 0.513,
+            "std": 0.132,
+            "ci95": [
+              0.256,
+              0.772
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 1.05,
+            "boot_mean_delta": 0.98,
+            "std": 0.213,
+            "ci95": [
+              0.567,
+              1.412
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.36,
+            "boot_mean_delta": 0.314,
+            "std": 0.262,
+            "ci95": [
+              -0.2,
+              0.82
+            ],
+            "p_le_0": 0.117,
+            "p_ge_0": 0.883
+          },
+          "APs": {
+            "point_delta": 0.57,
+            "boot_mean_delta": 0.588,
+            "std": 0.19,
+            "ci95": [
+              0.246,
+              0.996
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 0.28,
+            "boot_mean_delta": 0.311,
+            "std": 0.245,
+            "ci95": [
+              -0.15,
+              0.802
+            ],
+            "p_le_0": 0.098,
+            "p_ge_0": 0.902
+          },
+          "APl": {
+            "point_delta": 2.02,
+            "boot_mean_delta": 2.496,
+            "std": 2.184,
+            "ci95": [
+              -0.585,
+              8.059
+            ],
+            "p_le_0": 0.073,
+            "p_ge_0": 0.927
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 0.54,
+            "boot_mean_delta": 0.497,
+            "std": 0.131,
+            "ci95": [
+              0.213,
+              0.724
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 1.05,
+            "boot_mean_delta": 0.961,
+            "std": 0.229,
+            "ci95": [
+              0.488,
+              1.384
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.36,
+            "boot_mean_delta": 0.287,
+            "std": 0.241,
+            "ci95": [
+              -0.269,
+              0.759
+            ],
+            "p_le_0": 0.112,
+            "p_ge_0": 0.888
+          },
+          "APs": {
+            "point_delta": 0.57,
+            "boot_mean_delta": 0.591,
+            "std": 0.16,
+            "ci95": [
+              0.307,
+              0.899
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 0.28,
+            "boot_mean_delta": 0.286,
+            "std": 0.249,
+            "ci95": [
+              -0.262,
+              0.757
+            ],
+            "p_le_0": 0.116,
+            "p_ge_0": 0.884
+          },
+          "APl": {
+            "point_delta": 2.02,
+            "boot_mean_delta": 2.589,
+            "std": 2.844,
+            "ci95": [
+              -1.817,
+              8.907
+            ],
+            "p_le_0": 0.159,
+            "p_ge_0": 0.841
+          }
+        }
+      },
+      "e212_vs_b1_carafe": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "point_delta": 1.85,
+            "boot_mean_delta": 1.841,
+            "std": 0.146,
+            "ci95": [
+              1.567,
+              2.138
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.51,
+            "boot_mean_delta": 2.547,
+            "std": 0.217,
+            "ci95": [
+              2.114,
+              2.973
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 1.85,
+            "boot_mean_delta": 1.828,
+            "std": 0.278,
+            "ci95": [
+              1.285,
+              2.393
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.47,
+            "boot_mean_delta": 1.494,
+            "std": 0.202,
+            "ci95": [
+              1.071,
+              1.892
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.15,
+            "boot_mean_delta": 2.153,
+            "std": 0.251,
+            "ci95": [
+              1.681,
+              2.648
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": -0.71,
+            "boot_mean_delta": -0.438,
+            "std": 2.234,
+            "ci95": [
+              -4.632,
+              3.791
+            ],
+            "p_le_0": 0.577,
+            "p_ge_0": 0.423
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 1.85,
+            "boot_mean_delta": 1.868,
+            "std": 0.161,
+            "ci95": [
+              1.593,
+              2.214
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.51,
+            "boot_mean_delta": 2.564,
+            "std": 0.188,
+            "ci95": [
+              2.21,
+              2.964
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 1.85,
+            "boot_mean_delta": 1.863,
+            "std": 0.272,
+            "ci95": [
+              1.369,
+              2.451
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.47,
+            "boot_mean_delta": 1.508,
+            "std": 0.181,
+            "ci95": [
+              1.181,
+              1.92
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.15,
+            "boot_mean_delta": 2.196,
+            "std": 0.269,
+            "ci95": [
+              1.729,
+              2.799
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": -0.71,
+            "boot_mean_delta": 0.369,
+            "std": 2.718,
+            "ci95": [
+              -4.541,
+              6.374
+            ],
+            "p_le_0": 0.449,
+            "p_ge_0": 0.551
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "point_delta": 1.91,
+            "boot_mean_delta": 1.853,
+            "std": 0.141,
+            "ci95": [
+              1.565,
+              2.133
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.65,
+            "boot_mean_delta": 2.541,
+            "std": 0.214,
+            "ci95": [
+              2.137,
+              2.959
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 1.87,
+            "boot_mean_delta": 1.815,
+            "std": 0.277,
+            "ci95": [
+              1.272,
+              2.382
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.51,
+            "boot_mean_delta": 1.532,
+            "std": 0.193,
+            "ci95": [
+              1.145,
+              1.923
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 1.93,
+            "boot_mean_delta": 1.955,
+            "std": 0.244,
+            "ci95": [
+              1.465,
+              2.408
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 1.97,
+            "boot_mean_delta": 2.41,
+            "std": 2.425,
+            "ci95": [
+              -1.809,
+              8.251
+            ],
+            "p_le_0": 0.143,
+            "p_ge_0": 0.857
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 1.91,
+            "boot_mean_delta": 1.888,
+            "std": 0.159,
+            "ci95": [
+              1.625,
+              2.231
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.65,
+            "boot_mean_delta": 2.585,
+            "std": 0.226,
+            "ci95": [
+              2.163,
+              3.056
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 1.87,
+            "boot_mean_delta": 1.853,
+            "std": 0.258,
+            "ci95": [
+              1.4,
+              2.402
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.51,
+            "boot_mean_delta": 1.557,
+            "std": 0.183,
+            "ci95": [
+              1.225,
+              1.946
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 1.93,
+            "boot_mean_delta": 2.004,
+            "std": 0.234,
+            "ci95": [
+              1.595,
+              2.493
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 1.97,
+            "boot_mean_delta": 3.283,
+            "std": 3.066,
+            "ci95": [
+              -1.487,
+              9.958
+            ],
+            "p_le_0": 0.12,
+            "p_ge_0": 0.88
+          }
+        }
+      },
+      "e211_vs_hr_dens": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "point_delta": 2.11,
+            "boot_mean_delta": 2.109,
+            "std": 0.147,
+            "ci95": [
+              1.819,
+              2.396
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.84,
+            "boot_mean_delta": 2.921,
+            "std": 0.21,
+            "ci95": [
+              2.515,
+              3.331
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.4,
+            "boot_mean_delta": 2.347,
+            "std": 0.24,
+            "ci95": [
+              1.888,
+              2.804
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.78,
+            "boot_mean_delta": 1.777,
+            "std": 0.201,
+            "ci95": [
+              1.414,
+              2.179
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.54,
+            "boot_mean_delta": 2.547,
+            "std": 0.23,
+            "ci95": [
+              2.11,
+              2.997
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 1.66,
+            "boot_mean_delta": 1.465,
+            "std": 1.77,
+            "ci95": [
+              -2.186,
+              4.575
+            ],
+            "p_le_0": 0.213,
+            "p_ge_0": 0.787
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 2.11,
+            "boot_mean_delta": 2.136,
+            "std": 0.192,
+            "ci95": [
+              1.826,
+              2.578
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.84,
+            "boot_mean_delta": 2.934,
+            "std": 0.247,
+            "ci95": [
+              2.516,
+              3.455
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.4,
+            "boot_mean_delta": 2.372,
+            "std": 0.278,
+            "ci95": [
+              1.849,
+              2.927
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.78,
+            "boot_mean_delta": 1.814,
+            "std": 0.241,
+            "ci95": [
+              1.412,
+              2.413
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.54,
+            "boot_mean_delta": 2.573,
+            "std": 0.303,
+            "ci95": [
+              2.045,
+              3.203
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 1.66,
+            "boot_mean_delta": 2.253,
+            "std": 1.312,
+            "ci95": [
+              0.227,
+              5.078
+            ],
+            "p_le_0": 0.011,
+            "p_ge_0": 0.989
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "point_delta": 2.01,
+            "boot_mean_delta": 1.98,
+            "std": 0.148,
+            "ci95": [
+              1.689,
+              2.262
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.67,
+            "boot_mean_delta": 2.652,
+            "std": 0.218,
+            "ci95": [
+              2.255,
+              3.091
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.3,
+            "boot_mean_delta": 2.211,
+            "std": 0.246,
+            "ci95": [
+              1.734,
+              2.704
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.58,
+            "boot_mean_delta": 1.569,
+            "std": 0.225,
+            "ci95": [
+              1.148,
+              1.997
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.36,
+            "boot_mean_delta": 2.363,
+            "std": 0.225,
+            "ci95": [
+              1.941,
+              2.807
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.32,
+            "boot_mean_delta": 3.278,
+            "std": 1.252,
+            "ci95": [
+              0.878,
+              5.803
+            ],
+            "p_le_0": 0.005,
+            "p_ge_0": 0.995
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 2.01,
+            "boot_mean_delta": 2.016,
+            "std": 0.203,
+            "ci95": [
+              1.69,
+              2.48
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 2.67,
+            "boot_mean_delta": 2.679,
+            "std": 0.263,
+            "ci95": [
+              2.211,
+              3.201
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.3,
+            "boot_mean_delta": 2.252,
+            "std": 0.29,
+            "ci95": [
+              1.73,
+              2.858
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 1.58,
+            "boot_mean_delta": 1.599,
+            "std": 0.23,
+            "ci95": [
+              1.226,
+              2.161
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.36,
+            "boot_mean_delta": 2.408,
+            "std": 0.291,
+            "ci95": [
+              1.872,
+              3.016
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.32,
+            "boot_mean_delta": 3.583,
+            "std": 1.301,
+            "ci95": [
+              1.445,
+              6.423
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          }
+        }
+      },
+      "e212_vs_hr_dens": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "point_delta": 2.55,
+            "boot_mean_delta": 2.543,
+            "std": 0.174,
+            "ci95": [
+              2.215,
+              2.886
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 3.63,
+            "boot_mean_delta": 3.734,
+            "std": 0.255,
+            "ci95": [
+              3.255,
+              4.263
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.66,
+            "boot_mean_delta": 2.6,
+            "std": 0.316,
+            "ci95": [
+              1.978,
+              3.216
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 2.18,
+            "boot_mean_delta": 2.198,
+            "std": 0.243,
+            "ci95": [
+              1.743,
+              2.702
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.91,
+            "boot_mean_delta": 2.9,
+            "std": 0.289,
+            "ci95": [
+              2.283,
+              3.464
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.06,
+            "boot_mean_delta": 3.248,
+            "std": 2.138,
+            "ci95": [
+              -0.42,
+              8.676
+            ],
+            "p_le_0": 0.046,
+            "p_ge_0": 0.954
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 2.55,
+            "boot_mean_delta": 2.561,
+            "std": 0.2,
+            "ci95": [
+              2.208,
+              2.999
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 3.63,
+            "boot_mean_delta": 3.732,
+            "std": 0.276,
+            "ci95": [
+              3.203,
+              4.292
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.66,
+            "boot_mean_delta": 2.609,
+            "std": 0.313,
+            "ci95": [
+              2.03,
+              3.26
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 2.18,
+            "boot_mean_delta": 2.228,
+            "std": 0.315,
+            "ci95": [
+              1.688,
+              2.924
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.91,
+            "boot_mean_delta": 2.921,
+            "std": 0.352,
+            "ci95": [
+              2.273,
+              3.677
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.06,
+            "boot_mean_delta": 4.011,
+            "std": 2.386,
+            "ci95": [
+              0.865,
+              10.711
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "point_delta": 2.55,
+            "boot_mean_delta": 2.493,
+            "std": 0.169,
+            "ci95": [
+              2.178,
+              2.826
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 3.72,
+            "boot_mean_delta": 3.632,
+            "std": 0.255,
+            "ci95": [
+              3.157,
+              4.155
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.66,
+            "boot_mean_delta": 2.525,
+            "std": 0.307,
+            "ci95": [
+              1.954,
+              3.136
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 2.15,
+            "boot_mean_delta": 2.157,
+            "std": 0.241,
+            "ci95": [
+              1.677,
+              2.654
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.64,
+            "boot_mean_delta": 2.674,
+            "std": 0.276,
+            "ci95": [
+              2.098,
+              3.219
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 5.34,
+            "boot_mean_delta": 5.773,
+            "std": 2.292,
+            "ci95": [
+              2.35,
+              11.626
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 2.55,
+            "boot_mean_delta": 2.512,
+            "std": 0.182,
+            "ci95": [
+              2.194,
+              2.905
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 3.72,
+            "boot_mean_delta": 3.64,
+            "std": 0.225,
+            "ci95": [
+              3.228,
+              4.091
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 2.66,
+            "boot_mean_delta": 2.539,
+            "std": 0.306,
+            "ci95": [
+              1.948,
+              3.17
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 2.15,
+            "boot_mean_delta": 2.19,
+            "std": 0.289,
+            "ci95": [
+              1.705,
+              2.851
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 2.64,
+            "boot_mean_delta": 2.694,
+            "std": 0.306,
+            "ci95": [
+              2.108,
+              3.289
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 5.34,
+            "boot_mean_delta": 6.172,
+            "std": 2.928,
+            "ci95": [
+              2.394,
+              13.254
+            ],
+            "p_le_0": 0.001,
+            "p_ge_0": 0.999
+          }
+        }
+      },
+      "e215_vs_b1_carafe": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "point_delta": -0.5,
+            "boot_mean_delta": -0.513,
+            "std": 0.148,
+            "ci95": [
+              -0.801,
+              -0.236
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP50": {
+            "point_delta": -0.94,
+            "boot_mean_delta": -0.953,
+            "std": 0.222,
+            "ci95": [
+              -1.395,
+              -0.526
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP75": {
+            "point_delta": -0.85,
+            "boot_mean_delta": -0.859,
+            "std": 0.242,
+            "ci95": [
+              -1.347,
+              -0.363
+            ],
+            "p_le_0": 0.999,
+            "p_ge_0": 0.001
+          },
+          "APs": {
+            "point_delta": -0.17,
+            "boot_mean_delta": -0.178,
+            "std": 0.274,
+            "ci95": [
+              -0.698,
+              0.402
+            ],
+            "p_le_0": 0.748,
+            "p_ge_0": 0.252
+          },
+          "APm": {
+            "point_delta": -0.95,
+            "boot_mean_delta": -0.928,
+            "std": 0.255,
+            "ci95": [
+              -1.44,
+              -0.425
+            ],
+            "p_le_0": 0.999,
+            "p_ge_0": 0.001
+          },
+          "APl": {
+            "point_delta": -3.02,
+            "boot_mean_delta": -2.584,
+            "std": 2.506,
+            "ci95": [
+              -7.541,
+              2.558
+            ],
+            "p_le_0": 0.855,
+            "p_ge_0": 0.145
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "point_delta": -0.5,
+            "boot_mean_delta": -0.521,
+            "std": 0.16,
+            "ci95": [
+              -0.86,
+              -0.226
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP50": {
+            "point_delta": -0.94,
+            "boot_mean_delta": -0.979,
+            "std": 0.307,
+            "ci95": [
+              -1.647,
+              -0.425
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP75": {
+            "point_delta": -0.85,
+            "boot_mean_delta": -0.86,
+            "std": 0.254,
+            "ci95": [
+              -1.376,
+              -0.388
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "APs": {
+            "point_delta": -0.17,
+            "boot_mean_delta": -0.166,
+            "std": 0.235,
+            "ci95": [
+              -0.604,
+              0.282
+            ],
+            "p_le_0": 0.749,
+            "p_ge_0": 0.251
+          },
+          "APm": {
+            "point_delta": -0.95,
+            "boot_mean_delta": -0.915,
+            "std": 0.286,
+            "ci95": [
+              -1.523,
+              -0.416
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "APl": {
+            "point_delta": -3.02,
+            "boot_mean_delta": -1.956,
+            "std": 2.761,
+            "ci95": [
+              -6.196,
+              4.298
+            ],
+            "p_le_0": 0.788,
+            "p_ge_0": 0.212
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "point_delta": -0.61,
+            "boot_mean_delta": -0.605,
+            "std": 0.141,
+            "ci95": [
+              -0.889,
+              -0.342
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP50": {
+            "point_delta": -1.23,
+            "boot_mean_delta": -1.213,
+            "std": 0.216,
+            "ci95": [
+              -1.642,
+              -0.796
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP75": {
+            "point_delta": -0.94,
+            "boot_mean_delta": -0.91,
+            "std": 0.256,
+            "ci95": [
+              -1.406,
+              -0.384
+            ],
+            "p_le_0": 0.999,
+            "p_ge_0": 0.001
+          },
+          "APs": {
+            "point_delta": -0.34,
+            "boot_mean_delta": -0.349,
+            "std": 0.238,
+            "ci95": [
+              -0.802,
+              0.129
+            ],
+            "p_le_0": 0.934,
+            "p_ge_0": 0.066
+          },
+          "APm": {
+            "point_delta": -1.16,
+            "boot_mean_delta": -1.152,
+            "std": 0.219,
+            "ci95": [
+              -1.578,
+              -0.726
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "APl": {
+            "point_delta": -1.19,
+            "boot_mean_delta": -0.419,
+            "std": 2.724,
+            "ci95": [
+              -5.685,
+              5.655
+            ],
+            "p_le_0": 0.598,
+            "p_ge_0": 0.402
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "point_delta": -0.61,
+            "boot_mean_delta": -0.614,
+            "std": 0.147,
+            "ci95": [
+              -0.932,
+              -0.334
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP50": {
+            "point_delta": -1.23,
+            "boot_mean_delta": -1.226,
+            "std": 0.239,
+            "ci95": [
+              -1.74,
+              -0.775
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "AP75": {
+            "point_delta": -0.94,
+            "boot_mean_delta": -0.918,
+            "std": 0.28,
+            "ci95": [
+              -1.491,
+              -0.412
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "APs": {
+            "point_delta": -0.34,
+            "boot_mean_delta": -0.333,
+            "std": 0.182,
+            "ci95": [
+              -0.662,
+              0.024
+            ],
+            "p_le_0": 0.966,
+            "p_ge_0": 0.034
+          },
+          "APm": {
+            "point_delta": -1.16,
+            "boot_mean_delta": -1.135,
+            "std": 0.258,
+            "ci95": [
+              -1.67,
+              -0.649
+            ],
+            "p_le_0": 1.0,
+            "p_ge_0": 0.0
+          },
+          "APl": {
+            "point_delta": -1.19,
+            "boot_mean_delta": 0.306,
+            "std": 3.17,
+            "ci95": [
+              -3.7,
+              7.098
+            ],
+            "p_le_0": 0.632,
+            "p_ge_0": 0.368
+          }
+        }
+      },
+      "e215_vs_hr_dens": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "point_delta": 0.2,
+            "boot_mean_delta": 0.189,
+            "std": 0.161,
+            "ci95": [
+              -0.139,
+              0.507
+            ],
+            "p_le_0": 0.111,
+            "p_ge_0": 0.889
+          },
+          "AP50": {
+            "point_delta": 0.18,
+            "boot_mean_delta": 0.234,
+            "std": 0.247,
+            "ci95": [
+              -0.251,
+              0.735
+            ],
+            "p_le_0": 0.162,
+            "p_ge_0": 0.838
+          },
+          "AP75": {
+            "point_delta": -0.04,
+            "boot_mean_delta": -0.087,
+            "std": 0.248,
+            "ci95": [
+              -0.575,
+              0.391
+            ],
+            "p_le_0": 0.63,
+            "p_ge_0": 0.37
+          },
+          "APs": {
+            "point_delta": 0.54,
+            "boot_mean_delta": 0.526,
+            "std": 0.252,
+            "ci95": [
+              0.018,
+              1.028
+            ],
+            "p_le_0": 0.019,
+            "p_ge_0": 0.981
+          },
+          "APm": {
+            "point_delta": -0.19,
+            "boot_mean_delta": -0.181,
+            "std": 0.278,
+            "ci95": [
+              -0.709,
+              0.381
+            ],
+            "p_le_0": 0.736,
+            "p_ge_0": 0.264
+          },
+          "APl": {
+            "point_delta": 0.75,
+            "boot_mean_delta": 1.103,
+            "std": 2.712,
+            "ci95": [
+              -3.416,
+              7.57
+            ],
+            "p_le_0": 0.347,
+            "p_ge_0": 0.653
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 0.2,
+            "boot_mean_delta": 0.172,
+            "std": 0.156,
+            "ci95": [
+              -0.165,
+              0.44
+            ],
+            "p_le_0": 0.14,
+            "p_ge_0": 0.86
+          },
+          "AP50": {
+            "point_delta": 0.18,
+            "boot_mean_delta": 0.189,
+            "std": 0.252,
+            "ci95": [
+              -0.354,
+              0.636
+            ],
+            "p_le_0": 0.224,
+            "p_ge_0": 0.776
+          },
+          "AP75": {
+            "point_delta": -0.04,
+            "boot_mean_delta": -0.114,
+            "std": 0.235,
+            "ci95": [
+              -0.603,
+              0.329
+            ],
+            "p_le_0": 0.681,
+            "p_ge_0": 0.319
+          },
+          "APs": {
+            "point_delta": 0.54,
+            "boot_mean_delta": 0.554,
+            "std": 0.208,
+            "ci95": [
+              0.177,
+              1.014
+            ],
+            "p_le_0": 0.004,
+            "p_ge_0": 0.996
+          },
+          "APm": {
+            "point_delta": -0.19,
+            "boot_mean_delta": -0.19,
+            "std": 0.289,
+            "ci95": [
+              -0.77,
+              0.36
+            ],
+            "p_le_0": 0.743,
+            "p_ge_0": 0.257
+          },
+          "APl": {
+            "point_delta": 0.75,
+            "boot_mean_delta": 1.686,
+            "std": 3.43,
+            "ci95": [
+              -2.828,
+              8.928
+            ],
+            "p_le_0": 0.373,
+            "p_ge_0": 0.627
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "point_delta": 0.03,
+            "boot_mean_delta": 0.035,
+            "std": 0.159,
+            "ci95": [
+              -0.287,
+              0.331
+            ],
+            "p_le_0": 0.423,
+            "p_ge_0": 0.577
+          },
+          "AP50": {
+            "point_delta": -0.16,
+            "boot_mean_delta": -0.123,
+            "std": 0.247,
+            "ci95": [
+              -0.613,
+              0.364
+            ],
+            "p_le_0": 0.693,
+            "p_ge_0": 0.307
+          },
+          "AP75": {
+            "point_delta": -0.15,
+            "boot_mean_delta": -0.201,
+            "std": 0.257,
+            "ci95": [
+              -0.689,
+              0.305
+            ],
+            "p_le_0": 0.795,
+            "p_ge_0": 0.205
+          },
+          "APs": {
+            "point_delta": 0.3,
+            "boot_mean_delta": 0.277,
+            "std": 0.231,
+            "ci95": [
+              -0.165,
+              0.741
+            ],
+            "p_le_0": 0.117,
+            "p_ge_0": 0.883
+          },
+          "APm": {
+            "point_delta": -0.45,
+            "boot_mean_delta": -0.433,
+            "std": 0.246,
+            "ci95": [
+              -0.915,
+              0.042
+            ],
+            "p_le_0": 0.955,
+            "p_ge_0": 0.045
+          },
+          "APl": {
+            "point_delta": 2.18,
+            "boot_mean_delta": 2.945,
+            "std": 2.664,
+            "ci95": [
+              -1.468,
+              9.277
+            ],
+            "p_le_0": 0.103,
+            "p_ge_0": 0.897
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 0.03,
+            "boot_mean_delta": 0.011,
+            "std": 0.177,
+            "ci95": [
+              -0.359,
+              0.32
+            ],
+            "p_le_0": 0.447,
+            "p_ge_0": 0.553
+          },
+          "AP50": {
+            "point_delta": -0.16,
+            "boot_mean_delta": -0.171,
+            "std": 0.284,
+            "ci95": [
+              -0.773,
+              0.352
+            ],
+            "p_le_0": 0.715,
+            "p_ge_0": 0.285
+          },
+          "AP75": {
+            "point_delta": -0.15,
+            "boot_mean_delta": -0.232,
+            "std": 0.26,
+            "ci95": [
+              -0.764,
+              0.247
+            ],
+            "p_le_0": 0.814,
+            "p_ge_0": 0.186
+          },
+          "APs": {
+            "point_delta": 0.3,
+            "boot_mean_delta": 0.299,
+            "std": 0.17,
+            "ci95": [
+              -0.014,
+              0.647
+            ],
+            "p_le_0": 0.03,
+            "p_ge_0": 0.97
+          },
+          "APm": {
+            "point_delta": -0.45,
+            "boot_mean_delta": -0.445,
+            "std": 0.327,
+            "ci95": [
+              -1.102,
+              0.169
+            ],
+            "p_le_0": 0.916,
+            "p_ge_0": 0.084
+          },
+          "APl": {
+            "point_delta": 2.18,
+            "boot_mean_delta": 3.194,
+            "std": 3.34,
+            "ci95": [
+              -1.239,
+              10.807
+            ],
+            "p_le_0": 0.134,
+            "p_ge_0": 0.866
+          }
+        }
+      },
+      "b1_carafe_vs_hr_dens_check": {
+        "hard_5p_image_level": {
+          "mAP": {
+            "point_delta": 0.7,
+            "boot_mean_delta": 0.702,
+            "std": 0.139,
+            "ci95": [
+              0.441,
+              1.012
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 1.12,
+            "boot_mean_delta": 1.187,
+            "std": 0.204,
+            "ci95": [
+              0.808,
+              1.609
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.81,
+            "boot_mean_delta": 0.772,
+            "std": 0.215,
+            "ci95": [
+              0.354,
+              1.19
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 0.71,
+            "boot_mean_delta": 0.704,
+            "std": 0.211,
+            "ci95": [
+              0.329,
+              1.159
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 0.76,
+            "boot_mean_delta": 0.747,
+            "std": 0.213,
+            "ci95": [
+              0.34,
+              1.148
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.77,
+            "boot_mean_delta": 3.687,
+            "std": 2.113,
+            "ci95": [
+              -0.422,
+              7.949
+            ],
+            "p_le_0": 0.036,
+            "p_ge_0": 0.964
+          }
+        },
+        "hard_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 0.7,
+            "boot_mean_delta": 0.693,
+            "std": 0.13,
+            "ci95": [
+              0.432,
+              0.969
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 1.12,
+            "boot_mean_delta": 1.168,
+            "std": 0.226,
+            "ci95": [
+              0.73,
+              1.572
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.81,
+            "boot_mean_delta": 0.746,
+            "std": 0.177,
+            "ci95": [
+              0.377,
+              1.104
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 0.71,
+            "boot_mean_delta": 0.72,
+            "std": 0.268,
+            "ci95": [
+              0.251,
+              1.301
+            ],
+            "p_le_0": 0.003,
+            "p_ge_0": 0.997
+          },
+          "APm": {
+            "point_delta": 0.76,
+            "boot_mean_delta": 0.725,
+            "std": 0.19,
+            "ci95": [
+              0.337,
+              1.103
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.77,
+            "boot_mean_delta": 3.642,
+            "std": 2.41,
+            "ci95": [
+              -0.125,
+              8.866
+            ],
+            "p_le_0": 0.032,
+            "p_ge_0": 0.968
+          }
+        },
+        "soft_5p_image_level": {
+          "mAP": {
+            "point_delta": 0.64,
+            "boot_mean_delta": 0.64,
+            "std": 0.126,
+            "ci95": [
+              0.389,
+              0.897
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 1.07,
+            "boot_mean_delta": 1.09,
+            "std": 0.198,
+            "ci95": [
+              0.738,
+              1.515
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.79,
+            "boot_mean_delta": 0.709,
+            "std": 0.2,
+            "ci95": [
+              0.311,
+              1.077
+            ],
+            "p_le_0": 0.001,
+            "p_ge_0": 0.999
+          },
+          "APs": {
+            "point_delta": 0.64,
+            "boot_mean_delta": 0.625,
+            "std": 0.199,
+            "ci95": [
+              0.26,
+              1.038
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APm": {
+            "point_delta": 0.71,
+            "boot_mean_delta": 0.719,
+            "std": 0.185,
+            "ci95": [
+              0.365,
+              1.068
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.37,
+            "boot_mean_delta": 3.364,
+            "std": 1.881,
+            "ci95": [
+              -0.079,
+              7.129
+            ],
+            "p_le_0": 0.027,
+            "p_ge_0": 0.973
+          }
+        },
+        "soft_5p_video_cluster": {
+          "mAP": {
+            "point_delta": 0.64,
+            "boot_mean_delta": 0.624,
+            "std": 0.122,
+            "ci95": [
+              0.36,
+              0.864
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP50": {
+            "point_delta": 1.07,
+            "boot_mean_delta": 1.054,
+            "std": 0.197,
+            "ci95": [
+              0.626,
+              1.415
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "AP75": {
+            "point_delta": 0.79,
+            "boot_mean_delta": 0.686,
+            "std": 0.177,
+            "ci95": [
+              0.314,
+              1.034
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APs": {
+            "point_delta": 0.64,
+            "boot_mean_delta": 0.633,
+            "std": 0.239,
+            "ci95": [
+              0.203,
+              1.159
+            ],
+            "p_le_0": 0.004,
+            "p_ge_0": 0.996
+          },
+          "APm": {
+            "point_delta": 0.71,
+            "boot_mean_delta": 0.69,
+            "std": 0.172,
+            "ci95": [
+              0.319,
+              1.013
+            ],
+            "p_le_0": 0.0,
+            "p_ge_0": 1.0
+          },
+          "APl": {
+            "point_delta": 3.37,
+            "boot_mean_delta": 2.889,
+            "std": 2.266,
+            "ci95": [
+              -0.66,
+              7.596
+            ],
+            "p_le_0": 0.091,
+            "p_ge_0": 0.909
+          }
+        }
+      }
+    }
+  }
+}

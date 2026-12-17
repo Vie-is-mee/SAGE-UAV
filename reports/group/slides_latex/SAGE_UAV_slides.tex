@@ -1,0 +1,867 @@
+% SAGE-UAV — bộ slide bảo vệ CS331, bản cân bằng: tên kỹ thuật + công thức cốt lõi ở chỗ giới thiệu
+% phương pháp; lời giải thích đời thường ở chỗ diễn giải cơ chế và kết quả.
+% Bản chi tiết 34 slide để trả lời vấn đáp: SAGE_UAV_slides_chitiet.tex.
+% Biên dịch: xelatex SAGE_UAV_slides.tex (hai lần). Hình: make_figs.py + make_figs_v2.py.
+% Số liệu: reports/group/E030_UAVGEN_COST_COMPARE.md, reports/tv1/RESULTS.md, reports/tv2/RESULTS.md.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usepackage{fontspec}
+\IfFontExistsTF{NotoSans-Regular.ttf}{%
+  \setsansfont{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+    ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]}{%
+  \IfFontExistsTF{Arial}{\setsansfont{Arial}}{}}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{figs/}}
+
+% ---------- Màu: một màu chính (xanh), một màu nhấn (cam) dùng rất ít ----------
+\definecolor{sgBlue}{RGB}{51,51,178}
+\definecolor{sgNavy}{RGB}{35,35,122}
+\definecolor{sgDeep}{RGB}{28,28,92}
+\definecolor{sgMid}{RGB}{38,38,128}
+\definecolor{sgBody}{RGB}{240,241,247}
+\definecolor{sgGrey}{RGB}{110,116,130}
+\definecolor{sgAccent}{RGB}{224,123,0}
+\setbeamercolor{structure}{fg=sgBlue}
+\setbeamercolor{frametitle}{bg=sgBlue,fg=white}
+\setbeamercolor{block title}{bg=sgNavy,fg=white}
+\setbeamercolor{block body}{bg=sgBody,fg=black}
+\setbeamercolor{title}{bg=sgBlue,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.6cm,text margin right=0.6cm}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.8ex,dp=1.3ex,leftskip=0.5cm,rightskip=0.5cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamercolor{footA}{bg=sgDeep,fg=white}
+\setbeamercolor{footB}{bg=sgMid,fg=white}
+\setbeamercolor{footC}{bg=sgBlue,fg=white}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.32\paperwidth,ht=2.4ex,dp=1ex,center]{footA}%
+    \footnotesize CS331 – Thị giác máy tính
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.48\paperwidth,ht=2.4ex,dp=1ex,center]{footB}%
+    \footnotesize SAGE-UAV
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.20\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=0.5cm]{footC}%
+    \footnotesize\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}}%
+  \vskip0pt}
+
+\newcommand{\who}[1]{\hfill{\normalsize\color{white!80!sgBlue}#1}}
+\newcommand{\ghichu}[1]{\par\vspace{4pt}{\footnotesize\color{sgGrey}#1}}
+\newcommand{\key}[1]{\textbf{\color{sgNavy}#1}}
+\newcommand{\ci}[1]{\textbf{\color{sgAccent}(#1)}}
+\newcommand{\ynghia}[1]{\par\vspace{5pt}{\small\textbf{\color{sgAccent}Ý nghĩa:} #1}}
+\renewcommand{\arraystretch}{1.22}
+\tikzset{bx/.style={draw=sgBlue,fill=sgBody,rounded corners=3pt,align=center,font=\small,
+    minimum height=1.25cm,text width=2.5cm},
+  hx/.style={bx,draw=sgAccent,line width=1pt},
+  ar/.style={-{Stealth[length=2.2mm]},thick,sgNavy},
+  lb/.style={font=\scriptsize,text=sgGrey,align=center,text width=2.3cm}}
+
+\title[SAGE-UAV]{SAGE-UAV}
+\subtitle{Phát hiện vật thể nhỏ trong ảnh drone bằng cách cải tiến dữ liệu huấn luyện}
+\author[CS331]{\texorpdfstring{Nguyễn Võ An Vi – 24521989 \\ Nguyễn Minh Triết – 24521852}{Nguyễn Võ An Vi, Nguyễn Minh Triết}}
+\institute{Khoa Khoa học Máy tính \\ Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM}
+\date{CS331 · 09/12/2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Nội dung và thứ tự trình bày}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+ & Phần & Nội dung \\
+\midrule
+1 & \key{Phần chung} (mở đầu) & Bài toán · Bài báo gốc UAVGen · Nhóm tham khảo gì · Baseline GFL · Tổng quan SAGE-UAV · Thiết lập thực nghiệm \\
+2 & \key{TV1 · Nguyễn Võ An Vi} & \ci{1} SC-FRS chọn vùng · Copy-Paste mosaic · \ci{3} EADA · Kết quả chặng 1 · Cắt lát 2×2 + DENS\_SF · Kết quả chặng 2–3 \\
+3 & \key{TV2 · Nguyễn Minh Triết} & \ci{2} B1-v2 hiệu chỉnh nhãn · Bài học từ B1-v1 và B2 cũ · \ci{4} SN-SCS lịch phối trộn · Kết quả TV2 \\
+4 & \key{Phần chung} (kết) & Tích hợp TV1 + TV2 · So sánh với baseline và bài báo · Chi phí · Demo · Kết luận \\
+\bottomrule
+\end{tabular}
+\ghichu{Mỗi slide của phần thành viên có tên người trình bày ở góc phải tiêu đề; mỗi phần mở bằng một slide giới thiệu.}
+\end{frame}
+
+% =====================================================================
+\section{Phần chung – mở đầu}
+\begin{frame}{1. Bài toán: phát hiện vật thể nhỏ trong ảnh drone}
+\centering
+\includegraphics[height=0.5\textheight]{v2_problem.jpg}
+\vspace{2pt}
+
+\begin{block}{Phát biểu}
+\centering
+$I\in\mathbb{R}^{H\times W\times 3}\ \longmapsto\ f_\theta(I)=\{(b_j,c_j,s_j)\}_{j=1}^{M},\quad
+b_j=(x_j,y_j,w_j,h_j),\ c_j\in\{1,\dots,10\},\ s_j\in[0,1]$
+\end{block}
+\ghichu{Mỗi vật cần một khung $b_j$, một lớp $c_j$ (người, ô tô, xe máy…) và độ tin cậy $s_j$. Ảnh VAL trên: 251 vật, 226 vật nhỏ hơn 32 px; khung cam là vật nhỏ hơn 16 px.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{1. Vì sao vật nhỏ khó}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{block}{Số liệu VisDrone (nhóm tự thống kê)}
+\small
+\begin{itemize}
+  \item Vật nhỏ ($\sqrt{wh}<32$ px): 60,5\,\% tập train, 68,6\,\% VAL.
+  \item Vật dưới 8 px: 6,0\,\% VAL, nhưng 13,0\,\% test-dev.
+  \item Dày đặc: trung bình 70,7 vật/ảnh ở VAL, có ảnh tới 317.
+  \item FPN mịn nhất (P3) có bước 8 px: vật 8×8 px chỉ chiếm \key{1 ô} đặc trưng.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.4]
+\draw[step=1,sgGrey!40,thin] (0,0) grid (8,6);
+\draw[sgBlue,very thick] (2,2) rectangle (6,6);
+\draw[sgAccent,very thick] (3,1) rectangle (7,5);
+\fill[sgBlue,opacity=0.2] (3,2) rectangle (6,5);
+\node[font=\scriptsize,sgBlue] at (2.2,6.5) {thật 8×8};
+\node[font=\scriptsize,sgAccent] at (7.2,0.5) {đoán lệch 2 px};
+\end{tikzpicture}\\[4pt]
+\small Lệch 2 px cả hai trục: $\mathrm{IoU}=\frac{36}{64+64-36}\approx0{,}39$\\
+Lệch 2 px một trục: $\mathrm{IoU}=0{,}6$
+\end{column}
+\end{columns}
+\ynghia{với vật nhỏ, lệch vài điểm ảnh là khung đã bị chấm sai: cần cả \emph{độ phân giải} lẫn \emph{nhãn chính xác}.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{2. Bài báo gốc: UAVGen (CVPR 2026) – kiến trúc}
+\centering
+\begin{tikzpicture}
+\node[bx,text width=2.2cm] (a) {Ảnh thật\\VisDrone};
+\node[bx,text width=2.2cm,right=0.4cm of a] (b) {\textbf{FRE-DP}\\chọn vùng};
+\node[bx,text width=2.2cm,right=0.4cm of b] (c) {\textbf{VPC-DM}\\sinh vùng mới};
+\node[bx,text width=2.2cm,right=0.4cm of c] (d) {\textbf{Label}\\\textbf{Refinement}};
+\node[bx,text width=2.2cm,right=0.4cm of d] (e) {Huấn luyện\\\textbf{GFL}};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
+\node[lb,below=0.1cm of b] {K-means trên tâm hộp, tìm vùng dày vật};
+\node[lb,below=0.1cm of c] {FLUX.1-dev + ControlNet, điều kiện là bố cục và nguyên mẫu vật};
+\node[lb,below=0.1cm of d] {mô hình đoán lại để chỉnh khung ảnh sinh};
+\node[lb,below=0.1cm of e] {ResNet-50 + FPN, giữ nguyên};
+\end{tikzpicture}
+\vspace{8pt}
+
+\raggedright
+\begin{itemize}
+  \item \key{Ý tưởng}: vật nhỏ ít và khó học, nên \emph{tạo thêm} vùng ảnh chứa nhiều vật nhỏ bằng mô hình khuếch tán, rồi ghép vào tập huấn luyện.
+  \item Bộ sinh huấn luyện trên GPU A800; sinh mất 8,8 giây mỗi ảnh. Bài báo chưa công bố mã nguồn.
+\end{itemize}
+\ghichu{Li và cộng sự, \emph{Visual Prototype Conditioned Focal Region Generation for UAV-Based Object Detection}, CVPR 2026.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{2. Dữ liệu và độ đo}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\begin{block}{VisDrone2019-DET}
+\small
+\begin{tabular}{@{}lrr@{}}
+Tập & Ảnh & Vật nhỏ \\
+\midrule
+Train & 6.471 & 60,5\,\% \\
+VAL & 548 & 68,6\,\% \\
+Test-dev & 1.610 & 67,7\,\% \\
+\end{tabular}\\[4pt]
+10 lớp: người đi bộ, người, xe đạp, ô tô, xe van, xe tải, xe ba bánh (2 loại), xe buýt, xe máy.
+\end{block}
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{block}{Độ đo (chuẩn COCO)}
+\small
+$\mathrm{IoU}=\dfrac{|A\cap B|}{|A\cup B|},\qquad P=\dfrac{TP}{TP+FP},\qquad R=\dfrac{TP}{TP+FN}$\\[4pt]
+$\mathrm{mAP}=\dfrac{1}{|C|\,|T|}\displaystyle\sum_{c\in C}\sum_{t\in T}\mathrm{AP}_{c,t}$\\[2pt]
+$C$: 10 lớp; $T=\{0{,}50;\,0{,}55;\dots;\,0{,}95\}$: 10 ngưỡng IoU.\\[3pt]
+\key{APs}: mAP chỉ tính vật có diện tích $<32^2$ px.
+\end{block}
+\end{column}
+\end{columns}
+\ynghia{khung đoán được tính đúng khi trùng khung thật đủ nhiều (IoU vượt ngưỡng $t$). mAP lấy trung bình trên 10 lớp và 10 ngưỡng, nên vừa đòi tìm \emph{đủ} vật vừa đòi khung \emph{khít}. Chỉ số nhóm quan tâm nhất là APs.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{2. Kết quả của bài báo}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tabular}{lccc}
+\toprule
+VAL, GFL-R50-FPN & mAP & AP50 & APs \\
+\midrule
+Chỉ ảnh thật & 24,5 & 42,1 & 15,4 \\
++ ảnh UAVGen & \textbf{25,9} & — & \textbf{16,7} \\
+\midrule
+Mức tăng & +1,4 & & +1,3 \\
+\bottomrule
+\end{tabular}\\[4pt]
+{\footnotesize\color{sgGrey}Bảng 1 của bài báo. Huấn luyện 12 epoch, lô 16, 8 GPU RTX 3080Ti.}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Nhận xét}
+\begin{itemize}
+  \item Chỉ đổi dữ liệu, giữ nguyên bộ phát hiện, vẫn tăng 1,4 mAP: dữ liệu tốt là đòn bẩy thật.
+  \item Chi phí cao: phải huấn luyện bộ sinh khuếch tán trên A800.
+  \item Không có mã, nhóm không thể dựng lại VPC-DM.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{3. Nhóm tham khảo gì và thay đổi gì}
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.9cm}}
+\toprule
+Khâu & UAVGen / kỹ thuật có sẵn & SAGE-UAV \\
+\midrule
+Chọn vùng & FRE-DP: vùng dày vật & \ci{1} \key{SC-FRS}: ưu tiên vật nhỏ, tránh cắt ngang vật; \ci{3} \key{EADA}: ưu tiên chỗ mô hình hay sai \\
+Tạo ảnh & VPC-DM (khuếch tán, A800) & \key{Copy-Paste mosaic}: ghép vùng ảnh thật, chỉ cần CPU \\
+Nhãn ảnh sinh & Label Refinement & \ci{2} \key{B1-v2}: chỉ dời khung khi dự đoán ổn định qua ảnh lật \\
+Phối trộn & Gộp vào tập train & \ci{4} \key{SN-SCS}: phân tầng, lấy mẫu mềm, 40\,\% \ensuremath{\rightarrow} 20\,\% \\
+Suy luận & SAHI: cắt lát khi chạy & Lát 2×2 + lọc mép + NMS; \key{DENS\_SF}: học thêm trên lát dày vật \\
+\bottomrule
+\end{tabular}
+\ghichu{Giữ nguyên bộ phát hiện GFL-R50-FPN và VisDrone để so sánh được với bài báo. SAHI, Copy-Paste, GFL là kỹ thuật kế thừa; phần đóng góp nằm ở cách chọn, gán nhãn và cấp dữ liệu.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{4. Baseline: GFL-R50-FPN}
+\centering
+\begin{tikzpicture}
+\node[bx,text width=1.8cm] (a) {Ảnh\\1333×800};
+\node[bx,right=0.45cm of a] (b) {\textbf{ResNet-50}\\trích đặc trưng};
+\node[bx,right=0.45cm of b] (c) {\textbf{FPN} P3–P7\\bước 8–128 px};
+\node[bx,right=0.45cm of c] (d) {\textbf{Đầu GFL}\\lớp + khung};
+\node[bx,right=0.45cm of d,text width=2.0cm] (e) {$(b_j,c_j,s_j)$};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
+\end{tikzpicture}
+\vspace{6pt}
+
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{block}{Hàm mất mát (Generalized Focal Loss)}
+\small
+$\mathrm{QFL}(\sigma)=-|y-\sigma|^{\beta}\big[(1-y)\log(1-\sigma)+y\log\sigma\big],\ \beta=2$\\[3pt]
+$\mathrm{DFL}=-\big[(y_{i+1}-y)\log S_i+(y-y_i)\log S_{i+1}\big]$\\[3pt]
+$\mathcal{L}=\mathcal{L}_{\mathrm{QFL}}+0{,}25\,\mathcal{L}_{\mathrm{DFL}}+2\,\mathcal{L}_{\mathrm{GIoU}}$
+\end{block}
+\end{column}
+\begin{column}{0.4\textwidth}
+\small
+\begin{itemize}
+  \item \key{QFL}: nhãn mềm $y$ = IoU của khung đoán, nên điểm tin cậy nói cả ``đúng lớp'' lẫn ``khung khít''.
+  \item \key{DFL}: mỗi cạnh khung là một phân bố trên các mức rời rạc, không phải một con số cứng.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{4. Baseline C0: cấu hình và so với bài báo}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\begin{block}{Huấn luyện C0}
+\small
+\begin{itemize}
+  \item MMDetection 3.3, 2×T4, lô 8, SGD LR 0,005.
+  \item 9.708 bước ($\approx$12 epoch), giảm LR ở bước 6.472 và 8.899.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.57\textwidth}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+VAL, toàn ảnh & mAP & AP50 & APs \\
+\midrule
+Bài báo (chỉ ảnh thật) & 24,5 & 42,1 & 15,4 \\
+C0, chấm như bài báo & 23,03 & 39,93 & 14,00 \\
+C0 seed 2027 & 23,09 & 40,12 & 14,01 \\
+C0, chấm nội bộ @100 & 21,38 & 35,77 & 12,52 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{4pt}
+\begin{block}{Vì sao C0 thấp hơn bài báo: đã kiểm tra}
+\small Đổi cách chấm: chênh từ 3,1 còn 1,5. Hai seed lệch 0,06. Dùng LR như bài báo còn \emph{giảm} 1,9 mAP. Phần còn lại ($\approx$1,4) chưa giải thích được; nghi do lô 16 trên 8 GPU.
+\end{block}
+\ynghia{nhóm so \emph{mức tăng} so với C0 của chính mình, cùng cách chấm, không so số tuyệt đối.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{5. Tổng quan SAGE-UAV}
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.45cm]
+\node[bx] (a) {Ảnh thật\\VisDrone};
+\node[hx,right=of a] (b) {\ci{1}\ci{3} SC-FRS\\EADA + mosaic\\{\footnotesize TV1}};
+\node[hx,right=of b] (c) {\ci{2} B1-v2\\sửa nhãn ảnh sinh\\{\footnotesize TV2}};
+\node[hx,right=of c] (d) {\ci{4} SN-SCS\\lịch phối trộn\\{\footnotesize TV2}};
+\node[bx,below=0.7cm of d] (e) {Huấn luyện\\GFL-R50-FPN};
+\node[hx,left=of e] (f) {Cắt lát 2×2\\+ DENS\_SF\\{\footnotesize TV1}};
+\node[bx,left=of f] (g) {$(b_j,c_j,s_j)$};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
+\draw[ar] (e)--(f); \draw[ar] (f)--(g);
+\end{tikzpicture}
+\vspace{2pt}
+
+\begin{block}{Bài toán tối ưu chính sách dữ liệu $\pi=(R,G,L,S)$}
+\centering\small
+$\displaystyle\max_{\pi}\ \mathrm{AP}_s\big(f_{\theta^\ast(\pi)};D_{\mathrm{val}}\big),\quad
+\theta^\ast(\pi)=\arg\min_\theta\ \mathcal{L}_{\mathrm{GFL}}\big(\theta;\,D_{\mathrm{fit}}\cup G(R),\,L,\,S\big)$\\[2pt]
+$R$: chọn vùng · $G$: bộ sinh · $L$: nhãn ảnh sinh · $S$: lịch trộn; kiến trúc và số bước giữ cố định.
+\end{block}
+\ghichu{Khung cam: phần nhóm thay đổi. Không đổi mạng, chỉ đổi \emph{mạng học từ dữ liệu nào, theo thứ tự nào}.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{5. Thiết lập thực nghiệm chung}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Tập & Ảnh & Vật nhỏ \\
+\midrule
+TRAIN-FIT & 5.474 & 58,5\,\% \\
+TRAIN-MONITOR & 997 & 67,9\,\% \\
+VAL & 548 & 68,6\,\% \\
+Test-dev & 1.610 & 67,7\,\% \\
+Mosaic R1 (TV2) & 750 & 76,5\,\% \\
+\bottomrule
+\end{tabular}\\[4pt]
+\footnotesize FIT/MONITOR tách theo chuỗi video. VAL để chọn cấu hình; test-dev chạy một lần sau khi đã chốt.
+\end{column}
+\begin{column}{0.53\textwidth}
+\begin{block}{Hai cách chấm (cùng file dự đoán)}
+\small
+\begin{itemize}
+  \item \key{@100 (nội bộ)}: giữ 100 khung điểm cao nhất mỗi ảnh, chung cho 10 lớp.
+  \item \key{Giao thức bài báo}: NMS 0,5, điểm $\ge0{,}05$, tối đa 3.000 khung, COCOeval mặc định.
+\end{itemize}
+C0: 21,38 (@100) và 23,03 (bài báo).
+\end{block}
+\small Ngân sách chung 9.708 bước, lô 8 trên 2×T4; khoảng tin cậy 95\,\% bằng bootstrap theo ảnh.
+\end{column}
+\end{columns}
+\ynghia{ảnh dày vật có hơn 100 vật nên @100 chấm khắt khe hơn. Mỗi bảng ghi rõ cách chấm, và chỉ so mức tăng trong cùng một cách chấm.}
+\end{frame}
+
+% =====================================================================
+\section{Phần TV1 – An Vi}
+\begin{frame}{Phần TV1 · Nguyễn Võ An Vi}
+\vspace{6pt}
+\begin{block}{Câu hỏi TV1 trả lời}
+Nên lấy \emph{vùng nào} của ảnh thật để tạo ảnh huấn luyện mới, và làm sao để mô hình \emph{nhìn rõ} vật nhỏ?
+\end{block}
+\vspace{4pt}
+\begin{enumerate}
+  \item \ci{1} SC-FRS: chọn vùng theo cỡ vật \hfill 6.1
+  \item Copy-Paste mosaic: tạo ảnh mới không cần GPU \hfill 6.2
+  \item \ci{3} EADA: bổ sung đúng chỗ mô hình hay sai \hfill 6.3
+  \item Kết quả chặng 1 \ensuremath{\rightarrow} chẩn đoán nút thắt \hfill 6.4
+  \item Cắt lát 2×2 + DENS\_SF và kết quả chặng 2–3 \hfill 6.5–6.7
+\end{enumerate}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{6.1. \ci{1} SC-FRS: chọn vùng theo cỡ vật \who{TV1 · An Vi}}
+\begin{block}{Trọng số vật $i$ và lợi ích của vùng $r$ khi đã chọn tập $S$}
+\small
+$w_i=1+\lambda_t\min\!\big(1,\tfrac{16}{\sqrt{a_i}}\big)+\lambda_r R(c_i)+\lambda_c\,\mathrm{ctx}(i,r)$\\[3pt]
+$G(r\mid S)=\sum_{i\in F(r)}w_i+\lambda_d N_{\mathrm{new}}-\lambda_o\max_{s\in S}\mathrm{IoU}(r,s)-\lambda_b N_{\mathrm{cut}}$
+\end{block}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\footnotesize
+$a_i$: diện tích vật; $R(c_i)$: độ hiếm của lớp; $F(r)$: vật nằm trọn trong $r$, chưa được phủ; $N_{\mathrm{cut}}$: số vật bị mép vùng cắt ngang.\\[3pt]
+Cửa sổ 256 px, bước 128; chọn tham lam (Lazy Greedy), tối đa 4 vùng/ảnh.
+\end{column}
+\begin{column}{0.58\textwidth}
+\centering
+\includegraphics[width=\linewidth]{v2_scfrs.png}\\
+{\footnotesize\color{sgGrey}Đo hình học trên TRAIN-FIT, chưa phải AP.}
+\end{column}
+\end{columns}
+\ynghia{vật càng nhỏ, càng hiếm thì vùng chứa nó càng đáng chọn; vùng trùng lặp hoặc cắt ngang vật bị trừ điểm.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{6.2. Bộ sinh Copy-Paste mosaic \who{TV1 · An Vi}}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\includegraphics[width=\linewidth]{mosaic_a11.jpg}\\
+{\footnotesize\color{sgGrey}Một ảnh mosaic thật của nhóm. Khung vàng: vật nhỏ.}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{Cách ghép}
+\small
+3×5 ô vùng 256 px \ensuremath{\rightarrow} ảnh 1280×768. Nhãn giữ nguyên, chỉ dịch tọa độ:\\[3pt]
+\centering $(x,y)\mapsto(x-u_0+u_1,\ y-v_0+v_1)$\\[3pt]
+\raggedright $(u_0,v_0)$: góc vùng trong ảnh gốc; $(u_1,v_1)$: góc ô trong mosaic. Khung bị mép ô cắt \ensuremath{\rightarrow} \texttt{iscrowd} (không tính loss).
+\end{block}
+\small 750 ảnh trong 108 giây trên CPU; 168.089 khung được chép.
+\end{column}
+\end{columns}
+\ynghia{thay vì ``vẽ'' vật mới, nhóm cắt những vùng thật nhiều vật nhỏ và ghép lại, nên nhãn luôn đúng vị trí và không cần GPU. Đổi lại, không tạo ra ngoại hình hay ánh sáng mới như UAVGen.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{6.3. \ci{3} EADA: bổ sung dữ liệu theo lỗi của mô hình \who{TV1 · An Vi}}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Bảng lỗi 10 lớp × 4 cỡ (đo ngoài mẫu)}
+\small
+$e_g=\dfrac{FN_g+0{,}5\,LOC_g+CLS_g+k\,\bar e}{N_g+k},\quad k=10$\\[4pt]
+$q_g\propto\pi_g\,e_g\ (\text{chặn } 0{,}15),\qquad p_g=0{,}75\,q_g+0{,}25\,\pi_g$
+\end{block}
+\footnotesize $g$: một ô (lớp, cỡ); $FN$: bỏ sót; $LOC$: sai vị trí; $CLS$: sai lớp; $\pi_g$: tỷ lệ tự nhiên của ô; $p_g$: tỷ lệ dữ liệu sinh dành cho ô $g$. Mô hình học trên FIT, đo lỗi trên MONITOR (tách theo video).
+\ynghia{ô nào mô hình sai nhiều thì được cấp thêm dữ liệu, nhưng vẫn giữ 25\,\% theo phân bố gốc để không lệch. Phát hiện: xe đạp, người đi bộ dưới 16 px bị bỏ sót 95–98\,\%.}
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{v2_error_map.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{6.4. Kết quả chặng 1: thêm ảnh mosaic ở cỡ gốc \who{TV1 · An Vi}}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+VAL, toàn ảnh & @100 mAP / APs & mAP (bài báo) & $\Delta$ vs C0 [KTC 95\,\%] \\
+\midrule
+C0 (chỉ ảnh thật) & 21,38 / 12,52 & 23,03 & — \\
+R1: vùng ngẫu nhiên & 21,32 / 12,69 & 23,02 & $-0{,}01$ [$-0{,}30$; 0,24] \\
+\textbf{A1-1: theo mật độ, s2026} & \textbf{21,79 / 13,10} & \textbf{23,59} & \textbf{+0,55 [0,28; 0,77]} \\
+A1-1 s2027 & 21,59 / 13,09 & 23,30 & +0,26 [$-0{,}03$; 0,60] \\
+A1-3: \ci{1} SC-FRS & 21,70 / 12,99 & 23,45 & vs A1-1: $-0{,}14$ \\
+A3: \ci{3} EADA, 2 seed & 21,8 / 13,1 & — & — \\
+\bottomrule
+\end{tabular}
+\raggedright
+\ynghia{chọn vùng có chủ đích tốt hơn chọn bừa, nhưng mức tăng nhỏ. SC-FRS và EADA tốt về hình học mà không tăng AP; cả gấp đôi số mosaic hay đổi hàm mất mát (NWD) cũng kẹt APs khoảng 13. Kết luận: nút thắt là \emph{độ phân giải}, không phải lượng dữ liệu \ensuremath{\rightarrow} hướng mới ở 6.5.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{6.5. Hướng mới: cắt lát 2×2 và DENS\_SF \who{TV1 · An Vi}}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85]
+\fill[sgBody] (0,0) rectangle (4,2.4);
+\fill[sgBlue!20] (1.78,0) rectangle (2.22,2.4);
+\fill[sgBlue!20] (0,1.07) rectangle (4,1.33);
+\draw[sgBlue,thick] (0,0) rectangle (2.22,1.33);
+\draw[sgBlue,thick] (1.78,0) rectangle (4,1.33);
+\draw[sgBlue,thick] (0,1.07) rectangle (2.22,2.4);
+\draw[sgBlue,thick] (1.78,1.07) rectangle (4,2.4);
+\draw[sgAccent,thick,dashed] (2.08,0.95) rectangle (2.4,1.2);
+\end{tikzpicture}\\[3pt]
+{\footnotesize\color{sgGrey}4 lát chồng 20\,\% + 1 lượt toàn ảnh. Khung cam nét đứt: chạm mép lát, bị bỏ.}
+\end{column}
+\begin{column}{0.62\textwidth}
+\begin{block}{Suy luận (kế thừa SAHI, nhóm chỉnh cách gộp)}
+\small Cạnh lát $\lceil n/1{,}8\rceil$ \ensuremath{\rightarrow} vật phóng $\approx1{,}8\times$. Đưa khung về ảnh gốc:
+$[x_1+u,\ y_1+v,\ x_2+u,\ y_2+v]$; bỏ khung chạm mép \emph{trong} 2 px; gộp bằng NMS theo lớp (IoU 0,6).
+\end{block}
+\begin{block}{DENS\_SF: học thêm trên lát (phần của TV1)}
+\small +4.854 bước từ mô hình A1-1. Mỗi ảnh lấy 1 lát: \key{75\,\% là lát nhiều vật nhất}, 25\,\% ngẫu nhiên. So với lát ngẫu nhiên: +65\,\% nhãn, +86\,\% vật dưới 16 px.
+\end{block}
+\end{column}
+\end{columns}
+\ynghia{mô hình nhìn ảnh qua ``kính lúp'' 1,8 lần, và được luyện trên chính những mảnh dày vật nhất nên quen với cỡ phóng đó.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{6.6. Kết quả chặng 2: phóng bao nhiêu, gộp thế nào \who{TV1 · An Vi}}
+\centering
+\includegraphics[width=0.72\linewidth]{v2_zoom.png}
+\vspace{2pt}
+
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Cách gộp (SF\_T, VAL @100) & mAP / APs \\
+\midrule
+\textbf{NMS 0,6 + lọc mép 2 px} & \textbf{25,82 / 18,27} \\
+Tắt lọc mép & $-0{,}46$ / $-0{,}30$ \\
+GreedyNMM (mặc định SAHI) & $-3{,}10$ / $-1{,}90$ \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.49\textwidth}
+\small
+\begin{itemize}
+  \item Phóng 1,8 lần giúp; phóng 2,6 lần lại hại vì mô hình chưa quen cỡ đó.
+  \item Học thêm trên lát (SF\_T) hơn hẳn học thêm trên toàn ảnh (SF\_C) cùng số bước.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{6.7. Kết quả chặng 3: mức tăng của TV1 đến từ đâu \who{TV1 · An Vi}}
+\centering
+\includegraphics[width=0.74\linewidth]{v2_tv1_steps.png}
+\raggedright
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}
+  \item DENS\_SF: \key{26,29 / 18,90} trên VAL, \key{21,31 / 12,80} trên test-dev (TB 2 seed).
+  \item DENS\_SF $-$ SF\_T: +0,52 [0,29; 0,73] và +0,37 [0,14; 0,62] trên VAL.
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\small Phần lớn mức tăng đến từ cắt lát và học thêm trên lát. Phần do chọn dữ liệu của TV1 (A1-1 + DENS\_SF) khoảng +0,8 mAP; trên test-dev nhỏ hơn và chưa khác 0.
+\end{column}
+\end{columns}
+\ghichu{Cách chấm @100. Tổng: 21,38 \ensuremath{\rightarrow} 26,29 (+4,91) trên VAL; +3,82 trên test-dev. Dùng thêm 50\,\% bước và 5 lượt chạy mỗi ảnh.}
+\end{frame}
+
+% =====================================================================
+\section{Phần TV2 – Minh Triết}
+\begin{frame}{Phần TV2 · Nguyễn Minh Triết}
+\vspace{6pt}
+\begin{block}{Nối từ TV1 sang TV2}
+\small Ảnh mosaic của TV1 mang nhãn chép từ VisDrone, vốn có thể lệch vài px; với vật nhỏ, lệch 2 px đã đủ chấm sai (slide 4). Ảnh mosaic cũng khác ảnh thật, nên cần quyết định trộn hai loại theo tỷ lệ nào.
+\end{block}
+\begin{block}{Câu hỏi TV2 trả lời}
+\small Sửa nhãn ảnh mosaic thế nào cho an toàn, và \emph{trộn} ảnh mosaic với ảnh thật theo lịch nào?
+\end{block}
+\small Dữ liệu: 750 ảnh mosaic R1 (cùng bộ sinh của TV1, vùng ngẫu nhiên). \key{Mô hình thầy} R0\_fit: GFL học trên TRAIN-FIT, dùng để đoán lại các ảnh này.
+\begin{enumerate}
+  \item \ci{2} B1-v2 và bài học từ B1-v1 \hfill 7.1–7.2
+  \item Lịch trộn cũ B2 và \ci{4} SN-SCS \hfill 7.3–7.4
+  \item Kết quả TV2 \hfill 7.5–7.6
+\end{enumerate}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{7.1. \ci{2} B1-v2: hiệu chỉnh nhãn ảnh sinh \who{TV2 · Minh Triết}}
+\begin{block}{Điểm ghép nhãn gốc $a$ với dự đoán $b$ của mô hình thầy}
+\small
+$S=0{,}6\,\mathrm{IoU}(a,b)+0{,}4\exp\!\Big(-\dfrac{d(c_a,c_b)^2}{2(0{,}5\,s_a)^2}\Big),\quad s_a=\max\!\big(1,\sqrt{\mathrm{area}(a)}\big)$
+\quad {\footnotesize nhận khi $S\ge0{,}42$}
+\end{block}
+\begin{columns}[T]
+\begin{column}{0.64\textwidth}
+\begin{block}{Cổng ổn định ảnh lật ngang và quyết định}
+\footnotesize Đưa dự đoán trên ảnh lật về: $[x_1,y_1,x_2,y_2]\mapsto[W-x_2,\,y_1,\,W-x_1,\,y_2]$. Ổn định khi IoU $\ge0{,}5$, lệch tâm chuẩn hóa $\le0{,}5$, chênh điểm $\le0{,}2$.\\
+\textbf{KEEP} nếu IoU $\ge0{,}88$; \textbf{ADJUST} nếu tin cậy $\ge0{,}7$ và ổn định; còn lại \textbf{REVIEW} (giữ nhãn gốc).
+\end{block}
+\footnotesize Ví dụ: khung 8×8 lệch 2 px có IoU 0,6 nhưng $S\approx0{,}71$.
+\end{column}
+\begin{column}{0.33\textwidth}
+\centering
+\includegraphics[height=0.33\textheight]{v2_relabel.jpg}\\
+{\scriptsize\color{sgGrey}Đỏ: khung gốc. Xanh: khung đã sửa.}
+\end{column}
+\end{columns}
+\ynghia{chia lệch tâm theo cỡ vật để vật nhỏ không bị phạt oan; chỉ sửa khi thầy chắc chắn \emph{và} ổn định qua ảnh lật. Sửa 6,7\,\% số khung, không xóa nhãn nào.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{7.2. Vì sao cần B1-v2: rút kinh nghiệm từ B1-v1 \who{TV2 · Minh Triết}}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{B1-v1: loại ảnh còn khung REVIEW}
+\small Kết quả: \key{0/750} ảnh được giữ.\\[3pt]
+Nguyên nhân: mô hình thầy chỉ xuất tối đa 100 khung/ảnh, trong khi ảnh mosaic trung bình có 135,9 vật (608/750 ảnh có hơn 100).
+\end{block}
+\small ``Thầy không thấy'' không có nghĩa là ``nhãn sai''. B1-v2 vì vậy chỉ \emph{sửa tọa độ}, không bao giờ xóa nhãn.
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{v2_flip_gate.png}
+\end{column}
+\end{columns}
+\ynghia{thêm thang đo theo cỡ mà không có cổng lật thì khung bị dời xa tới 78,7 px; có cổng lật, mức dời lớn nhất còn 37,6 px và số vật tí hon bị sửa giảm một nửa.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{7.3. Lịch trộn cũ (B2): lọc theo điểm chất lượng \who{TV2 · Minh Triết}}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{block}{Điểm chất lượng của ảnh sinh}
+\small
+$q_i=0{,}50\,q_{\mathrm{label}}+0{,}35\,q_{\mathrm{cons}}+0{,}15\,q_{\mathrm{bal}}$\\[3pt]
+\footnotesize $q_{\mathrm{label}}$: tỷ lệ khung KEEP/ADJUST; $q_{\mathrm{cons}}$: độ ổn định qua ảnh lật; $q_{\mathrm{bal}}$: ưu tiên lớp hiếm.
+\end{block}
+\small B2 cũ giữ 25\,\% ảnh có $q$ cao nhất (188/750) và tăng rồi giảm tỷ lệ ảnh sinh (13 \ensuremath{\rightarrow} 47 \ensuremath{\rightarrow} 13\,\%).
+\end{column}
+\begin{column}{0.52\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{v2_b2_bias.png}
+\end{column}
+\end{columns}
+\ynghia{ảnh càng nhiều vật nhỏ thì mô hình thầy càng khó đoán nên $q$ càng thấp. Lọc theo $q$ vô tình loại đúng những ảnh khó cần học (ảnh được giữ có 32,7 vật tí hon, ảnh bị loại 60,7).}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{7.4. \ci{4} SN-SCS: lịch phối trộn phân tầng \who{TV2 · Minh Triết}}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{block}{Lấy mẫu mềm trong từng tầng $g$}
+\small
+$z_i=\dfrac{q_i-\mu_g}{\sigma_g+10^{-6}},\qquad p_{i\mid g}=0{,}5\,\dfrac{e^{z_i}}{\sum_{j\in g}e^{z_j}}+\dfrac{0{,}5}{|g|}$\\[4pt]
+$C_{\max}=\Big\lceil1{,}5\cdot\dfrac{23.299}{750}\Big\rceil=47$
+\end{block}
+\footnotesize 3 tầng × 250 ảnh theo tỷ lệ vật nhỏ; tỷ lệ ảnh sinh trong lô giảm 40\,\% \ensuremath{\rightarrow} 20\,\% qua 12 giai đoạn; tổng đúng 23.299 lượt như lịch Fixed 30\,\%.
+\end{column}
+\begin{column}{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth]{v2_schedules.png}
+\end{column}
+\end{columns}
+\ynghia{giữ đủ 750 ảnh và so điểm $q$ \emph{trong cùng tầng}, nên ảnh nhiều vật nhỏ không bị loại; một nửa xác suất chia đều để ảnh nào cũng được học, và không ảnh nào lặp quá 47 lần. Đầu khóa học dùng nhiều ảnh sinh, cuối khóa quay về ảnh thật.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{7.5. Kết quả các lượt huấn luyện \who{TV2 · Minh Triết}}
+\begin{columns}[c]
+\begin{column}{0.58\textwidth}
+\centering
+\includegraphics[width=\linewidth]{v2_tv2.png}
+\end{column}
+\begin{column}{0.4\textwidth}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+So với Fixed & mAP & APs \\
+\midrule
+E3: \ci{2} B1-v2 & +0,2 & +0,3 \\
+E4: \ci{4} SN-SCS & 0,0 & +0,4 \\
+COMB-B: E3 + E4 & $-0{,}1$ & +0,1 \\
+B2 cũ & $-2{,}2$ & $-1{,}9$ \\
+\bottomrule
+\end{tabular}\\[4pt]
+E3 còn tăng AP75 +0,5: khung khít hơn.
+\end{column}
+\end{columns}
+\ynghia{sửa nhãn thận trọng giúp khung khít hơn; lịch mới phục hồi 2,3 APs so với cách lọc cũ. Ghép hai cải tiến chưa cộng thêm được (1 seed).}
+\ghichu{Fixed: trộn đều 30\,\% ảnh sinh, cùng số bước và số lượt ảnh sinh. Chấm toàn ảnh trên VAL, seed 2026.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{7.6. Tách nguyên nhân và chấm mù nhãn \who{TV2 · Minh Triết}}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{block}{Thí nghiệm 2×2 (mAP / APs)}
+\small
+\begin{tabular}{@{}lcc@{}}
+ & Cố định & Tăng–giảm \\
+\midrule
+Đủ 750 ảnh & 19,0 / 11,4 & 18,4 / 11,3 \\
+188 ảnh theo $q$ & 16,9 / 9,7 & 16,8 / 9,5 \\
+\end{tabular}\\[4pt]
+Lọc theo $q$: $-1{,}7$ đến $-1{,}8$ APs. Đổi lịch: chỉ $-0{,}1$ đến $-0{,}2$.
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Chấm mù 50 khung đã sửa}
+\small
+\begin{tabular}{@{}lr@{}}
+Khung đã sửa tốt hơn & 24 \\
+Khung gốc tốt hơn & 19 \\
+Ngang nhau / không chắc & 7 \\
+\end{tabular}\\[4pt]
+\footnotesize Một người chấm, không biết khung nào là bản sửa.
+\end{block}
+\end{column}
+\end{columns}
+\ynghia{thủ phạm làm giảm điểm là \emph{việc lọc ảnh}, không phải hình dạng lịch, đúng như phân tích thiên lệch ở 7.3. Bản sửa nhãn được ưa hơn nhưng chưa áp đảo, nên B1-v2 được thiết kế bảo thủ là hợp lý.}
+\end{frame}
+
+% =====================================================================
+\section{Phần chung – kết}
+\begin{frame}{8.1. Tích hợp TV1 + TV2}
+\centering
+\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Mô hình (@100, 1 seed) & Thành phần & VAL mAP / APs & Test-dev mAP / APs \\
+\midrule
+K34 Fixed & lịch 30\,\% đều & 18,98 / 11,38 & 15,52 / 7,53 \\
+K38 & \ci{2} B1-v2 & 19,23 / 11,87 & 15,71 / 7,68 \\
+SAGE\_INT (cắt lát) & A1-1 + lịch cooloff & 22,42 / 15,58 & 19,02 / 11,44 \\
+\textbf{SAGE\_FINAL\_SF (cắt lát)} & SAGE\_INT + DENS\_SF & \textbf{26,29 / 18,77} & \textbf{21,19 / 12,76} \\
+\bottomrule
+\end{tabular}
+\raggedright
+\begin{itemize}
+  \item Ghép được hai phần vào một pipeline chạy đầu–cuối trên GPU; đây là mô hình dùng trong demo.
+  \item SAGE\_FINAL\_SF ngang DENS\_SF: thêm lịch trộn chưa cộng thêm độ chính xác.
+\end{itemize}
+\ghichu{Cooloff (TB 12\,\% ảnh sinh, giảm về 0) khác SN-SCS. Nhóm chưa huấn luyện mô hình bật đủ cả bốn cải tiến.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{8.2. So sánh với baseline và bài báo (VAL, cách chấm của bài báo)}
+\centering
+\includegraphics[width=0.74\linewidth]{v2_final_compare.png}
+\raggedright
+\begin{itemize}
+  \item \key{Cùng điều kiện, chỉ thêm dữ liệu}: A1-1 $-$ C0 = +0,58 / +0,28 mAP (2 seed); UAVGen +1,4. Ảnh khuếch tán vẫn hơn ảnh ghép.
+  \item \key{Toàn hệ thống}: 29,92 mAP, 22,58 APs; hơn C0 cùng cắt lát +4,63 / +4,74.
+  \item Không so thẳng 29,9 với 25,9: nhóm học thêm 50\,\% bước và chạy 5 lượt mỗi ảnh.
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{8.3. Chi phí}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+Hạng mục & UAVGen (theo bài báo) & SAGE-UAV (đo trên Kaggle) \\
+\midrule
+Bộ sinh & ControlNet, GPU A800 & Không cần huấn luyện \\
+Sinh dữ liệu & 8,8 giây/ảnh trên GPU H20 & 750 ảnh trong 108 giây, CPU \\
+Huấn luyện bộ phát hiện & 12 epoch, 8×RTX 3080Ti & C0 5.462 s; FINAL 8.587 s (1,57×) trên 2×T4 \\
+Suy luận / ảnh & 1 lượt toàn ảnh & 0,12 s toàn ảnh; 0,60 s cắt lát (T4) \\
+\bottomrule
+\end{tabular}
+\raggedright
+\ynghia{nhóm bỏ được GPU ở khâu sinh dữ liệu, đổi lại thời gian huấn luyện tăng khoảng 1,5 lần và chạy chậm khoảng 5 lần. Bài báo không công bố đủ số giờ GPU nên nhóm không kết luận tổng chi phí rẻ hơn.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{8.4. Kết quả trên một ảnh VAL}
+\centering
+\includegraphics[width=0.94\linewidth]{v2_c0_vs_sage.jpg}\\[2pt]
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering
+\key{C0 (baseline)}\\ tìm đúng 110 / 317 vật, báo nhầm 49
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\key{SAGE-UAV}\\ tìm đúng 192 / 317 vật, báo nhầm 116
+\end{column}
+\end{columns}
+\ghichu{Xanh: vật tìm đúng. Đỏ: vật bị bỏ sót. Ngưỡng tin cậy 0,4. SAGE-UAV tìm thêm nhiều vật nhỏ nhưng cũng báo nhầm nhiều hơn.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{9. Demo trực tiếp}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Chức năng}
+\begin{itemize}
+  \item Tải ảnh drone bất kỳ hoặc dán link ảnh trên mạng.
+  \item SAGE\_FINAL\_SF + cắt lát 2×2 chạy cạnh baseline C0.
+  \item Ảnh VAL có nhãn: đếm tìm đúng, báo nhầm, bỏ sót.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Đo trên 11 ảnh VAL (ngưỡng 0,4)}
+\small
+\begin{tabular}{@{}lcc@{}}
+ & Precision & Recall \\
+C0 & 0,68 & 0,32 \\
+SAGE-UAV & 0,67 & 0,48 \\
+\end{tabular}
+\end{block}
+\end{column}
+\end{columns}
+\ghichu{Streamlit, chạy CPU khoảng 20 giây mỗi ảnh. Ảnh lớn hơn 2.000 px được thu về cỡ gần VisDrone trước khi cắt lát.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{10. Kết luận}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{TV1 · An Vi}
+\small
+\begin{itemize}
+  \item Chọn vùng theo mật độ hơn ngẫu nhiên (+0,55, KTC khác 0 ở 1 seed); SC-FRS, EADA tốt về hình học, chưa tăng AP.
+  \item Chẩn đoán nút thắt độ phân giải \ensuremath{\rightarrow} cắt lát + DENS\_SF: 21,38 \ensuremath{\rightarrow} 26,29 mAP (VAL).
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{TV2 · Minh Triết}
+\small
+\begin{itemize}
+  \item Tìm ra lỗi của B1-v1 (0/750) và thiên lệch của B2 cũ ($r=-0{,}54$).
+  \item B1-v2: AP75 +0,5; SN-SCS: +2,3 APs so với B2 cũ, +0,4 so với Fixed.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{4pt}
+\begin{block}{Chung}
+\small Cải tiến dữ liệu nhẹ cho mức tăng nhỏ nhưng có thật, không cần GPU để sinh ảnh; bước nhảy lớn đến từ khớp thang đo. Mô hình cuối: 23,0 \ensuremath{\rightarrow} 29,9 mAP, 14,0 \ensuremath{\rightarrow} 22,6 APs (VAL, cách chấm của bài báo).
+\end{block}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{10. Hạn chế và hướng phát triển}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Hạn chế}
+\small
+\begin{itemize}
+  \item Không dựng lại bộ sinh khuếch tán; C0 thấp hơn bài báo $\approx$1,4 mAP chưa rõ lý do.
+  \item Chưa có mô hình bật đủ \ci{1}\ci{2}\ci{3}\ci{4}.
+  \item TV2 và mô hình cuối mới 1 seed; test-dev của TV2 chưa đo.
+  \item Cắt lát chậm khoảng 5 lần.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Hướng phát triển}
+\small
+\begin{itemize}
+  \item Huấn luyện mô hình đủ bốn cải tiến, nhiều seed.
+  \item Cắt lát động: chỉ cắt ảnh dày vật để giảm độ trễ.
+  \item Thử bộ sinh khuếch tán nhẹ hoặc thêm tầng P2 cho vật tí hon.
+  \item Thêm người chấm và nhãn tham chiếu cho B1-v2.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{8pt}
+\centering \Large Cảm ơn thầy đã lắng nghe!
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Tài liệu tham khảo}
+\small
+\begin{enumerate}
+  \item Li et al., \emph{Visual Prototype Conditioned Focal Region Generation for UAV-Based Object Detection} (UAVGen), CVPR 2026.
+  \item Zhu et al., \emph{Detection and Tracking Meet Drones Challenge} (VisDrone), TPAMI 2021.
+  \item Li et al., \emph{Generalized Focal Loss} (GFL), NeurIPS 2020; Lin et al., \emph{Feature Pyramid Networks}, CVPR 2017.
+  \item Akyon et al., \emph{Slicing Aided Hyper Inference} (SAHI), ICIP 2022.
+  \item Ghiasi et al., \emph{Simple Copy-Paste is a Strong Data Augmentation Method}, CVPR 2021.
+  \item Cui et al., \emph{Class-Balanced Loss Based on Effective Number of Samples}, CVPR 2019.
+\end{enumerate}
+\vspace{6pt}
+{\footnotesize\color{sgGrey}Mã nguồn và nhật ký thực nghiệm: \texttt{github.com/trietnguyeminh/SAGE-UAV}.}
+\end{frame}
+
+\end{document}

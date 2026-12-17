@@ -1,0 +1,479 @@
+{
+  "generated_at_epoch": 1797438490,
+  "elapsed_sec": 220.2,
+  "complexity": {
+    "gfl_fpn": {
+      "params": 32279187,
+      "params_m": 32.279,
+      "standard_1344x800": {
+        "input_hw": [
+          800,
+          1344
+        ],
+        "torch_ops_gflops": 428.74,
+        "carafe_reassemble_gflops": 0.0,
+        "total_gflops": 428.74
+      },
+      "hr_2016x1216": {
+        "input_hw": [
+          1216,
+          2016
+        ],
+        "torch_ops_gflops": 977.19,
+        "carafe_reassemble_gflops": 0.0,
+        "total_gflops": 977.19
+      },
+      "hr_to_std_flop_ratio": 2.279
+    },
+    "gfl_dgqp": {
+      "params": 32280596,
+      "params_m": 32.281,
+      "standard_1344x800": {
+        "input_hw": [
+          800,
+          1344
+        ],
+        "torch_ops_gflops": 428.8,
+        "carafe_reassemble_gflops": 0.0,
+        "total_gflops": 428.8
+      },
+      "hr_2016x1216": {
+        "input_hw": [
+          1216,
+          2016
+        ],
+        "torch_ops_gflops": 977.33,
+        "carafe_reassemble_gflops": 0.0,
+        "total_gflops": 977.33
+      },
+      "hr_to_std_flop_ratio": 2.279
+    },
+    "gfl_carafe": {
+      "params": 37884707,
+      "params_m": 37.885,
+      "standard_1344x800": {
+        "input_hw": [
+          800,
+          1344
+        ],
+        "torch_ops_gflops": 432.23,
+        "carafe_reassemble_gflops": 0.29,
+        "total_gflops": 432.52
+      },
+      "hr_2016x1216": {
+        "input_hw": [
+          1216,
+          2016
+        ],
+        "torch_ops_gflops": 985.01,
+        "carafe_reassemble_gflops": 0.65,
+        "total_gflops": 985.66
+      },
+      "hr_to_std_flop_ratio": 2.279
+    },
+    "gfl_carafe_dgqp": {
+      "params": 37886116,
+      "params_m": 37.886,
+      "standard_1344x800": {
+        "input_hw": [
+          800,
+          1344
+        ],
+        "torch_ops_gflops": 432.29,
+        "carafe_reassemble_gflops": 0.29,
+        "total_gflops": 432.58
+      },
+      "hr_2016x1216": {
+        "input_hw": [
+          1216,
+          2016
+        ],
+        "torch_ops_gflops": 985.14,
+        "carafe_reassemble_gflops": 0.65,
+        "total_gflops": 985.79
+      },
+      "hr_to_std_flop_ratio": 2.279
+    },
+    "gfl_p2": {
+      "params": 32935060,
+      "params_m": 32.935,
+      "standard_1344x800": {
+        "input_hw": [
+          800,
+          1344
+        ],
+        "torch_ops_gflops": 1175.15,
+        "carafe_reassemble_gflops": 0.0,
+        "total_gflops": 1175.15
+      },
+      "hr_2016x1216": {
+        "input_hw": [
+          1216,
+          2016
+        ],
+        "torch_ops_gflops": 2679.01,
+        "carafe_reassemble_gflops": 0.0,
+        "total_gflops": 2679.01
+      },
+      "hr_to_std_flop_ratio": 2.28
+    },
+    "gfl_carafe_p2": {
+      "params": 38614728,
+      "params_m": 38.615,
+      "standard_1344x800": {
+        "input_hw": [
+          800,
+          1344
+        ],
+        "torch_ops_gflops": 1181.13,
+        "carafe_reassemble_gflops": 1.15,
+        "total_gflops": 1182.28
+      },
+      "hr_2016x1216": {
+        "input_hw": [
+          1216,
+          2016
+        ],
+        "torch_ops_gflops": 2692.49,
+        "carafe_reassemble_gflops": 2.61,
+        "total_gflops": 2695.11
+      },
+      "hr_to_std_flop_ratio": 2.28
+    }
+  },
+  "kaggle_2xT4_telemetry": {
+    "hr_dens": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 5987.8,
+      "median_iter_time_s": 1.2137,
+      "max_memory_mb": 10793,
+      "infer_val_548": {
+        "standard/val/full": {
+          "wall_seconds_2xT4_548imgs": 114.6,
+          "ms_per_img_2xT4": 209.1
+        },
+        "standard/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 290.9,
+          "ms_per_img_2xT4": 530.8
+        },
+        "large/val/full": {
+          "wall_seconds_2xT4_548imgs": 158.2,
+          "ms_per_img_2xT4": 288.7
+        },
+        "large/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 504.5,
+          "ms_per_img_2xT4": 920.6
+        }
+      }
+    },
+    "b2_dgqp": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 6077.8,
+      "median_iter_time_s": 1.2352,
+      "max_memory_mb": 10970,
+      "infer_val_548": {
+        "standard/val/full": {
+          "wall_seconds_2xT4_548imgs": 113.1,
+          "ms_per_img_2xT4": 206.4
+        },
+        "standard/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 293.4,
+          "ms_per_img_2xT4": 535.4
+        },
+        "large/val/full": {
+          "wall_seconds_2xT4_548imgs": 153.1,
+          "ms_per_img_2xT4": 279.4
+        },
+        "large/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 500.5,
+          "ms_per_img_2xT4": 913.3
+        },
+        "large_soft/val/full": {
+          "wall_seconds_2xT4_548imgs": 188.8,
+          "ms_per_img_2xT4": 344.5
+        },
+        "large_soft/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 530.8,
+          "ms_per_img_2xT4": 968.6
+        }
+      }
+    },
+    "b1_carafe": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 6147.9,
+      "median_iter_time_s": 1.2463,
+      "max_memory_mb": 11001,
+      "infer_val_548": {
+        "standard/val/full": {
+          "wall_seconds_2xT4_548imgs": 110.9,
+          "ms_per_img_2xT4": 202.4
+        },
+        "standard/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 286.5,
+          "ms_per_img_2xT4": 522.8
+        },
+        "large/val/full": {
+          "wall_seconds_2xT4_548imgs": 153.2,
+          "ms_per_img_2xT4": 279.6
+        },
+        "large/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 497.3,
+          "ms_per_img_2xT4": 907.5
+        },
+        "large_soft/val/full": {
+          "wall_seconds_2xT4_548imgs": 195.4,
+          "ms_per_img_2xT4": 356.6
+        },
+        "large_soft/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 528.4,
+          "ms_per_img_2xT4": 964.2
+        }
+      }
+    },
+    "e197_carafe_dgqp": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 6618.6,
+      "median_iter_time_s": 1.3436,
+      "max_memory_mb": 11180,
+      "infer_val_548": {
+        "standard/val/full": {
+          "wall_seconds_2xT4_548imgs": 113.1,
+          "ms_per_img_2xT4": 206.4
+        },
+        "standard/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 299.2,
+          "ms_per_img_2xT4": 546.0
+        },
+        "large/val/full": {
+          "wall_seconds_2xT4_548imgs": 157.6,
+          "ms_per_img_2xT4": 287.6
+        },
+        "large/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 524.2,
+          "ms_per_img_2xT4": 956.6
+        },
+        "large_soft/val/full": {
+          "wall_seconds_2xT4_548imgs": 195.3,
+          "ms_per_img_2xT4": 356.4
+        },
+        "large_soft/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 552.8,
+          "ms_per_img_2xT4": 1008.8
+        }
+      }
+    },
+    "a1_ms": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 5492.3,
+      "median_iter_time_s": 1.1131,
+      "max_memory_mb": 10058,
+      "infer_val_548": {
+        "standard/val/full": {
+          "wall_seconds_2xT4_548imgs": 116.3,
+          "ms_per_img_2xT4": 212.2
+        },
+        "standard/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 294.2,
+          "ms_per_img_2xT4": 536.9
+        },
+        "large/val/full": {
+          "wall_seconds_2xT4_548imgs": 156.6,
+          "ms_per_img_2xT4": 285.8
+        },
+        "large/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 512.2,
+          "ms_per_img_2xT4": 934.7
+        },
+        "large_soft/val/full": {
+          "wall_seconds_2xT4_548imgs": 199.2,
+          "ms_per_img_2xT4": 363.5
+        },
+        "large_soft/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 540.1,
+          "ms_per_img_2xT4": 985.6
+        }
+      }
+    },
+    "e196_snip_ms": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 5182.1,
+      "median_iter_time_s": 1.0449,
+      "max_memory_mb": 10057,
+      "infer_val_548": {
+        "standard/val/full": {
+          "wall_seconds_2xT4_548imgs": 115.2,
+          "ms_per_img_2xT4": 210.2
+        },
+        "standard/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 283.5,
+          "ms_per_img_2xT4": 517.3
+        },
+        "large/val/full": {
+          "wall_seconds_2xT4_548imgs": 155.6,
+          "ms_per_img_2xT4": 283.9
+        },
+        "large/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 480.5,
+          "ms_per_img_2xT4": 876.8
+        },
+        "large_soft/val/full": {
+          "wall_seconds_2xT4_548imgs": 192.3,
+          "ms_per_img_2xT4": 350.9
+        },
+        "large_soft/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 517.6,
+          "ms_per_img_2xT4": 944.5
+        }
+      }
+    },
+    "e198_rfla": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 5707.6,
+      "median_iter_time_s": 1.157,
+      "max_memory_mb": 10011,
+      "infer_val_548": {
+        "standard/val/full": {
+          "wall_seconds_2xT4_548imgs": 147.0,
+          "ms_per_img_2xT4": 268.2
+        },
+        "standard/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 290.5,
+          "ms_per_img_2xT4": 530.1
+        },
+        "large/val/full": {
+          "wall_seconds_2xT4_548imgs": 195.7,
+          "ms_per_img_2xT4": 357.1
+        },
+        "large/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 492.0,
+          "ms_per_img_2xT4": 897.8
+        },
+        "large_soft/val/full": {
+          "wall_seconds_2xT4_548imgs": 199.0,
+          "ms_per_img_2xT4": 363.1
+        },
+        "large_soft/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 557.7,
+          "ms_per_img_2xT4": 1017.7
+        }
+      }
+    },
+    "p2_sf": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 6463.4,
+      "median_iter_time_s": 1.3029,
+      "max_memory_mb": 12649,
+      "infer_val_548": {
+        "P2SF/val/full": {
+          "wall_seconds_2xT4_548imgs": 166.5,
+          "ms_per_img_2xT4": 303.8
+        },
+        "P2SF/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 502.9,
+          "ms_per_img_2xT4": 917.7
+        }
+      }
+    },
+    "p2rb_sf": {
+      "gpu": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "train_seconds": 6748.6,
+      "median_iter_time_s": 1.3607,
+      "max_memory_mb": 12649,
+      "infer_val_548": {
+        "P2SF/val/full": {
+          "wall_seconds_2xT4_548imgs": 166.7,
+          "ms_per_img_2xT4": 304.2
+        },
+        "P2SF/val/sliced": {
+          "wall_seconds_2xT4_548imgs": 516.5,
+          "ms_per_img_2xT4": 942.5
+        }
+      }
+    }
+  },
+  "pareto_compute_accuracy": [
+    {
+      "name": "HR-DENS 1p standard/full (hard)",
+      "passes": 1,
+      "tflops_per_img": 0.429,
+      "mAP_100": 22.88,
+      "APs_100": 13.34
+    },
+    {
+      "name": "HR-DENS 1p large_soft/full",
+      "passes": 1,
+      "tflops_per_img": 0.977,
+      "mAP_100": 27.33,
+      "APs_100": 19.51
+    },
+    {
+      "name": "B1 CARAFE-only 1p large_soft/full",
+      "passes": 1,
+      "tflops_per_img": 0.986,
+      "mAP_100": 27.88,
+      "APs_100": 20.03
+    },
+    {
+      "name": "HR-DENS 5p large_soft/sliced",
+      "passes": 5,
+      "tflops_per_img": 4.886,
+      "mAP_100": 28.14,
+      "APs_100": 21.54
+    },
+    {
+      "name": "B1 CARAFE-only 5p large/sliced (hard)",
+      "passes": 5,
+      "tflops_per_img": 4.928,
+      "mAP_100": 28.27,
+      "APs_100": 21.55
+    },
+    {
+      "name": "B1 CARAFE-only 5p large_soft/sliced",
+      "passes": 5,
+      "tflops_per_img": 4.928,
+      "mAP_100": 28.78,
+      "APs_100": 22.18
+    },
+    {
+      "name": "HR-DENS 10p Hard/Hard/Soft",
+      "passes": 10,
+      "tflops_per_img": 7.03,
+      "mAP_100": 28.68,
+      "APs_100": 21.34
+    },
+    {
+      "name": "B1 CARAFE-only 10p Hard/Hard/Soft",
+      "passes": 10,
+      "tflops_per_img": 7.091,
+      "mAP_100": 29.17,
+      "APs_100": 22.14
+    }
+  ]
+}

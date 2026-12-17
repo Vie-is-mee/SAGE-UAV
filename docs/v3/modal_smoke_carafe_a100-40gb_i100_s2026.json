@@ -1,0 +1,28 @@
+{
+  "run_id": "modal_smoke_carafe_a100-40gb_i100_s2026",
+  "mode": "smoke",
+  "branch": "carafe",
+  "seed": 2026,
+  "max_iters": 100,
+  "batch_size": 8,
+  "gpu_requested": "A100-40GB",
+  "gpu_actual": "NVIDIA A100-SXM4-40GB",
+  "gpu_total_mb": 40468.4,
+  "start_ckpt_sha256": "b865c8c86ac7baef76f0d7132c67ada7c1b7a4d257a79ca1e2af09ed7e145c8e",
+  "tiles_dens": {
+    "images": 6471,
+    "positives": 193220
+  },
+  "train_seconds": 117.2,
+  "median_iter_time_s": 0.4626,
+  "mean_iter_time_s": 0.4874,
+  "max_memory_mb": 18887,
+  "vram_utilization_pct": 46.7,
+  "first_loss": 1.2979,
+  "last_loss": 1.0577,
+  "projected_4854_train_min": 37.4,
+  "projected_9708_train_min": 74.9,
+  "projected_4854_est_usd": 1.52,
+  "projected_9708_est_usd": 2.83,
+  "wall_seconds": 160.6
+}

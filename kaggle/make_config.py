@@ -27,6 +27,7 @@ ap.add_argument('--test-img', default='')
 ap.add_argument('--outfile-prefix', default='')
 ap.add_argument('--assigner-iou', default='iou', choices=['iou', 'nwd'])
 ap.add_argument('--nwd-c', type=float, default=28.0)
+ap.add_argument('--neck', default='p3', choices=['p3', 'p2'], help='V2: p2 adds stride-4 level (FPN start_level=0, 6 outs)')
 ap.add_argument('--tv2-schedule', default='', help='Path to exact-batch TV2 schedule.json')
 a = ap.parse_args()
 train_anns, train_imgs = a.train_ann.split(','), a.train_img.split(',')
@@ -65,6 +66,9 @@ lines = [
     f"randomness = dict(seed={a.seed}, deterministic=False)",
     f"load_from = {a.load_from or None!r}",
 ]
+if a.neck == 'p2':  # V2 C4: FPN from C2, strides 4..128; GFL loss/ATSS unchanged
+    lines += ["model.update(neck=dict(start_level=0, num_outs=6), "
+              "bbox_head=dict(num_classes=10, anchor_generator=dict(strides=[4, 8, 16, 32, 64, 128])))"]
 if a.assigner_iou == 'nwd':  # NWD only in the ATSS assigner; loss/quality/NMS keep IoU
     lines += ["custom_imports = dict(imports=['src.nwd_overlaps'], allow_failed_imports=False)",
               f"model.update(train_cfg=dict(assigner=dict(type='ATSSAssigner', topk=9, "
